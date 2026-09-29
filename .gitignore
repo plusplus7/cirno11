@@ -11,3 +11,14 @@ coverage/
 /media/
 /releases/
 /current
+
+# Build-time public discovery artifacts
+/public/data/
+/public/sitemap.xml
+/public/robots.txt
+/public/atom.xml
+/public/generated/images/
+
+# Local browser verification and deployment scratch artifacts
+/.playwright-cli/
+/output/

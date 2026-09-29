@@ -41,4 +41,28 @@ describe('LocalMediaStorage', () => {
     expect(thumbnailMetadata.format).toBe('webp');
     expect(Math.max(thumbnailMetadata.width ?? 0, thumbnailMetadata.height ?? 0)).toBeLessThanOrEqual(800);
   });
+
+  it('writes thumbnail-only media atomically and preserves the previous file after conversion failure', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'cirno11-thumbnail-'));
+    const storage = new LocalMediaStorage(root, '/media');
+    const data = await sharp({
+      create: {
+        width: 1200,
+        height: 900,
+        channels: 3,
+        background: '#d97757',
+      },
+    }).jpeg().toBuffer();
+
+    const stored = await storage.storeThumbnail('azure-photo', data);
+    const before = await fs.readFile(path.join(root, stored.thumbnailPath));
+    expect(await storage.hasThumbnail('azure-photo')).toBe(true);
+    expect(stored.thumbnailUrl).toBe('/media/photos/thumbnails/azure-photo.webp');
+    await expect(fs.stat(path.join(root, 'photos', 'azure-photo.jpg'))).rejects.toMatchObject({ code: 'ENOENT' });
+
+    await expect(storage.storeThumbnail('azure-photo', Buffer.from('not-an-image'))).rejects.toBeDefined();
+    expect(await fs.readFile(path.join(root, stored.thumbnailPath))).toEqual(before);
+    const files = await fs.readdir(path.dirname(path.join(root, stored.thumbnailPath)));
+    expect(files).toEqual(['azure-photo.webp']);
+  });
 });

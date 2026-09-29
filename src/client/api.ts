@@ -1,10 +1,18 @@
-import type { AboutContent, ApiResult, BlogPost, FriendLink, LabTool, PhotoEntry, PublishJob } from '../shared/types';
+import type { AboutContent, ApiResult, BlogPost, FriendLink, LabTool, PhotoEntry, PreparedAzurePhotoReference, PublishJob, PublishOverview } from '../shared/types';
+
+let csrfToken = '';
+
+export class ApiError extends Error {
+  constructor(public readonly code: string, message: string, public readonly fields: { path: string; message: string }[] = []) { super(message); }
+}
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  const method = (init.method ?? 'GET').toUpperCase();
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken) headers.set('X-CSRF-Token', csrfToken);
 
   const response = await fetch(`/api${path}`, {
     ...init,
@@ -12,17 +20,19 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   const result = (await response.json()) as ApiResult<T>;
   if (!result.ok) {
-    throw new Error(result.error.message);
+    if (response.status === 401) csrfToken = '';
+    throw new ApiError(result.error.code, result.error.message, result.error.fields);
   }
 
   return result.data;
 }
 
 export const api = {
-  session: () => request<{ authenticated: boolean }>('/session'),
-  login: (password: string) => request<{ authenticated: boolean }>('/login', { method: 'POST', body: JSON.stringify({ password }) }),
+  session: () => request<{ authenticated: boolean; csrfToken?: string }>('/session').then((result) => { csrfToken = result.csrfToken ?? ''; return result; }),
+  login: (password: string) => request<{ authenticated: boolean; csrfToken?: string }>('/login', { method: 'POST', body: JSON.stringify({ password }) }).then((result) => { csrfToken = result.csrfToken ?? ''; return result; }),
+  logout: () => request<{ authenticated: boolean }>('/logout', { method: 'POST' }).then((result) => { csrfToken = ''; return result; }),
   posts: () => request<BlogPost[]>('/posts'),
-  savePost: (post: BlogPost) => request<BlogPost>('/posts', { method: 'POST', body: JSON.stringify(post) }),
+  savePost: (post: BlogPost, originalSlug?: string) => request<BlogPost>(originalSlug ? `/posts/${encodeURIComponent(originalSlug)}` : '/posts', { method: originalSlug ? 'PUT' : 'POST', body: JSON.stringify(post) }),
   deletePost: (slug: string) => request<{ deleted: boolean }>(`/posts/${slug}`, { method: 'DELETE' }),
   preview: (markdown: string) => request<{ html: string }>('/preview/markdown', { method: 'POST', body: JSON.stringify({ markdown }) }),
   photos: () => request<PhotoEntry[]>('/photos'),
@@ -31,6 +41,10 @@ export const api = {
     body.append('photo', file);
     return request<{ id: string; url: string; path: string; thumbnailUrl: string; thumbnailPath: string }>('/photos/upload', { method: 'POST', body });
   },
+  prepareAzurePhoto: (url: string, id?: string) => request<PreparedAzurePhotoReference>('/photos/azure', {
+    method: 'POST',
+    body: JSON.stringify({ url, id }),
+  }),
   savePhotos: (photos: PhotoEntry[]) => request<PhotoEntry[]>('/photos', { method: 'PUT', body: JSON.stringify(photos) }),
   lab: () => request<LabTool[]>('/lab'),
   saveLab: (tools: LabTool[]) => request<LabTool[]>('/lab', { method: 'PUT', body: JSON.stringify(tools) }),
@@ -40,4 +54,6 @@ export const api = {
   saveAbout: (content: AboutContent) => request<AboutContent>('/about', { method: 'PUT', body: JSON.stringify(content) }),
   publish: () => request<PublishJob>('/publish', { method: 'POST' }),
   publishStatus: () => request<PublishJob>('/publish'),
+  releases: () => request<PublishOverview>('/releases'),
+  rollback: (id: string) => request<PublishOverview>(`/releases/${encodeURIComponent(id)}/rollback`, { method: 'POST' }),
 };

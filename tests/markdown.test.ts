@@ -1,5 +1,9 @@
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parsePostMarkdown, publishedPosts, renderMarkdown, serializePostMarkdown } from '../src/server/content/markdown';
+import { calculateReadingStats, parsePostMarkdown, publishedPosts, renderMarkdown, renderMarkdownWithOutline, serializePostMarkdown } from '../src/server/content/markdown';
+import { articleProgress } from '../src/client/ArticleReadingExperience';
+
+const readingFixture = fs.readFileSync(new URL('./fixtures/reading-article.md', import.meta.url), 'utf8');
 
 describe('markdown posts', () => {
   it('parses and serializes frontmatter', () => {
@@ -49,5 +53,35 @@ published: true
     expect(html).toContain('<img src="x.jpg" alt="">');
     expect(html).not.toContain('onerror');
     expect(html).not.toContain('style=');
+    expect(renderMarkdown('<img src="javascript:alert(1)" alt="unsafe" />')).not.toContain('<img');
+  });
+
+  it('renders lab page markdown body with the same safety rules', () => {
+    const html = renderMarkdown('# Lab Page\n\n<script>alert(1)</script>\n\nUseful content.');
+
+    expect(html).toContain('<h1>Lab Page</h1>');
+    expect(html).toContain('<p>Useful content.</p>');
+    expect(html).not.toContain('<script>');
+  });
+
+  it('generates stable unique outlines for Chinese, bilingual, duplicate, and punctuation headings', () => {
+    const { html, headings } = renderMarkdownWithOutline(parsePostMarkdown('fixture.md', readingFixture).body);
+    expect(headings.map((heading) => heading.id)).toEqual(['中文标题', '中文标题-2', 'hello-世界', 'section']);
+    for (const heading of headings) expect(html).toContain(`id="${heading.id}"`);
+    expect(renderMarkdownWithOutline(parsePostMarkdown('fixture.md', readingFixture).body).headings).toEqual(headings);
+  });
+
+  it('calculates deterministic reading statistics without counting fenced code', () => {
+    const stats = calculateReadingStats(parsePostMarkdown('fixture.md', readingFixture).body);
+    expect(stats.wordCount).toBeGreaterThan(10);
+    expect(stats.readingMinutes).toBe(1);
+    expect(calculateReadingStats('```ts\nconst hiddenWords = true;\n```')).toEqual({ wordCount: 0, readingMinutes: 1 });
+  });
+
+  it('clamps reading progress at both ends of an article', () => {
+    const article = (top: number) => ({ scrollHeight: 1000, getBoundingClientRect: () => ({ top }) }) as HTMLElement;
+    expect(articleProgress(article(200), 600)).toBe(0);
+    expect(articleProgress(article(-2_000), 600)).toBe(100);
+    expect(articleProgress(article(-300), 600)).toBeGreaterThan(0);
   });
 });

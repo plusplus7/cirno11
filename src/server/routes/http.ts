@@ -1,12 +1,12 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { ApiResult } from '../../shared/types';
+import type { ApiResult, ValidationIssue } from '../../shared/types';
 
 export function ok<T>(response: Response, data: T): void {
   response.json({ ok: true, data } satisfies ApiResult<T>);
 }
 
-export function fail(response: Response, status: number, code: string, message: string): void {
-  response.status(status).json({ ok: false, error: { code, message } });
+export function fail(response: Response, status: number, code: string, message: string, fields?: ValidationIssue[], retryAfterSeconds?: number): void {
+  response.status(status).json({ ok: false, error: { code, message, fields, retryAfterSeconds } });
 }
 
 export function asyncHandler(
@@ -16,4 +16,3 @@ export function asyncHandler(
     void handler(request, response, next).catch(next);
   };
 }
-

@@ -1,14 +1,16 @@
 import express from 'express';
 import multer from 'multer';
 import type { AppConfig } from '../config/env';
-import { clearSessionCookie, createSessionToken, hasOwnerSession, requireOwner, setSessionCookie } from '../auth/session';
+import { clearSessionCookie, createSessionToken, csrfTokenFor, hasOwnerSession, ownerSessionToken, requireOwner, requireOwnerMutation, setSessionCookie } from '../auth/session';
 import type { ContentStore } from '../content/store';
 import { renderMarkdown } from '../content/markdown';
-import type { AboutContent, FriendLink, LabTool, PhotoEntry } from '../../shared/types';
-import { isFriendLinkArray, isLabToolArray } from '../../shared/types';
+import type { AboutContent, FriendLink, PhotoEntry } from '../../shared/types';
+import { isFriendLinkArray, normalizeLabTools } from '../../shared/types';
 import type { MediaStorage } from '../media/mediaStorage';
+import { AzurePhotoError, AzurePhotoService } from '../media/azurePhotoService';
 import type { PublishService } from '../publish/publishService';
 import { asyncHandler, fail, ok } from './http';
+import { validatePhotosForWrite } from '../../shared/validation';
 
 const photoUploadMaxBytes = 100 * 1024 * 1024;
 const photoUpload = multer({
@@ -29,6 +31,22 @@ export class PhotoUploadError extends Error {
   }
 }
 
+export class LoginThrottle {
+  private readonly attempts = new Map<string, { count: number; retryAt: number }>();
+  constructor(private readonly limit = 5, private readonly windowMs = 15 * 60 * 1000) {}
+  retryAfterSeconds(key: string, now = Date.now()): number {
+    const attempt = this.attempts.get(key);
+    return attempt && attempt.count >= this.limit && attempt.retryAt > now ? Math.ceil((attempt.retryAt - now) / 1000) : 0;
+  }
+  fail(key: string, now = Date.now()): void {
+    const attempt = this.attempts.get(key);
+    const count = attempt && attempt.retryAt > now ? attempt.count + 1 : 1;
+    this.attempts.set(key, { count, retryAt: now + this.windowMs });
+    if (this.attempts.size > 1000) this.attempts.delete(this.attempts.keys().next().value ?? '');
+  }
+  reset(key: string): void { this.attempts.delete(key); }
+}
+
 export async function storeUploadedPhoto(file: Express.Multer.File | undefined, mediaStorage: MediaStorage) {
   if (!file) {
     throw new PhotoUploadError(400, 'PHOTO_FILE_REQUIRED', '请选择要上传的照片文件。');
@@ -45,6 +63,21 @@ export async function storeUploadedPhoto(file: Express.Multer.File | undefined, 
   });
 }
 
+export async function prepareAzurePhotoReference(
+  body: unknown,
+  contentStore: ContentStore,
+  azurePhotoService: AzurePhotoService,
+) {
+  const candidate = body && typeof body === 'object' ? body as Record<string, unknown> : {};
+  const url = typeof candidate.url === 'string' ? candidate.url : '';
+  const id = typeof candidate.id === 'string' ? candidate.id : undefined;
+  const existing = id ? (await contentStore.listPhotos()).find((photo) => photo.id === id) : undefined;
+  if (id && !existing) {
+    throw new AzurePhotoError(404, 'PHOTO_NOT_FOUND', '要更新的照片不存在。');
+  }
+  return await azurePhotoService.prepare({ url, existing });
+}
+
 function param(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] : value ?? '';
 }
@@ -54,30 +87,45 @@ export function createAdminRouter(
   contentStore: ContentStore,
   mediaStorage: MediaStorage,
   publishService: PublishService,
+  azurePhotoService = new AzurePhotoService(mediaStorage),
 ): express.Router {
   const router = express.Router();
   const ownerOnly = requireOwner(config);
+  const loginThrottle = new LoginThrottle();
 
   router.get('/session', (request, response) => {
-    ok(response, { authenticated: hasOwnerSession(request, config) });
+    const token = ownerSessionToken(request);
+    const authenticated = hasOwnerSession(request, config);
+    ok(response, { authenticated, csrfToken: authenticated && token ? csrfTokenFor(token, config) : undefined });
   });
 
   router.post('/login', (request, response) => {
+    const key = request.ip || request.socket.remoteAddress || 'unknown';
+    const retryAfterSeconds = loginThrottle.retryAfterSeconds(key);
+    if (retryAfterSeconds > 0) {
+      response.setHeader('Retry-After', String(retryAfterSeconds));
+      fail(response, 429, 'LOGIN_THROTTLED', 'Too many failed login attempts', undefined, retryAfterSeconds);
+      return;
+    }
     if (request.body?.password !== config.adminPassword) {
+      loginThrottle.fail(key);
       fail(response, 401, 'INVALID_CREDENTIALS', 'Invalid admin password');
       return;
     }
 
-    setSessionCookie(response, createSessionToken(config));
-    ok(response, { authenticated: true });
+    loginThrottle.reset(key);
+    const token = createSessionToken(config);
+    setSessionCookie(response, token, config);
+    ok(response, { authenticated: true, csrfToken: csrfTokenFor(token, config) });
   });
+
+  router.use(ownerOnly);
+  router.use(requireOwnerMutation(config));
 
   router.post('/logout', (_request, response) => {
     clearSessionCookie(response);
     ok(response, { authenticated: false });
   });
-
-  router.use(ownerOnly);
 
   router.get('/posts', asyncHandler(async (_request, response) => {
     ok(response, await contentStore.listPosts());
@@ -98,8 +146,7 @@ export function createAdminRouter(
   }));
 
   router.put('/posts/:slug', asyncHandler(async (request, response) => {
-    await contentStore.deletePost(param(request.params.slug));
-    ok(response, await contentStore.savePost(request.body));
+    ok(response, await contentStore.updatePost(param(request.params.slug), request.body));
   }));
 
   router.delete('/posts/:slug', asyncHandler(async (request, response) => {
@@ -127,8 +174,30 @@ export function createAdminRouter(
     }
   }));
 
+  router.post('/photos/azure', asyncHandler(async (request, response) => {
+    try {
+      ok(response, await prepareAzurePhotoReference(request.body, contentStore, azurePhotoService));
+    } catch (error) {
+      if (error instanceof AzurePhotoError) {
+        fail(response, error.status, error.code, error.message, [{ path: 'azureUrl', message: error.message }]);
+        return;
+      }
+      throw error;
+    }
+  }));
+
   router.put('/photos', asyncHandler(async (request, response) => {
-    ok(response, await contentStore.savePhotos(request.body as PhotoEntry[]));
+    const photos = validatePhotosForWrite(request.body);
+    try {
+      const existingPhotos = await contentStore.listPhotos();
+      ok(response, await contentStore.savePhotos(await azurePhotoService.prepareForSave(photos, existingPhotos)));
+    } catch (error) {
+      if (error instanceof AzurePhotoError) {
+        fail(response, error.status, error.code, error.message);
+        return;
+      }
+      throw error;
+    }
   }));
 
   router.get('/lab', asyncHandler(async (_request, response) => {
@@ -136,12 +205,13 @@ export function createAdminRouter(
   }));
 
   router.put('/lab', asyncHandler(async (request, response) => {
-    if (!isLabToolArray(request.body)) {
-      fail(response, 400, 'INVALID_LAB_TOOLS', '杂物间入口必须是数组，并且每一项都需要 id、name、imageUrl、kind、enabled，以及对应的 url 或 route。');
+    const tools = normalizeLabTools(request.body);
+    if (!tools) {
+      fail(response, 400, 'INVALID_LAB_TOOLS', '杂物间入口必须是数组，并且每一项都需要 id、name、imageUrl、kind、enabled，以及对应的 url、route 或 Markdown body。');
       return;
     }
 
-    ok(response, await contentStore.saveLabTools(request.body as LabTool[]));
+    ok(response, await contentStore.saveLabTools(tools));
   }));
 
   router.get('/friend-links', asyncHandler(async (_request, response) => {
@@ -169,9 +239,17 @@ export function createAdminRouter(
     ok(response, await publishService.start());
   }));
 
-  router.get('/publish', (_request, response) => {
-    ok(response, publishService.current());
-  });
+  router.get('/publish', asyncHandler(async (_request, response) => {
+    ok(response, (await publishService.overview()).job);
+  }));
+
+  router.get('/releases', asyncHandler(async (_request, response) => {
+    ok(response, await publishService.overview());
+  }));
+
+  router.post('/releases/:id/rollback', asyncHandler(async (request, response) => {
+    ok(response, await publishService.rollback(param(request.params.id)));
+  }));
 
   return router;
 }

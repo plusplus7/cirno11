@@ -7,10 +7,11 @@
     "dev": "tsx src/server/index.ts",
     "dev:frontend": "rsbuild dev",
     "build": "npm run build:static",
-    "build:static": "tsx scripts/generate-public-data.ts && rsbuild build",
+    "build:static": "tsx scripts/generate-public-data.ts && rsbuild build && tsx scripts/generate-route-documents.ts",
     "start": "NODE_ENV=production tsx src/server/index.ts",
     "check": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "qa:preview-release": "tsx scripts/preview-release-smoke.ts"
   },
   "dependencies": {
     "@rsbuild/core": "^1.6.6",

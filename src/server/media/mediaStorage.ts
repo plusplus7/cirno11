@@ -6,8 +6,17 @@ export interface StoredMedia {
   thumbnailPath: string;
 }
 
+export interface StoredThumbnail {
+  thumbnailUrl: string;
+  thumbnailPath: string;
+}
+
 export interface MediaStorage {
   storePhoto(input: { id?: string; filename: string; contentType: string; data: Buffer }): Promise<StoredMedia>;
+  thumbnailPath(id: string): string;
+  thumbnailUrl(id: string): string;
+  hasThumbnail(id: string): Promise<boolean>;
+  storeThumbnail(id: string, data: Buffer): Promise<StoredThumbnail>;
   resolveUrl(idOrPath: string): string;
   delete(idOrPath: string): Promise<void>;
 }

@@ -1,0 +1,35 @@
+import type { PublicArticlePayload, PublicPostSummary } from './types';
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export function renderPrerenderedArticle(post: PublicArticlePayload): string {
+  const tags = post.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('');
+  return `<article id="prerendered-article" data-prerendered-article data-article-slug="${escapeHtml(post.slug)}" class="article page prerendered-article">
+  <a class="back-link" href="/blog">返回文章列表</a>
+  <header class="article-header"><p class="eyebrow">${escapeHtml(post.date)}</p><h1>${escapeHtml(post.title)}</h1>${post.summary ? `<p class="article-summary">${escapeHtml(post.summary)}</p>` : ''}<p class="article-reading-meta">约 ${post.readingMinutes} 分钟 · ${post.wordCount.toLocaleString()} 字</p><div class="tags">${tags}</div></header>
+  <div class="article-body">${post.html}</div>
+</article>`;
+}
+
+export function injectRouteDocument(html: string, options: { title: string; description: string; canonical: string; route: string; post?: PublicPostSummary; article?: PublicArticlePayload; baseUrl: string }): string {
+  const { title, description, canonical, route, post, article, baseUrl } = options;
+  const cover = post?.cover ? new URL(post.cover, baseUrl).href : undefined;
+  const metadata = [
+    `<meta name="description" content="${escapeHtml(description)}">`,
+    `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+    `<meta property="og:title" content="${escapeHtml(title)}">`,
+    `<meta property="og:description" content="${escapeHtml(description)}">`,
+    `<meta property="og:url" content="${escapeHtml(canonical)}">`,
+    `<meta property="og:type" content="${post ? 'article' : 'website'}">`,
+    cover ? `<meta property="og:image" content="${escapeHtml(cover)}">` : '',
+    `<script>window.__INITIAL_ROUTE__=${JSON.stringify(route).replace(/</g, '\\u003c')}</script>`,
+  ].filter(Boolean).join('\n');
+  const document = html.replace(/<title>.*?<\/title>/s, `<title>${escapeHtml(title)}</title>`).replace('</head>', `${metadata}\n</head>`);
+  if (!article) return document;
+  const prerendered = renderPrerenderedArticle(article);
+  return document.includes('<div id="root"></div>')
+    ? document.replace('<div id="root"></div>', () => `${prerendered}<div id="root"></div>`)
+    : document.replace('</body>', () => `${prerendered}</body>`);
+}

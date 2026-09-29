@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import type { AnchorHTMLAttributes, ComponentType, MouseEvent } from 'react';
 import siteData from './generated/site-data.json';
-import { api } from './api';
-import type { AboutContent, BlogPost, FriendLink, LabTool, PhotoEntry, PublicBlogPost, SiteData } from '../shared/types';
+import type { FriendLink, PhotoEntry, PublicArticlePayload, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex, SiteData } from '../shared/types';
 import './styles/app.css';
+import { ArticleReadingExperience } from './ArticleReadingExperience';
+import { blogSearchStatus, decodePublicPathSegment, filterPublicPosts, highlightSegments, loadArticlePayload, normalizePublicPath, parseBlogFilters, shouldHandleInternalNavigation, shouldShowArchiveRail, titleForPath, updateBlogFilterUrl } from './publicRouting';
+import { focusedPhotoUrl, initialPhotoImageStage, nextPhotoImageStage, photoImageSource } from './photoImage';
 
-const data = siteData as SiteData;
-const homeEntryImage = new URL('./assets/home-entry-scenes.jpg', import.meta.url).href;
+const data = siteData as unknown as SiteData;
 const adminRoute = '/plusplus7_admin_portal';
 
 const ownerProfile = {
@@ -21,91 +23,143 @@ const ownerProfile = {
 };
 
 const publicNav = [
-  { label: '主页', path: '/' },
   { label: '文章', path: '/blog' },
   { label: '摄影', path: '/photos' },
   { label: '杂物间', path: '/lab' },
+  { label: '关于', path: '/about' },
 ];
 
+type Navigate = (path: string) => void;
+
 function route(): string {
-  return window.location.pathname;
+  return `${window.location.pathname}${window.location.search}`;
 }
 
 function pathFrom(nextPath: string): string {
-  return new URL(nextPath, window.location.origin).pathname;
+  return normalizePublicPath(new URL(nextPath, window.location.origin).pathname);
+}
+
+function SiteLink({ href, navigate, onClick, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; navigate: Navigate }) {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event);
+    const anchor = event.currentTarget;
+    if (!shouldHandleInternalNavigation({
+      button: event.button,
+      defaultPrevented: event.defaultPrevented,
+      metaKey: event.metaKey,
+      ctrlKey: event.ctrlKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey,
+      target: anchor.target,
+      download: anchor.hasAttribute('download'),
+    }, anchor.href, window.location.origin)) return;
+    event.preventDefault();
+    const url = new URL(anchor.href);
+    navigate(`${url.pathname}${url.search}${url.hash}`);
+  };
+
+  return <a {...props} href={href} onClick={handleClick} />;
 }
 
 export function App() {
-  const [path, setPath] = useState(route());
+  const [locationKey, setLocationKey] = useState(route());
+  const path = pathFrom(locationKey);
 
   useEffect(() => {
-    const onPop = () => setPath(route());
+    const onPop = () => setLocationKey(route());
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   const navigate = (nextPath: string) => {
     window.history.pushState({}, '', nextPath);
-    setPath(pathFrom(nextPath));
+    setLocationKey(route());
   };
+
+  useEffect(() => updateDocumentMetadata(path), [path]);
 
   if (path === adminRoute) {
     return (
       <main className="admin-app">
-        <Admin />
+        <AdminRoute />
       </main>
     );
   }
+
+  const blogSlug = path.startsWith('/blog/') ? decodePublicPathSegment(path.slice(6)) : undefined;
+  const labId = path.startsWith('/lab/') ? decodePublicPathSegment(path.slice(5)) : undefined;
 
   return (
     <main className="public-app">
       <PublicShell path={path} navigate={navigate}>
         {path.startsWith('/blog/') ? (
-          <BlogDetail slug={decodeURIComponent(path.replace('/blog/', ''))} navigate={navigate} />
+          blogSlug === undefined ? <NotFound navigate={navigate} /> : <BlogDetail slug={blogSlug} navigate={navigate} />
         ) : path === '/blog' ? (
           <BlogList navigate={navigate} />
         ) : path === '/photos' ? (
           <Photos />
+        ) : path.startsWith('/lab/') ? (
+          labId === undefined ? <NotFound navigate={navigate} /> : <LabDetail id={labId} navigate={navigate} />
         ) : path === '/lab' ? (
           <Lab />
         ) : path === '/about' ? (
           <About />
-        ) : (
+        ) : path === '/' ? (
           <Home navigate={navigate} />
+        ) : (
+          <NotFound navigate={navigate} />
         )}
       </PublicShell>
     </main>
   );
 }
 
-function PublicShell({ children, path, navigate }: { children: React.ReactNode; path: string; navigate: (path: string) => void }) {
+function AdminRoute() {
+  const [attempt, setAttempt] = useState(0);
+  const [Component, setComponent] = useState<ComponentType>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    void import('./AdminApp').then((module) => {
+      if (active) setComponent(() => module.default);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
+  if (failed) return <div className="admin-route-state" role="alert"><p>后台资源加载失败。</p><button onClick={() => setAttempt((value) => value + 1)}>重试</button></div>;
+  if (!Component) return <div className="admin-route-state" role="status">正在加载后台工作区…</div>;
+  return <Component />;
+}
+
+function PublicShell({ children, path, navigate }: { children: React.ReactNode; path: string; navigate: Navigate }) {
   const tagCounts = useMemo(() => getTagCounts(data.posts), []);
   const friendLinks = data.friendLinks ?? [];
   const isHome = path === '/';
+  const showArchiveRail = shouldShowArchiveRail(path);
+  const isReading = path.startsWith('/blog/');
 
   return (
     <div className="site-frame">
       <header className="site-header">
-        <button className="brand-mark" onClick={() => navigate('/')}>
-          <span>{ownerProfile.head}</span>
-        </button>
+        <SiteLink className="brand-mark" href="/" navigate={navigate}>{ownerProfile.head}</SiteLink>
         <nav className="site-nav" aria-label="Public navigation">
           {publicNav.map((item) => (
-            <button className={isActivePath(path, item.path) ? 'active' : ''} key={item.path} onClick={() => navigate(item.path)}>
+            <SiteLink aria-current={isActivePath(path, item.path) ? 'page' : undefined} className={isActivePath(path, item.path) ? 'active' : ''} href={item.path} key={item.path} navigate={navigate}>
               {item.label}
-            </button>
+            </SiteLink>
           ))}
         </nav>
       </header>
-      <div className={`archive-layout ${isHome ? 'home-shell' : ''}`}>
-        {!isHome && (
+      <div className={`archive-layout ${isHome ? 'home-shell' : ''} ${isReading ? 'reading-shell' : ''}`}>
+        <div className="content-stage">{children}</div>
+        {showArchiveRail && (
           <aside className="archive-aside" aria-label="Archive profile">
             <div className="profile-card">
               <h1>{ownerProfile.name}</h1>
               <p>{ownerProfile.intro}</p>
               <div className="profile-links">
                 {ownerProfile.links.map((link) => (
-                  <button key={link.path} onClick={() => navigate(link.path)}>{link.label}</button>
+                  <SiteLink href={link.path} key={link.path} navigate={navigate}>{link.label}</SiteLink>
                 ))}
               </div>
             </div>
@@ -118,7 +172,6 @@ function PublicShell({ children, path, navigate }: { children: React.ReactNode; 
             {friendLinks.length > 0 && <FriendLinksAside links={friendLinks} />}
           </aside>
         )}
-        <div className="content-stage">{children}</div>
       </div>
       <SiteFooter />
     </div>
@@ -152,30 +205,90 @@ function SiteFooter() {
   );
 }
 
-function Home({ navigate }: { navigate: (path: string) => void }) {
-  const sections = [
-    { label: 'Writing', title: '文章', path: '/blog', imageClass: 'entry-writing' },
-    { label: 'Photography', title: '摄影', path: '/photos', imageClass: 'entry-photography' },
-    { label: 'Lab', title: '杂物间', path: '/lab', imageClass: 'entry-lab' },
-    { label: 'About', title: '关于我', path: '/about', imageClass: 'entry-about' },
-  ];
+export function Home({ navigate }: { navigate: (path: string) => void }) {
+  const recent = data.home.recentPostSlugs.map((slug) => data.posts.find((post) => post.slug === slug)).filter((post): post is PublicPostSummary => Boolean(post));
+  const [lead, ...supporting] = recent;
+  const rediscovery = data.posts.find((post) => post.slug === data.home.rediscoverySlug);
+  const photos = data.home.photoIds.map((id) => data.photos.find((photo) => photo.id === id)).filter((photo): photo is PhotoEntry => Boolean(photo));
+  const tools = data.home.labToolIds.map((id) => data.labTools.find((tool) => tool.id === id)).filter((tool): tool is PublicLabTool => Boolean(tool));
 
   return (
     <section className="page page-home">
-      <div className="section-index home-entry-list">
-        {sections.map((section) => (
-          <button className="section-tile" key={section.path} onClick={() => navigate(section.path)}>
-            <span className={`section-tile-art ${section.imageClass}`}>
-              <img src={homeEntryImage} alt="" loading="eager" />
-            </span>
-            <span className="section-tile-copy">
-              <span>{section.label}</span>
-              <strong>{section.title}</strong>
-            </span>
-          </button>
-        ))}
+      <header className="home-editorial-header">
+        <div><p className="eyebrow">Personal Archive</p><h1>我是加七</h1><p>I'm an engineer at Bytedance</p></div>
+        {data.home.heroImage && <picture>
+          {data.home.heroImage.sources.map((source) => <source key={source.format} type={`image/${source.format}`} srcSet={source.srcSet} sizes={data.home.heroImage?.sizes} />)}
+          <img src={data.home.heroImage.src} width={data.home.heroImage.width} height={data.home.heroImage.height} alt="" loading="eager" fetchPriority="high" />
+        </picture>}
+      </header>
+      <dl className="home-stats" aria-label="公开归档统计">
+        <div><dt>文章</dt><dd>{data.home.stats.posts}</dd></div>
+        <div><dt>标签</dt><dd>{data.home.stats.tags}</dd></div>
+        <div><dt>照片</dt><dd>{data.home.stats.photos}</dd></div>
+        <div><dt>Lab</dt><dd>{data.home.stats.labTools}</dd></div>
+        {data.home.latestUpdate && <div><dt>最近更新</dt><dd>{formatDate(data.home.latestUpdate)}</dd></div>}
+      </dl>
+      <section className="home-module" aria-labelledby="home-recent-title">
+        <SectionHeading eyebrow="Recent Writing" id="home-recent-title" title="最近文章"><SiteLink className="text-link" href="/blog" navigate={navigate}>查看全部 →</SiteLink></SectionHeading>
+        {lead ? <div className="home-writing-layout">
+          <article className="home-lead-story">
+            <p className="post-meta">{formatDate(lead.date)} · {lead.readingMinutes} 分钟</p>
+            <SiteLink className="post-title-link" href={`/blog/${lead.slug}`} navigate={navigate}>{lead.title}</SiteLink>
+            <p>{postExcerpt(lead)}</p>
+            <TagList tags={lead.tags} />
+          </article>
+          {supporting.length > 0 && <div className="home-supporting-stories">{supporting.map((post) => <article key={post.slug}>
+            <p className="post-meta">{formatDate(post.date)} · {post.readingMinutes} 分钟</p>
+            <SiteLink className="post-title-link" href={`/blog/${post.slug}`} navigate={navigate}>{post.title}</SiteLink>
+            <p>{postExcerpt(post)}</p>
+          </article>)}</div>}
+        </div> : <HomeEmpty title="还没有公开文章" body="写作归档准备好后，会从这里开始。" />}
+      </section>
+      <div className="home-feature-grid">
+        <section className="home-module" aria-labelledby="home-rediscovery-title"><p className="eyebrow">Rediscovery</p><h2 id="home-rediscovery-title">旧文重读</h2>
+          {rediscovery ? <article className="home-rediscovery"><p className="post-meta">写于 {formatDate(rediscovery.date)}</p><SiteLink className="post-title-link" href={`/blog/${rediscovery.slug}`} navigate={navigate}>{rediscovery.title}</SiteLink><p>{postExcerpt(rediscovery)}</p></article> : <HomeEmpty title="尚无旧文" body="归档积累一段时间后，这里会带回一篇旧记录。" />}
+        </section>
+        <section className="home-module" aria-labelledby="home-photos-title"><SectionHeading id="home-photos-title" title="摄影片段"><SiteLink className="text-link" href="/photos" navigate={navigate}>查看摄影 →</SiteLink></SectionHeading>
+          {photos.length ? <div className="home-photo-strip">{photos.map((photo) => <SiteLink key={photo.id} aria-label={`查看摄影：${photo.title}`} href="/photos" navigate={navigate}><PhotoImage photo={photo} alt="" /><span>{photo.title}</span></SiteLink>)}</div> : <HomeEmpty title="摄影尚未上架" body="新的影像会在这里出现。" />}
+        </section>
       </div>
+      <section className="home-module" aria-labelledby="home-lab-title"><SectionHeading eyebrow="Lab Notes" id="home-lab-title" title="杂物间精选"><SiteLink className="text-link" href="/lab" navigate={navigate}>进入 Lab →</SiteLink></SectionHeading>
+        {tools.length ? <div className="home-lab-index">{tools.map((tool, index) => <SiteLink key={tool.id} href={labToolHref(tool)} navigate={navigate}><span className="lab-index-number">{String(index + 1).padStart(2, '0')}</span><span><strong>{tool.name}</strong><small>{tool.description || '打开项目'}</small></span><span aria-hidden="true">↗</span></SiteLink>)}</div> : <HomeEmpty title="Lab 正在整理" body="工具和小实验准备好后会陈列在这里。" />}
+      </section>
+      <nav className="home-archive-nav" aria-label="归档入口"><SiteLink href="/blog" navigate={navigate}>文章归档</SiteLink><SiteLink href="/photos" navigate={navigate}>摄影归档</SiteLink><SiteLink href="/about" navigate={navigate}>关于我</SiteLink></nav>
     </section>
+  );
+}
+
+function SectionHeading({ children, eyebrow, id, title }: { children?: React.ReactNode; eyebrow?: string; id: string; title: string }) {
+  return <div className="home-module-heading"><div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2 id={id}>{title}</h2></div>{children}</div>;
+}
+
+function TagList({ tags }: { tags: string[] }) {
+  return <div className="tags">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>;
+}
+
+function HomeEmpty({ title, body }: { title: string; body: string }) {
+  return <div className="home-empty"><strong>{title}</strong><p>{body}</p></div>;
+}
+
+function PhotoImage({ photo, alt }: { photo: PhotoEntry; alt: string }) {
+  const [stage, setStage] = useState(() => initialPhotoImageStage(photo));
+  useEffect(() => setStage(initialPhotoImageStage(photo)), [photo.id, photo.imageUrl, photo.thumbnailUrl]);
+  const source = photoImageSource(photo, stage);
+
+  if (!source) {
+    return <div className="photo-unavailable" role="img" aria-label={alt || `${photo.title} 暂不可用`}>图片暂不可用</div>;
+  }
+
+  return (
+    <img
+      src={source}
+      alt={alt}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setStage((current) => nextPhotoImageStage(photo, current))}
+    />
   );
 }
 
@@ -202,64 +315,158 @@ function About() {
 }
 
 function BlogList({ navigate }: { navigate: (path: string) => void }) {
-  const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get('tag') ?? '');
+  const filters = parseBlogFilters(window.location.search);
+  const { tag, query, year, month } = filters;
+  const [searchOpen, setSearchOpen] = useState(() => Boolean(query));
+  const [filtersOpen, setFiltersOpen] = useState(() => Boolean(tag || year || month));
+  const [searchDraft, setSearchDraft] = useState(query);
+  const [searchIndex, setSearchIndex] = useState<SearchIndex>();
+  const [searchError, setSearchError] = useState(false);
   const tags = useMemo(() => Object.entries(getTagCounts(data.posts)).sort(([a], [b]) => a.localeCompare(b)), []);
-  const posts = tag ? data.posts.filter((post) => post.tags.includes(tag)) : data.posts;
+  useEffect(() => {
+    if (!query || searchIndex || searchError) return;
+    void fetch('/data/search-index.json').then((response) => {
+      if (!response.ok) throw new Error('Search index unavailable');
+      return response.json() as Promise<SearchIndex>;
+    }).then(setSearchIndex).catch(() => setSearchError(true));
+  }, [query, searchIndex, searchError]);
+  useEffect(() => {
+    setSearchDraft(query);
+    if (query) setSearchOpen(true);
+    setSearchError(false);
+  }, [query]);
+  useEffect(() => {
+    if (tag || year || month) setFiltersOpen(true);
+  }, [tag, year, month]);
+  const searchSlugs = query && searchIndex ? new Set(rankEntries(searchIndex.entries, query).map((entry) => entry.slug)) : undefined;
+  const searchStatus = blogSearchStatus(query, Boolean(searchIndex), searchError);
+  const searchLoading = searchStatus === 'loading';
+  const posts = searchLoading || searchStatus === 'error' ? [] : filterPublicPosts(data.posts, filters, searchSlugs);
+  const updateFilters = (changes: Record<string, string>) => {
+    navigate(updateBlogFilterUrl(window.location.search, changes));
+  };
 
   return (
     <section className="page">
       <PageHeader eyebrow="Article Archive" title="文章" description="技术笔记、解题报告、旅行、游戏和生活记录.." />
-      <div className="filter-bar">
-        <button className={!tag ? 'active' : ''} onClick={() => setTag('')}>All <span>{data.posts.length}</span></button>
-        {tags.map(([item, count]) => (
-          <button className={tag === item ? 'active' : ''} key={item} onClick={() => setTag(item)}>
-            {item}<span>{count}</span>
-          </button>
-        ))}
+      <div className="archive-toolbar" aria-label="文章归档工具">
+        <button
+          aria-controls="archive-search-panel"
+          aria-expanded={searchOpen}
+          className={searchOpen || query ? 'active' : ''}
+          onClick={() => setSearchOpen((visible) => !visible)}
+          type="button"
+        >搜索{query && <span className="active-indicator">已开启</span>}</button>
+        <button aria-controls="archive-filter-panel" aria-expanded={filtersOpen} className={filtersOpen || tag || year ? 'active' : ''} onClick={() => setFiltersOpen((visible) => !visible)} type="button">筛选归档{(tag || year) && <span className="active-indicator">已应用</span>}</button>
+        <p>{[year && `${year}${month ? ` / ${month}月` : ''}`, tag && `#${tag}`].filter(Boolean).join(' · ') || '按时间与标签浏览'}</p>
+        {(tag || query || year || month) && <button className="toolbar-reset" onClick={() => navigate('/blog')} type="button">清除条件</button>}
       </div>
-      <p className="result-line">{posts.length} post{posts.length === 1 ? '' : 's'} {tag ? `tagged ${tag}` : 'in the archive'}</p>
-      <div className="post-list">
-        {posts.length > 0 ? posts.map((post) => (
+      {searchOpen && <form aria-busy={searchLoading} className="archive-search" id="archive-search-panel" onSubmit={(event) => {
+        event.preventDefault();
+        updateFilters({ q: searchDraft.trim() });
+      }}>
+        <label htmlFor="archive-search-input">搜索标题、标签和正文</label>
+        <div className="archive-search-row">
+          <input id="archive-search-input" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="输入关键词" autoFocus />
+          <button disabled={searchLoading} type="submit">搜索</button>
+          {query && <button type="button" onClick={() => { setSearchDraft(''); updateFilters({ q: '' }); }}>清除</button>}
+        </div>
+      </form>}
+      {filtersOpen && <div className="archive-filter-panel" id="archive-filter-panel">
+        <div><p className="filter-label">时间</p><div className="filter-bar">
+          <button className={!year ? 'active' : ''} onClick={() => updateFilters({ year: '', month: '' })}>全部 <span>{data.posts.length}</span></button>
+          {data.archives.map((bucket) => <span key={bucket.year}>
+            <button className={year === bucket.year && !month ? 'active' : ''} onClick={() => updateFilters({ year: bucket.year, month: '' })}>{bucket.year}<span>{bucket.count}</span></button>
+            {year === bucket.year && bucket.months.map((item) => <button className={month === item.month ? 'active' : ''} key={item.month} onClick={() => updateFilters({ year: bucket.year, month: item.month })}>{item.month}月<span>{item.count}</span></button>)}
+          </span>)}
+        </div></div>
+        <div><p className="filter-label">标签</p><div className="filter-bar">
+          <button className={!tag ? 'active' : ''} onClick={() => updateFilters({ tag: '' })}>全部 <span>{data.posts.length}</span></button>
+          {tags.map(([item, count]) => <button className={tag === item ? 'active' : ''} key={item} onClick={() => updateFilters({ tag: item })}>{item}<span>{count}</span></button>)}
+        </div></div>
+      </div>}
+      <p className="result-line">{posts.length} 篇文章{tag ? ` · 标签 ${tag}` : ''}{year ? ` · ${year}${month ? ` 年 ${month} 月` : ' 年'}` : ''}</p>
+      <div aria-busy={searchLoading} className="post-list">
+        {searchLoading ? <div className="search-loading" role="status">正在加载搜索索引…</div> : posts.length > 0 ? posts.map((post) => (
           <article className="post-row" key={post.slug}>
             <div className="post-date">{formatDate(post.date)}</div>
             <div>
-              <button className="text-link post-title-link" onClick={() => navigate(`/blog/${post.slug}`)}>{post.title}</button>
-              <p>{postExcerpt(post)}</p>
-              <div className="tags">
-                {post.tags.map((item) => <span key={item}>{item}</span>)}
-              </div>
+              <SiteLink className="post-title-link" href={`/blog/${post.slug}`} navigate={navigate}><HighlightText text={post.title} query={query} /></SiteLink>
+              <p><HighlightText text={postExcerpt(post)} query={query} /></p>
+              <div className="tags">{post.tags.map((item) => <span key={item}><HighlightText text={item} query={query} /></span>)}</div>
             </div>
           </article>
         )) : (
-          <EmptyState title="没有匹配的文章" body="换一个标签，或者回到完整文章列表。" actionLabel="查看全部" onAction={() => setTag('')} />
+          <EmptyState
+            title="没有匹配的文章"
+            body={searchError ? '搜索索引加载失败，请稍后重试。' : '换一个条件，或者回到完整文章列表。'}
+            actionLabel={searchError ? '重试' : '查看全部'}
+            actionHref={searchError ? undefined : '/blog'}
+            navigate={navigate}
+            onAction={searchError ? () => setSearchError(false) : undefined}
+          />
         )}
       </div>
     </section>
   );
 }
 
+function HighlightText({ text, query }: { text: string; query: string }) {
+  return <>{highlightSegments(text, query).map((part, index) => part.match ? <mark key={`${index}-${part.text}`}>{part.text}</mark> : part.text)}</>;
+}
+
 function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: string) => void }) {
-  const post = data.posts.find((item) => item.slug === slug);
-  if (!post) {
+  const summary = data.posts.find((item) => item.slug === slug);
+  const [post, setPost] = useState<PublicArticlePayload>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    setPost(undefined);
+    setFailed(false);
+    if (!summary) return;
+    void loadArticlePayload(slug).then((payload) => {
+      setPost(payload);
+      updateDocumentMetadata(`/blog/${slug}`, payload);
+    }).catch(() => setFailed(true));
+  }, [slug, summary, attempt]);
+  const prerendered = typeof document === 'undefined' ? undefined : document.querySelector<HTMLElement>('[data-prerendered-article]');
+  const hasMatchingPrerender = prerendered?.dataset.articleSlug === slug;
+  useLayoutEffect(() => {
+    const fallback = document.querySelector<HTMLElement>('[data-prerendered-article]');
+    if (post || (fallback && fallback.dataset.articleSlug !== slug)) fallback?.remove();
+  }, [post, slug]);
+  if (!summary) {
     return (
       <section className="page">
-        <EmptyState title="Post not found" body="这篇文章不在当前公开归档中。" actionLabel="返回文章列表" onAction={() => navigate('/blog')} />
+        <EmptyState title="Post not found" body="这篇文章不在当前公开归档中。" actionLabel="返回文章列表" actionHref="/blog" navigate={navigate} />
       </section>
     );
   }
+  if (failed) return hasMatchingPrerender ? null : <section className="page"><EmptyState title="文章加载失败" body="正文暂时不可用，请重试加载。" actionLabel="重试" onAction={() => setAttempt((value) => value + 1)} role="alert" /></section>;
+  if (!post) return hasMatchingPrerender ? null : <section className="page"><EmptyState title="正在加载文章" body="正在读取这篇文章的独立内容包。" role="status" /></section>;
+  const related = post.relatedSlugs.map((item) => data.posts.find((candidate) => candidate.slug === item)).filter((item): item is PublicPostSummary => Boolean(item));
 
   return (
     <article className="article page">
-      <button className="back-link" onClick={() => navigate('/blog')}>返回文章列表</button>
+      <SiteLink className="back-link" href="/blog" navigate={navigate}>← 返回文章列表</SiteLink>
       <header className="article-header">
         <p className="eyebrow">{formatDate(post.date)}</p>
         <h1>{post.title}</h1>
         {post.summary && <p className="article-summary">{post.summary}</p>}
-        <div className="tags">{post.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+        <TagList tags={post.tags} />
       </header>
-      <div className="article-body" dangerouslySetInnerHTML={{ __html: post.html }} />
+      <ArticleReadingExperience post={post} />
+      <nav className="article-navigation" aria-label="文章导航">
+        {post.previousSlug && <SiteLink href={`/blog/${post.previousSlug}`} navigate={navigate}>← 上一篇</SiteLink>}
+        {post.nextSlug && <SiteLink href={`/blog/${post.nextSlug}`} navigate={navigate}>下一篇 →</SiteLink>}
+      </nav>
+      {related.length > 0 && <aside className="related-posts"><h2>相关文章</h2>{related.map((item) => <SiteLink className="text-link" href={`/blog/${item.slug}`} key={item.slug} navigate={navigate}>{item.title}</SiteLink>)}</aside>}
     </article>
   );
+}
+
+function NotFound({ navigate }: { navigate: (path: string) => void }) {
+  return <section className="page"><EmptyState title="页面未找到" body="这个地址不属于当前公开档案。" actionLabel="回到主页" actionHref="/" navigate={navigate} /></section>;
 }
 
 function Photos() {
@@ -294,7 +501,7 @@ function Photos() {
             {photos.map((photo) => (
               <figure className="photo-card" key={photo.id}>
                 <button className="photo-card-button" type="button" onClick={() => setSelectedPhoto(photo)} aria-label={`Open ${photo.title}`}>
-                  <img src={photo.thumbnailUrl ?? photo.imageUrl} alt={photo.title} />
+                  <PhotoImage photo={photo} alt={photo.title} />
                   <span className="photo-card-caption">
                     <strong>{photo.title}</strong>
                     <span>{photo.location || 'Unknown location'}</span>
@@ -311,7 +518,7 @@ function Photos() {
         <div className="photo-modal" role="dialog" aria-modal="true" aria-label={selectedPhoto.title} onClick={() => setSelectedPhoto(undefined)}>
           <div className="photo-modal-body" onClick={(event) => event.stopPropagation()}>
             <button className="photo-modal-close" type="button" onClick={() => setSelectedPhoto(undefined)} aria-label="Close photo">Close</button>
-            <img src={selectedPhoto.imageUrl} alt={selectedPhoto.title} />
+            <img src={focusedPhotoUrl(selectedPhoto)} alt={selectedPhoto.title} referrerPolicy="no-referrer" />
             <div className="photo-modal-caption">
               <strong>{selectedPhoto.title}</strong>
               <span>{selectedPhoto.location || 'Unknown location'} / {formatDate(selectedPhoto.date)}</span>
@@ -332,11 +539,12 @@ function Lab() {
       {tools.length > 0 ? (
         <div className="tool-grid">
           {tools.map((tool) => (
-            <a className="tool-card" key={tool.id} href={tool.kind === 'external' ? tool.url : tool.route}>
+            <a className="tool-card" key={tool.id} href={labToolHref(tool)}>
               <img src={tool.imageUrl} alt="" />
-              <span>{tool.kind === 'external' ? 'External' : 'Internal'}</span>
+              <span>{labToolKindLabel(tool)}</span>
               <strong>{tool.name}</strong>
-              <small>{tool.kind === 'external' ? tool.url : tool.route}</small>
+              {tool.description && <p>{tool.description}</p>}
+              <small>{labToolHref(tool)}</small>
             </a>
           ))}
         </div>
@@ -347,650 +555,29 @@ function Lab() {
   );
 }
 
-type AdminTab = 'posts' | 'photos' | 'about' | 'lab' | 'friends' | 'publish';
-type ToastMessage = { id: number; text: string };
-type PreviewState = 'idle' | 'loading' | 'error';
+function LabDetail({ id, navigate }: { id: string; navigate: (path: string) => void }) {
+  const tool = enabledTools(data.labTools).find((item) => item.kind === 'page' && item.id === id);
 
-const adminTabs: { id: AdminTab; label: string }[] = [
-  { id: 'posts', label: '文章' },
-  { id: 'photos', label: '摄影' },
-  { id: 'about', label: '关于我' },
-  { id: 'lab', label: '杂物间' },
-  { id: 'friends', label: '友情链接' },
-  { id: 'publish', label: '发布' },
-];
-
-function publishStateLabel(state: string): string {
-  const labels: Record<string, string> = {
-    idle: '空闲',
-    pending: '构建中',
-    succeeded: '成功',
-    failed: '失败',
-  };
-  return labels[state] ?? state;
-}
-
-function Admin() {
-  const [authenticated, setAuthenticated] = useState(false);
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [photos, setPhotos] = useState<PhotoEntry[]>([]);
-  const [tools, setTools] = useState<LabTool[]>([]);
-  const [friendLinks, setFriendLinks] = useState<FriendLink[]>([]);
-  const [about, setAbout] = useState<AboutContent>(data.about);
-  const [draft, setDraft] = useState<BlogPost>(emptyPost());
-  const [preview, setPreview] = useState('');
-  const [previewState, setPreviewState] = useState<PreviewState>('idle');
-  const [status, setStatus] = useState('idle');
-  const [activeTab, setActiveTab] = useState<AdminTab>('posts');
-  const [postLibraryVisible, setPostLibraryVisible] = useState(true);
-  const [toast, setToast] = useState<ToastMessage | undefined>();
-  const previewRequest = useRef(0);
-
-  useEffect(() => {
-    void api.session().then((session) => setAuthenticated(session.authenticated)).catch(() => setAuthenticated(false));
-  }, []);
-
-  useEffect(() => {
-    if (!authenticated) return;
-    void Promise.all([api.posts(), api.photos(), api.lab(), api.friendLinks(), api.about(), api.publishStatus()]).then(([nextPosts, nextPhotos, nextTools, nextFriendLinks, nextAbout, job]) => {
-      setPosts(nextPosts);
-      setPhotos(nextPhotos);
-      setTools(nextTools);
-      setFriendLinks(nextFriendLinks);
-      setAbout(nextAbout);
-      setStatus(job.state);
-    });
-  }, [authenticated]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timeout = window.setTimeout(() => setToast(undefined), 2600);
-    return () => window.clearTimeout(timeout);
-  }, [toast]);
-
-  useEffect(() => {
-    if (!authenticated) return;
-    const markdown = draft.body;
-    const requestId = previewRequest.current + 1;
-    previewRequest.current = requestId;
-
-    if (!markdown.trim()) {
-      setPreview('');
-      setPreviewState('idle');
-      return;
-    }
-
-    setPreviewState('loading');
-    const timeout = window.setTimeout(() => {
-      void api.preview(markdown).then((result) => {
-        if (previewRequest.current !== requestId) return;
-        setPreview(result.html);
-        setPreviewState('idle');
-      }).catch(() => {
-        if (previewRequest.current !== requestId) return;
-        setPreviewState('error');
-      });
-    }, 400);
-
-    return () => window.clearTimeout(timeout);
-  }, [authenticated, draft.body]);
-
-  function showToast(text: string) {
-    setToast({ id: Date.now(), text });
-  }
-
-  if (!authenticated) {
+  if (!tool || tool.kind !== 'page') {
     return (
-      <section className="admin-login">
-        <div className="login-card">
-          <p className="eyebrow">内容后台</p>
-          <h1>内容后台</h1>
-          <p>登录后可以编辑文章、摄影、关于我、杂物间入口，并发布静态站点。</p>
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            setLoginError('');
-            void api.login(password).then(() => {
-              setAuthenticated(true);
-              setPassword('');
-            }).catch(() => {
-              setLoginError('密码错误，请重新输入。');
-            });
-          }}>
-            <label>
-              <span>管理密码</span>
-              <input
-                aria-describedby={loginError ? 'admin-login-error' : undefined}
-                aria-invalid={loginError ? 'true' : undefined}
-                type="password"
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  if (loginError) setLoginError('');
-                }}
-                placeholder="请输入管理密码"
-              />
-            </label>
-            {loginError && <p className="form-error" id="admin-login-error">{loginError}</p>}
-            <button className="primary-action">登录</button>
-          </form>
-        </div>
+      <section className="page">
+        <EmptyState title="页面不在杂物间" body="这个杂物间页面不存在，或者尚未公开。" actionLabel="返回杂物间" actionHref="/lab" navigate={navigate} />
       </section>
     );
   }
 
   return (
-    <section className="admin-workspace">
-      {toast && (
-        <div className="admin-toast" role="status" aria-live="polite" key={toast.id}>
-          {toast.text}
-        </div>
-      )}
-      <header className="admin-header">
-        <div>
-          <p className="eyebrow">内容后台</p>
-          <h1>内容管理</h1>
-          <p>管理公开站点的内容、媒体和发布状态。</p>
-        </div>
-        <div className="admin-header-actions">
-          <button type="button" onClick={() => { window.location.href = '/'; }}>回到博客主页</button>
-          <div className={`status-pill status-${status}`}>发布状态：{publishStateLabel(status)}</div>
-        </div>
+    <article className="article page lab-detail-page">
+      <SiteLink className="back-link" href="/lab" navigate={navigate}>← 返回杂物间</SiteLink>
+      <header className="article-header">
+        <p className="eyebrow">Lab Page</p>
+        <h1>{tool.name}</h1>
+        {tool.description && <p className="article-summary">{tool.description}</p>}
       </header>
-
-      <nav className="admin-tabs" aria-label="后台模块">
-        {adminTabs.map((tab) => (
-          <button
-            aria-selected={activeTab === tab.id}
-            className={activeTab === tab.id ? 'active' : ''}
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            role="tab"
-            type="button"
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
-
-      {activeTab === 'posts' && (
-        <div className={`admin-tab-panel post-workspace ${postLibraryVisible ? '' : 'library-hidden'}`} role="tabpanel">
-          <section className="admin-panel post-editor">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">Markdown 编辑</p>
-                <h2>文章编辑</h2>
-              </div>
-              <div className="panel-actions">
-                <span>{draft.frontmatter.published ? '已发布' : '草稿'}</span>
-                <button type="button" onClick={() => setPostLibraryVisible((visible) => !visible)}>
-                  {postLibraryVisible ? '隐藏文章库' : `显示文章库 (${posts.length})`}
-                </button>
-              </div>
-            </div>
-            <div className="field-grid">
-              <label>
-                <span>标题</span>
-                <input value={draft.frontmatter.title} onChange={(event) => setDraft(withMeta(draft, { title: event.target.value }))} placeholder="文章标题" />
-              </label>
-              <label>
-                <span>标识</span>
-                <input value={draft.frontmatter.slug} onChange={(event) => setDraft(withMeta(draft, { slug: event.target.value }))} placeholder="url-slug" />
-              </label>
-              <label>
-                <span>日期</span>
-                <input value={draft.frontmatter.date} onChange={(event) => setDraft(withMeta(draft, { date: event.target.value }))} placeholder="YYYY-MM-DD" />
-              </label>
-              <label>
-                <span>标签</span>
-                <input value={draft.frontmatter.tags.join(', ')} onChange={(event) => setDraft(withMeta(draft, { tags: event.target.value.split(',').map((item) => item.trim()).filter(Boolean) }))} placeholder="安全, 生活" />
-              </label>
-            </div>
-            <label>
-              <span>正文 Markdown</span>
-              <textarea className="markdown-input" value={draft.body} onChange={(event) => setDraft({ ...draft, body: event.target.value })} />
-            </label>
-            <div className="action-bar">
-              <button type="button" onClick={() => void api.savePost(withMeta(draft, { published: false })).then((post) => {
-                setPosts([post, ...posts.filter((item) => item.frontmatter.slug !== post.frontmatter.slug)]);
-                showToast('草稿已保存');
-              })}>保存草稿</button>
-              <button className="primary-action" type="button" onClick={() => void api.savePost(withMeta(draft, { published: true })).then((post) => {
-                setPosts([post, ...posts.filter((item) => item.frontmatter.slug !== post.frontmatter.slug)]);
-                showToast('文章已保存并发布');
-              })}>发布文章</button>
-            </div>
-          </section>
-
-          <section className="admin-panel preview-panel">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">渲染预览</p>
-                <h2>预览</h2>
-              </div>
-              <span>{previewState === 'loading' ? '更新中' : previewState === 'error' ? '预览失败' : '实时预览'}</span>
-            </div>
-            {previewState === 'error' && <p className="preview-error">预览生成失败，正文仍可继续编辑。</p>}
-            <div className="preview article-body" dangerouslySetInnerHTML={{ __html: preview || '<p>输入 Markdown 后，这里会自动显示当前草稿的渲染效果。</p>' }} />
-          </section>
-
-          {postLibraryVisible && <aside className="admin-panel post-list-panel">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">文章库</p>
-                <h2>文章库</h2>
-              </div>
-              <div className="panel-actions">
-                <span>{posts.length}</span>
-                <button type="button" onClick={() => setPostLibraryVisible(false)}>隐藏</button>
-              </div>
-            </div>
-            <div className="admin-list">
-              {posts.length > 0 ? posts.map((post) => (
-                <div className="admin-list-item" key={post.frontmatter.slug}>
-                  <button className="load-post" type="button" onClick={() => setDraft(post)}>
-                    <strong>{post.frontmatter.title || post.frontmatter.slug}</strong>
-                  </button>
-                  <button className="danger-action" type="button" onClick={() => void api.deletePost(post.frontmatter.slug).then(() => setPosts(posts.filter((item) => item.frontmatter.slug !== post.frontmatter.slug)))}>删除</button>
-                </div>
-              )) : <p className="muted">暂无文章。</p>}
-            </div>
-          </aside>}
-        </div>
-      )}
-
-      {activeTab === 'photos' && (
-        <div className="admin-tab-panel" role="tabpanel">
-          <PhotoManager photos={photos} setPhotos={setPhotos} onSuccess={showToast} />
-        </div>
-      )}
-
-      {activeTab === 'about' && (
-        <div className="admin-tab-panel" role="tabpanel">
-          <JsonManager title="关于我内容" value={about} onSave={(value) => api.saveAbout(value).then(setAbout)} onSuccess={() => showToast('关于我内容已保存')} />
-        </div>
-      )}
-
-      {activeTab === 'lab' && (
-        <div className="admin-tab-panel" role="tabpanel">
-          <LabManager tools={tools} setTools={setTools} onSuccess={showToast} />
-        </div>
-      )}
-
-      {activeTab === 'friends' && (
-        <div className="admin-tab-panel" role="tabpanel">
-          <FriendLinkManager links={friendLinks} setLinks={setFriendLinks} onSuccess={showToast} />
-        </div>
-      )}
-
-      {activeTab === 'publish' && (
-        <div className="admin-tab-panel" role="tabpanel">
-          <section className="admin-panel publish-panel">
-            <div>
-              <p className="eyebrow">发布流程</p>
-              <h2>静态发布</h2>
-              <p>当前状态：<strong>{publishStateLabel(status)}</strong></p>
-            </div>
-            <button className="primary-action" type="button" onClick={() => void api.publish().then((job) => {
-              setStatus(job.state);
-              showToast('发布任务已启动');
-            })}>开始构建公开站点</button>
-          </section>
-        </div>
-      )}
-    </section>
+      <img className="lab-detail-image" src={tool.imageUrl} alt="" />
+      <div className="article-body" dangerouslySetInnerHTML={{ __html: tool.html }} />
+    </article>
   );
-}
-
-function PhotoManager({ photos, setPhotos, onSuccess }: { photos: PhotoEntry[]; setPhotos: (photos: PhotoEntry[]) => void; onSuccess: (message: string) => void }) {
-  const [title, setTitle] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [location, setLocation] = useState('');
-  const [file, setFile] = useState<File | undefined>();
-
-  async function addPhoto() {
-    if (!file) return;
-    const uploaded = await api.uploadPhoto(file);
-    const next = [
-      {
-        id: uploaded.id,
-        title,
-        date,
-        location,
-        imageUrl: uploaded.url,
-        thumbnailUrl: uploaded.thumbnailUrl,
-        tags: [],
-        published: true,
-      },
-      ...photos,
-    ];
-    setPhotos(await api.savePhotos(next));
-    onSuccess('照片已上传并保存');
-    setTitle('');
-    setLocation('');
-    setFile(undefined);
-  }
-
-  async function deletePhoto(id: string) {
-    setPhotos(await api.savePhotos(photos.filter((photo) => photo.id !== id)));
-    onSuccess('照片元数据已更新');
-  }
-
-  return (
-    <section className="admin-panel media-panel">
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">媒体内容</p>
-          <h2>摄影管理</h2>
-        </div>
-        <span>{photos.length}</span>
-      </div>
-      <div className="media-split">
-        <div className="upload-fields">
-          <label><span>照片标题</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="照片标题" /></label>
-          <label><span>拍摄日期</span><input value={date} onChange={(event) => setDate(event.target.value)} placeholder="YYYY-MM-DD" /></label>
-          <label><span>地点</span><input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="拍摄地点" /></label>
-          <label><span>图片文件</span><input type="file" accept="image/*" onChange={(event) => setFile(event.target.files?.[0])} /></label>
-          <button type="button" onClick={() => void addPhoto()}>上传照片</button>
-        </div>
-        <StructuredListPanel
-          title="照片元数据"
-          eyebrow="结构化数据"
-          count={photos.length}
-          emptyText="暂无照片。上传照片后会显示在这里。"
-        >
-          {photos.map((photo) => (
-            <MetadataRow
-              imageUrl={photo.thumbnailUrl ?? photo.imageUrl}
-              key={photo.id}
-              title={photo.title || photo.id}
-              meta={`${formatDate(photo.date)} / ${photo.location || 'Unknown location'}`}
-              detail={photo.published ? '已发布' : '草稿'}
-              onDelete={() => void deletePhoto(photo.id)}
-            />
-          ))}
-        </StructuredListPanel>
-      </div>
-    </section>
-  );
-}
-
-function LabManager({ tools, setTools, onSuccess }: { tools: LabTool[]; setTools: (tools: LabTool[]) => void; onSuccess: (message: string) => void }) {
-  const [name, setName] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [kind, setKind] = useState<LabTool['kind']>('external');
-  const [target, setTarget] = useState('');
-  const [enabled, setEnabled] = useState(true);
-
-  async function save(nextTools: LabTool[], message: string) {
-    setTools(await api.saveLab(nextTools));
-    onSuccess(message);
-  }
-
-  async function addTool() {
-    const cleanName = name.trim();
-    const cleanImageUrl = imageUrl.trim();
-    const cleanTarget = target.trim();
-    if (!cleanName || !cleanImageUrl || !cleanTarget) return;
-    const id = slugifyId(cleanName) || `tool-${Date.now()}`;
-    const tool: LabTool = kind === 'external'
-      ? { id, name: cleanName, imageUrl: cleanImageUrl, kind: 'external', url: cleanTarget, enabled }
-      : { id, name: cleanName, imageUrl: cleanImageUrl, kind: 'internal', route: cleanTarget, enabled };
-
-    await save([tool, ...tools.filter((item) => item.id !== tool.id)], '杂物间入口已新增');
-    setName('');
-    setImageUrl('');
-    setTarget('');
-    setKind('external');
-    setEnabled(true);
-  }
-
-  return (
-    <section className="admin-panel lab-manager">
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">结构化数据</p>
-          <h2>杂物间入口</h2>
-        </div>
-        <span>{tools.length}</span>
-      </div>
-      <div className="metadata-workspace">
-        <div className="upload-fields lab-form">
-          <label><span>名称</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="工具名称" /></label>
-          <label><span>图片 URL</span><input value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="/images/tool.jpg" /></label>
-          <label>
-            <span>类型</span>
-            <select value={kind} onChange={(event) => setKind(event.target.value as LabTool['kind'])}>
-              <option value="external">外部链接</option>
-              <option value="internal">内部路由</option>
-            </select>
-          </label>
-          <label><span>{kind === 'external' ? '外部 URL' : '内部路由'}</span><input value={target} onChange={(event) => setTarget(event.target.value)} placeholder={kind === 'external' ? 'https://example.com' : '/tools/demo'} /></label>
-          <label className="check-field">
-            <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
-            <span>公开显示</span>
-          </label>
-          <button type="button" onClick={() => void addTool()}>新增入口</button>
-        </div>
-        <StructuredListPanel
-          title="入口列表"
-          eyebrow="杂物间"
-          count={tools.length}
-          emptyText="暂无杂物间入口。"
-        >
-          {tools.map((tool) => (
-            <MetadataRow
-              imageUrl={tool.imageUrl}
-              key={tool.id}
-              title={tool.name}
-              meta={tool.kind === 'external' ? tool.url : tool.route}
-              detail={`${tool.kind === 'external' ? '外部链接' : '内部路由'} / ${tool.enabled ? '已启用' : '已隐藏'}`}
-              onDelete={() => void save(tools.filter((item) => item.id !== tool.id), '杂物间入口已删除')}
-            />
-          ))}
-        </StructuredListPanel>
-      </div>
-    </section>
-  );
-}
-
-function FriendLinkManager({ links, setLinks, onSuccess }: { links: FriendLink[]; setLinks: (links: FriendLink[]) => void; onSuccess: (message: string) => void }) {
-  const [name, setName] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
-  const [url, setUrl] = useState('');
-  const [enabled, setEnabled] = useState(true);
-
-  async function save(nextLinks: FriendLink[], message: string) {
-    setLinks(await api.saveFriendLinks(nextLinks));
-    onSuccess(message);
-  }
-
-  async function addLink() {
-    const cleanName = name.trim();
-    const cleanAvatarUrl = avatarUrl.trim();
-    const cleanUrl = url.trim();
-    if (!cleanName || !cleanAvatarUrl || !cleanUrl) return;
-    const id = slugifyId(cleanName) || `friend-${Date.now()}`;
-    const link: FriendLink = { id, name: cleanName, avatarUrl: cleanAvatarUrl, url: cleanUrl, enabled };
-
-    await save([link, ...links.filter((item) => item.id !== link.id)], '友情链接已新增');
-    setName('');
-    setAvatarUrl('');
-    setUrl('');
-    setEnabled(true);
-  }
-
-  return (
-    <section className="admin-panel friend-link-manager">
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">结构化数据</p>
-          <h2>友情链接</h2>
-        </div>
-        <span>{links.length}</span>
-      </div>
-      <div className="metadata-workspace">
-        <div className="upload-fields friend-link-form">
-          <label><span>显示名</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="站点或朋友名称" /></label>
-          <label><span>头像图标 URL</span><input value={avatarUrl} onChange={(event) => setAvatarUrl(event.target.value)} placeholder="https://example.com/avatar.png" /></label>
-          <label><span>链接 URL</span><input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com" /></label>
-          <label className="check-field">
-            <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
-            <span>公开显示</span>
-          </label>
-          <button type="button" onClick={() => void addLink()}>新增友链</button>
-        </div>
-        <StructuredListPanel
-          title="友链列表"
-          eyebrow="友情链接"
-          count={links.length}
-          emptyText="暂无友情链接。"
-        >
-          {links.map((link) => (
-            <MetadataRow
-              imageUrl={link.avatarUrl}
-              key={link.id}
-              title={link.name}
-              meta={link.url}
-              detail={link.enabled ? '已启用' : '已隐藏'}
-              onDelete={() => void save(links.filter((item) => item.id !== link.id), '友情链接已删除')}
-            />
-          ))}
-        </StructuredListPanel>
-      </div>
-    </section>
-  );
-}
-
-function StructuredListPanel({
-  title,
-  eyebrow,
-  count,
-  emptyText,
-  children,
-}: {
-  title: string;
-  eyebrow: string;
-  count: number;
-  emptyText: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="structured-list-panel">
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">{eyebrow}</p>
-          <h2>{title}</h2>
-        </div>
-        <span>{count}</span>
-      </div>
-      <div className="metadata-list">
-        {count > 0 ? children : <p className="muted">{emptyText}</p>}
-      </div>
-    </div>
-  );
-}
-
-function MetadataRow({
-  imageUrl,
-  title,
-  meta,
-  detail,
-  onDelete,
-}: {
-  imageUrl: string;
-  title: string;
-  meta: string;
-  detail: string;
-  onDelete: () => void;
-}) {
-  return (
-    <div className="metadata-row">
-      <img src={imageUrl} alt="" />
-      <div>
-        <strong>{title}</strong>
-        <span>{meta}</span>
-        <small>{detail}</small>
-      </div>
-      <button className="danger-action" type="button" onClick={onDelete}>删除</button>
-    </div>
-  );
-}
-
-function JsonManager<T>({
-  title,
-  value,
-  onSave,
-  onSuccess,
-  compact = false,
-}: {
-  title: string;
-  value: T;
-  onSave: (value: T) => Promise<unknown>;
-  onSuccess?: () => void;
-  compact?: boolean;
-}) {
-  const [text, setText] = useState(JSON.stringify(value, null, 2));
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    setText(JSON.stringify(value, null, 2));
-    setError('');
-  }, [value]);
-
-  function parseText(): T | undefined {
-    try {
-      setError('');
-      return JSON.parse(text) as T;
-    } catch (parseError) {
-      setError(parseError instanceof Error ? `JSON 格式有误：${parseError.message}` : 'JSON 格式有误');
-      return undefined;
-    }
-  }
-
-  function formatJson() {
-    const parsed = parseText();
-    if (parsed === undefined) return;
-    setText(JSON.stringify(parsed, null, 2));
-  }
-
-  async function saveJson() {
-    const parsed = parseText();
-    if (parsed === undefined) return;
-    try {
-      await onSave(parsed);
-      onSuccess?.();
-    } catch (saveError) {
-      setError(saveError instanceof Error ? `保存失败：${saveError.message}` : '保存失败');
-    }
-  }
-
-  const content = (
-    <>
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">结构化数据</p>
-          <h2>{title}</h2>
-        </div>
-      </div>
-      <textarea className="json-input" value={text} onChange={(event) => {
-        setText(event.target.value);
-        if (error) setError('');
-      }} aria-invalid={Boolean(error)} />
-      {error && <p className="json-error" role="alert">{error}</p>}
-      <div className="json-actions">
-        <button type="button" onClick={formatJson}>格式化 JSON</button>
-        <button type="button" onClick={() => void saveJson()}>保存</button>
-      </div>
-    </>
-  );
-
-  if (compact) {
-    return <div className="json-compact">{content}</div>;
-  }
-
-  return <section className="admin-panel json-panel">{content}</section>;
 }
 
 function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
@@ -1003,18 +590,18 @@ function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: s
   );
 }
 
-function EmptyState({ title, body, actionLabel, onAction }: { title: string; body: string; actionLabel?: string; onAction?: () => void }) {
+function EmptyState({ title, body, actionLabel, actionHref, navigate, onAction, role }: { title: string; body: string; actionLabel?: string; actionHref?: string; navigate?: Navigate; onAction?: () => void; role?: 'alert' | 'status' }) {
   return (
-    <div className="empty-state">
-      <span>+</span>
+    <div className="empty-state" role={role}>
       <h2>{title}</h2>
       <p>{body}</p>
+      {actionLabel && actionHref && navigate && <SiteLink href={actionHref} navigate={navigate}>{actionLabel}</SiteLink>}
       {actionLabel && onAction && <button onClick={onAction}>{actionLabel}</button>}
     </div>
   );
 }
 
-function getTagCounts(posts: PublicBlogPost[]): Record<string, number> {
+function getTagCounts(posts: PublicPostSummary[]): Record<string, number> {
   return posts.reduce<Record<string, number>>((counts, post) => {
     for (const tag of post.tags) {
       counts[tag] = (counts[tag] ?? 0) + 1;
@@ -1023,8 +610,20 @@ function getTagCounts(posts: PublicBlogPost[]): Record<string, number> {
   }, {});
 }
 
-function enabledTools(tools: LabTool[]): LabTool[] {
+function enabledTools<T extends { enabled: boolean }>(tools: T[]): T[] {
   return tools.filter((tool) => tool.enabled);
+}
+
+function labToolHref(tool: PublicLabTool): string {
+  if (tool.kind === 'external') return tool.url;
+  if (tool.kind === 'internal') return tool.route;
+  return `/lab/${encodeURIComponent(tool.id)}`;
+}
+
+function labToolKindLabel(tool: PublicLabTool): string {
+  if (tool.kind === 'external') return 'External';
+  if (tool.kind === 'internal') return 'Internal';
+  return 'Page';
 }
 
 function isActivePath(current: string, target: string): boolean {
@@ -1032,10 +631,37 @@ function isActivePath(current: string, target: string): boolean {
   return current.startsWith(target);
 }
 
-function postExcerpt(post: PublicBlogPost): string {
-  if (post.summary) return post.summary;
-  const text = post.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  return text.length > 150 ? `${text.slice(0, 150)}...` : text || 'No excerpt available.';
+function postExcerpt(post: PublicPostSummary): string {
+  return post.summary || post.excerpt || 'No excerpt available.';
+}
+
+function rankEntries(entries: SearchEntry[], rawQuery: string): SearchEntry[] {
+  const terms = rawQuery.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  return entries.map((entry) => {
+    const fields = [entry.title.toLocaleLowerCase(), entry.tags.join(' ').toLocaleLowerCase(), entry.summary.toLocaleLowerCase(), entry.text.toLocaleLowerCase()];
+    const score = terms.reduce((sum, term) => sum + (fields[0].includes(term) ? 12 : 0) + (fields[1].includes(term) ? 8 : 0) + (fields[2].includes(term) ? 4 : 0) + (fields[3].includes(term) ? 1 : 0), 0);
+    return { entry, score };
+  }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score || b.entry.date.localeCompare(a.entry.date)).map((item) => item.entry);
+}
+
+function updateDocumentMetadata(path: string, article?: PublicArticlePayload) {
+  const summary = article ?? (path.startsWith('/blog/') ? data.posts.find((post) => `/blog/${post.slug}` === path) : undefined);
+  const title = article ? `${article.title} | +7` : titleForPath(path, data.posts);
+  const description = summary?.summary || (summary && 'excerpt' in summary ? summary.excerpt : '') || ownerProfile.intro;
+  document.title = title;
+  setMeta('meta[name="description"]', 'name', 'description', description);
+  setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+  setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+  const canonical = `${window.location.origin}${path}`;
+  let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.append(link); }
+  link.href = canonical;
+}
+
+function setMeta(selector: string, attribute: string, name: string, content: string) {
+  let element = document.querySelector<HTMLMetaElement>(selector);
+  if (!element) { element = document.createElement('meta'); element.setAttribute(attribute, name); document.head.append(element); }
+  element.content = content;
 }
 
 function formatDate(value: string): string {
@@ -1043,30 +669,4 @@ function formatDate(value: string): string {
   if (!match) return value;
   const [, year, month, day] = match;
   return `${year}.${month.padStart(2, '0')}.${day.padStart(2, '0')}`;
-}
-
-function slugifyId(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-function emptyPost(): BlogPost {
-  return {
-    path: '',
-    frontmatter: {
-      title: '',
-      slug: '',
-      date: new Date().toISOString().slice(0, 10),
-      tags: [],
-      published: false,
-    },
-    body: '',
-  };
-}
-
-function withMeta(post: BlogPost, frontmatter: Partial<BlogPost['frontmatter']>): BlogPost {
-  return { ...post, frontmatter: { ...post.frontmatter, ...frontmatter } };
 }

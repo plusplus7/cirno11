@@ -4,6 +4,7 @@ export interface ContentStore {
   listPosts(): Promise<BlogPost[]>;
   getPost(slug: string): Promise<BlogPost | undefined>;
   savePost(post: BlogPost): Promise<BlogPost>;
+  updatePost(originalSlug: string, post: BlogPost): Promise<BlogPost>;
   deletePost(slug: string): Promise<void>;
   listPhotos(): Promise<PhotoEntry[]>;
   savePhotos(photos: PhotoEntry[]): Promise<PhotoEntry[]>;

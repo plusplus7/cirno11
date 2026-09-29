@@ -1,12 +1,54 @@
 import matter from 'gray-matter';
 import MarkdownIt from 'markdown-it';
-import type { BlogPost, PostFrontmatter, PublicBlogPost } from '../../shared/types';
+import type { ArticleHeading, BlogPost, PostFrontmatter, PublicBlogPost, ReadingStats } from '../../shared/types';
 
 const markdown = new MarkdownIt({
   html: false,
   linkify: true,
   typographer: true,
 });
+
+interface RenderEnvironment {
+  headings?: ArticleHeading[];
+  slugger?: HeadingSlugger;
+}
+
+export interface HeadingSlugger {
+  slug(text: string): string;
+}
+
+export function createHeadingSlugger(): HeadingSlugger {
+  const seen = new Map<string, number>();
+  return {
+    slug(text: string) {
+      const base = text.normalize('NFKC')
+        .toLocaleLowerCase()
+        .replace(/[^\p{Letter}\p{Number}\s_-]/gu, '')
+        .trim()
+        .replace(/[\s_]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '') || 'section';
+      const count = (seen.get(base) ?? 0) + 1;
+      seen.set(base, count);
+      return count === 1 ? base : `${base}-${count}`;
+    },
+  };
+}
+
+markdown.renderer.rules.heading_open = (tokens, index, options, env: RenderEnvironment, renderer) => {
+  const token = tokens[index];
+  const level = Number(token.tag.slice(1));
+  const text = tokens[index + 1]?.content?.trim() ?? '';
+  const slugger = env.slugger ?? createHeadingSlugger();
+  env.slugger = slugger;
+  if (level >= 2 && level <= 4) {
+    const id = slugger.slug(text);
+    token.attrSet('id', id);
+    token.attrSet('tabindex', '-1');
+    env.headings?.push({ id, text, level });
+  }
+  return renderer.renderToken(tokens, index, options);
+};
 
 interface SafeImage {
   src: string;
@@ -39,7 +81,7 @@ function parseImageAttributes(input: string): SafeImage | undefined {
   }
 
   const src = attributes.src?.trim();
-  if (!src) {
+  if (!src || !isSafeImageSource(src)) {
     return undefined;
   }
 
@@ -49,6 +91,18 @@ function parseImageAttributes(input: string): SafeImage | undefined {
     width: /^\d+$/.test(attributes.width ?? '') ? attributes.width : undefined,
     height: /^\d+$/.test(attributes.height ?? '') ? attributes.height : undefined,
   };
+}
+
+function isSafeImageSource(value: string): boolean {
+  if (value.startsWith('/') && !value.startsWith('//')) return true;
+  if (/^\.{1,2}\//.test(value)) return true;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith('//')) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 function renderImage(image: SafeImage): string {
@@ -89,12 +143,20 @@ export function normalizeFrontmatter(data: Record<string, unknown>): PostFrontma
   return {
     title: String(data.title ?? ''),
     slug: String(data.slug ?? ''),
-    date: String(data.date ?? ''),
+    date: normalizeLegacyDate(String(data.date ?? '')),
     tags: stringArray(data.tags),
     summary: data.summary ? String(data.summary) : undefined,
     cover: data.cover ? String(data.cover) : undefined,
     published: data.published === undefined ? true : Boolean(data.published),
   };
+}
+
+function normalizeLegacyDate(value: string): string {
+  if (/^2021-2-171(?:\s|$)/.test(value)) return '2021-02-17';
+  const match = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s|T|$)/);
+  if (!match) return value;
+  const canonical = `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+  return Number.isNaN(Date.parse(`${canonical}T00:00:00Z`)) ? value : canonical;
 }
 
 export function parsePostMarkdown(path: string, markdownSource: string): BlogPost {
@@ -133,9 +195,10 @@ export function serializePostMarkdown(post: BlogPost): string {
   return matter.stringify(`${post.body.trim()}\n`, frontmatter);
 }
 
-export function renderMarkdown(source: string): string {
+export function renderMarkdownWithOutline(source: string): { html: string; headings: ArticleHeading[] } {
   const normalized = normalizeImageHtml(source);
-  let rendered = markdown.render(normalized.source);
+  const headings: ArticleHeading[] = [];
+  let rendered = markdown.render(normalized.source, { headings, slugger: createHeadingSlugger() } satisfies RenderEnvironment);
 
   normalized.images.forEach((image, index) => {
     const placeholder = `${imagePlaceholderPrefix}_${index}`;
@@ -144,7 +207,28 @@ export function renderMarkdown(source: string): string {
       .replace(new RegExp(placeholder, 'g'), renderImage(image));
   });
 
-  return rendered;
+  return { html: rendered, headings };
+}
+
+export function renderMarkdown(source: string): string {
+  return renderMarkdownWithOutline(source).html;
+}
+
+export function calculateReadingStats(source: string): ReadingStats {
+  const readable = source
+    .replace(/^---[\s\S]*?---\s*/u, '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ');
+  const hanCount = readable.match(/\p{Script=Han}/gu)?.length ?? 0;
+  const nonHanWords = readable
+    .replace(/\p{Script=Han}/gu, ' ')
+    .match(/[\p{Letter}\p{Number}]+(?:['’-][\p{Letter}\p{Number}]+)*/gu)?.length ?? 0;
+  const wordCount = hanCount + nonHanWords;
+  const readingMinutes = Math.max(1, Math.ceil((hanCount / 300) + (nonHanWords / 200)));
+  return { wordCount, readingMinutes };
 }
 
 export function toPublicPost(post: BlogPost): PublicBlogPost {
