@@ -20,6 +20,7 @@ SRE、生产部署、回滚、nginx 或线上进程管理任务，优先启动�
 
 - 产品意图和用户可见行为：[resources/PRODUCT.md](resources/PRODUCT.md)
 - 工程约定和架构说明：[resources/ENGINEERING.md](resources/ENGINEERING.md)
+- 前端设计审计、视觉方向和分阶段升级：[resources/UI_UPGRADE.md](resources/UI_UPGRADE.md)
 - 测试、观察、验证命令和质量记录：[resources/QA.md](resources/QA.md)
 - 部署和发布操作说明：[resources/DEPLOY.md](resources/DEPLOY.md)
 - SRE 生产部署角色：[resources/SRE_AGENT.md](resources/SRE_AGENT.md)

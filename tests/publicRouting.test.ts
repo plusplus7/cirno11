@@ -23,6 +23,14 @@ describe('public route state', () => {
     expect(shouldHandleInternalNavigation?.(ordinaryClick, 'https://example.com/blog', 'https://plusplus7.com')).toBe(false);
   });
 
+  it('loads standalone game documents through the browser instead of the SPA', () => {
+    const click = { button: 0, defaultPrevented: false, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+    for (const path of ['/lab/mysterious_space', '/lab/mysterious_space/', '/lab/mysterious_space/game.html?play=1']) {
+      expect(publicRouting.shouldHandleInternalNavigation(click, path, 'https://plusplus7.com')).toBe(false);
+    }
+    expect(publicRouting.shouldHandleInternalNavigation(click, '/lab/mysterious_space-not-a-game', 'https://plusplus7.com')).toBe(true);
+  });
+
   it('keeps the archive rail on listings but removes it from the reading canvas', () => {
     const shouldShowArchiveRail = (publicRouting as unknown as {
       shouldShowArchiveRail?: (path: string) => boolean;

@@ -1,0 +1,7 @@
+- [x] Retrieve original landing page, both puzzles, completion page, images, Three.js and font.
+- [x] Host dependencies under the same HTTPS path and make the directory URL self-contained.
+- [x] Bypass SPA link interception; verify a regression test fails before the fix.
+- [x] Prepare idempotent content-store migration with a required backup before applying.
+- [x] Verify local build, release output, browser rendering and controls.
+- [x] Obtain explicit production access/deploy confirmation required by SRE_AGENT.md. User replied 可以 on 2026-10-22.
+- [x] Apply production metadata migration, publish verified release, and verify HTTPS entry and puzzles.

@@ -1,5 +1,7 @@
 # Deploy Notes
 
+Latest production deployment: [2026-10-22 Header avatar](DEPLOY_2026-10-22_HEADER_AVATAR.md). Earlier deployments: [Final approved Home fox illustration](DEPLOY_2026-10-22_HOME_JOURNEY.md), [Home, About, sidebar, and cover refinements](DEPLOY_2026-10-22_UI_REFINEMENTS.md), [Mysterious Space migration](DEPLOY_2026-10-22_MYSTERIOUS_SPACE.md), [2026-10-22 UI deployment](DEPLOY_2026-10-22.md).
+
 1. Configure environment variables from `.env.example`.
 2. Run `npm run build:static` to generate public frontend assets.
 3. Start the Express admin API with `npm start`.

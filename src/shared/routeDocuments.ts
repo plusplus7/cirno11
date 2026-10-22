@@ -1,3 +1,4 @@
+import { articleCoverSource } from './articleCover';
 import type { PublicArticlePayload, PublicPostSummary } from './types';
 
 function escapeHtml(value: string): string {
@@ -5,10 +6,11 @@ function escapeHtml(value: string): string {
 }
 
 export function renderPrerenderedArticle(post: PublicArticlePayload): string {
+  const cover = articleCoverSource(post.cover);
   const tags = post.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('');
   return `<article id="prerendered-article" data-prerendered-article data-article-slug="${escapeHtml(post.slug)}" class="article page prerendered-article">
   <a class="back-link" href="/blog">返回文章列表</a>
-  <header class="article-header"><p class="eyebrow">${escapeHtml(post.date)}</p><h1>${escapeHtml(post.title)}</h1>${post.summary ? `<p class="article-summary">${escapeHtml(post.summary)}</p>` : ''}<p class="article-reading-meta">约 ${post.readingMinutes} 分钟 · ${post.wordCount.toLocaleString()} 字</p><div class="tags">${tags}</div></header>
+  <header class="article-header"><p class="eyebrow">${escapeHtml(post.date)}</p><h1>${escapeHtml(post.title)}</h1>${post.summary ? `<p class="article-summary">${escapeHtml(post.summary)}</p>` : ''}<p class="article-reading-meta">约 ${post.readingMinutes} 分钟 · ${post.wordCount.toLocaleString()} 字</p><div class="tags">${tags}</div>${cover ? `<img class="article-cover" src="${escapeHtml(cover)}" alt="${escapeHtml(post.title)} 封面" loading="eager" fetchpriority="high" referrerpolicy="no-referrer">` : ''}</header>
   <div class="article-body">${post.html}</div>
 </article>`;
 }

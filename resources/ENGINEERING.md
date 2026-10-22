@@ -18,3 +18,5 @@
 - Publish state is atomically persisted under `<releases>/.publish/`; immutable verified releases are retained and can be atomically reactivated.
 - Release verification checks article-body/heading markers, generated responsive-image references, an initial JavaScript budget of 270 kB raw, and a smallest modern home-image candidate budget of 80 kB.
 - Owner mutations require an authenticated expiring session, a matching origin when present, and the CSRF token returned by session/login APIs.
+
+- Mysterious Space is a standalone static game under `public/lab/mysterious_space/`, copied into every release. Its links bypass SPA navigation; keep its vendored runtime, font, and images together. Production content migration and rollback: [game deployment](DEPLOY_MYSTERIOUS_SPACE.md).

@@ -4,15 +4,17 @@ import siteData from './generated/site-data.json';
 import type { FriendLink, PhotoEntry, PublicArticlePayload, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex, SiteData } from '../shared/types';
 import './styles/app.css';
 import { ArticleReadingExperience } from './ArticleReadingExperience';
+import { ArticleCover } from './ArticleCover';
 import { blogSearchStatus, decodePublicPathSegment, filterPublicPosts, highlightSegments, loadArticlePayload, normalizePublicPath, parseBlogFilters, shouldHandleInternalNavigation, shouldShowArchiveRail, titleForPath, updateBlogFilterUrl } from './publicRouting';
 import { focusedPhotoUrl, initialPhotoImageStage, nextPhotoImageStage, photoImageSource } from './photoImage';
 
 const data = siteData as unknown as SiteData;
+const headerAvatar = new URL('./assets/fox-header-avatar.webp', import.meta.url).href;
 const adminRoute = '/plusplus7_admin_portal';
 
 const ownerProfile = {
   head: 'plusplus7',
-  name: '加七的个人主页',
+  name: '我是加七',
   intro: '新的博客系统已上线',
   links: [
     { label: '文章', path: '/blog' },
@@ -140,8 +142,9 @@ function PublicShell({ children, path, navigate }: { children: React.ReactNode; 
 
   return (
     <div className="site-frame">
+      <a className="skip-link" href="#page-content">跳转到内容</a>
       <header className="site-header">
-        <SiteLink className="brand-mark" href="/" navigate={navigate}>{ownerProfile.head}</SiteLink>
+        <SiteLink className="brand-mark" href="/" navigate={navigate}><img className="brand-avatar" src={headerAvatar} alt="" width={28} height={28} />{ownerProfile.head}</SiteLink>
         <nav className="site-nav" aria-label="Public navigation">
           {publicNav.map((item) => (
             <SiteLink aria-current={isActivePath(path, item.path) ? 'page' : undefined} className={isActivePath(path, item.path) ? 'active' : ''} href={item.path} key={item.path} navigate={navigate}>
@@ -151,11 +154,11 @@ function PublicShell({ children, path, navigate }: { children: React.ReactNode; 
         </nav>
       </header>
       <div className={`archive-layout ${isHome ? 'home-shell' : ''} ${isReading ? 'reading-shell' : ''}`}>
-        <div className="content-stage">{children}</div>
+        <div className="content-stage" id="page-content" tabIndex={-1}>{children}</div>
         {showArchiveRail && (
           <aside className="archive-aside" aria-label="Archive profile">
             <div className="profile-card">
-              <h1>{ownerProfile.name}</h1>
+              <h2>{ownerProfile.name}</h2>
               <p>{ownerProfile.intro}</p>
               <div className="profile-links">
                 {ownerProfile.links.map((link) => (
@@ -215,7 +218,13 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
   return (
     <section className="page page-home">
       <header className="home-editorial-header">
-        <div><p className="eyebrow">Personal Archive</p><h1>我是加七</h1><p>I'm an engineer at Bytedance</p></div>
+        <div className="home-introduction">
+          <p className="eyebrow">plusplus7 / Personal Archive</p>
+          <h1>我是加七</h1>
+          <p>I'm plusplus7</p>
+          <p className="home-intro-note">技术笔记、旅行见闻，和镜头里的日常。</p>
+          <SiteLink className="text-link" href="/about" navigate={navigate}>认识加七 →</SiteLink>
+        </div>
         {data.home.heroImage && <picture>
           {data.home.heroImage.sources.map((source) => <source key={source.format} type={`image/${source.format}`} srcSet={source.srcSet} sizes={data.home.heroImage?.sizes} />)}
           <img src={data.home.heroImage.src} width={data.home.heroImage.width} height={data.home.heroImage.height} alt="" loading="eager" fetchPriority="high" />
@@ -236,19 +245,21 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
             <SiteLink className="post-title-link" href={`/blog/${lead.slug}`} navigate={navigate}>{lead.title}</SiteLink>
             <p>{postExcerpt(lead)}</p>
             <TagList tags={lead.tags} />
+            <ArticleCover cover={lead.cover} title={lead.title} />
           </article>
           {supporting.length > 0 && <div className="home-supporting-stories">{supporting.map((post) => <article key={post.slug}>
             <p className="post-meta">{formatDate(post.date)} · {post.readingMinutes} 分钟</p>
             <SiteLink className="post-title-link" href={`/blog/${post.slug}`} navigate={navigate}>{post.title}</SiteLink>
             <p>{postExcerpt(post)}</p>
+            <ArticleCover cover={post.cover} title={post.title} />
           </article>)}</div>}
         </div> : <HomeEmpty title="还没有公开文章" body="写作归档准备好后，会从这里开始。" />}
       </section>
       <div className="home-feature-grid">
-        <section className="home-module" aria-labelledby="home-rediscovery-title"><p className="eyebrow">Rediscovery</p><h2 id="home-rediscovery-title">旧文重读</h2>
-          {rediscovery ? <article className="home-rediscovery"><p className="post-meta">写于 {formatDate(rediscovery.date)}</p><SiteLink className="post-title-link" href={`/blog/${rediscovery.slug}`} navigate={navigate}>{rediscovery.title}</SiteLink><p>{postExcerpt(rediscovery)}</p></article> : <HomeEmpty title="尚无旧文" body="归档积累一段时间后，这里会带回一篇旧记录。" />}
+        <section className="home-module" aria-labelledby="home-rediscovery-title"><SectionHeading eyebrow="Rediscovery" id="home-rediscovery-title" title="旧文重读" />
+          {rediscovery ? <article className="home-rediscovery"><p className="post-meta">写于 {formatDate(rediscovery.date)}</p><SiteLink className="post-title-link" href={`/blog/${rediscovery.slug}`} navigate={navigate}>{rediscovery.title}</SiteLink><p>{postExcerpt(rediscovery)}</p><ArticleCover cover={rediscovery.cover} title={rediscovery.title} /></article> : <HomeEmpty title="尚无旧文" body="归档积累一段时间后，这里会带回一篇旧记录。" />}
         </section>
-        <section className="home-module" aria-labelledby="home-photos-title"><SectionHeading id="home-photos-title" title="摄影片段"><SiteLink className="text-link" href="/photos" navigate={navigate}>查看摄影 →</SiteLink></SectionHeading>
+        <section className="home-module" aria-labelledby="home-photos-title"><SectionHeading eyebrow="Through the Lens" id="home-photos-title" title="摄影片段"><SiteLink className="text-link" href="/photos" navigate={navigate}>查看摄影 →</SiteLink></SectionHeading>
           {photos.length ? <div className="home-photo-strip">{photos.map((photo) => <SiteLink key={photo.id} aria-label={`查看摄影：${photo.title}`} href="/photos" navigate={navigate}><PhotoImage photo={photo} alt="" /><span>{photo.title}</span></SiteLink>)}</div> : <HomeEmpty title="摄影尚未上架" body="新的影像会在这里出现。" />}
         </section>
       </div>
@@ -272,7 +283,7 @@ function HomeEmpty({ title, body }: { title: string; body: string }) {
   return <div className="home-empty"><strong>{title}</strong><p>{body}</p></div>;
 }
 
-function PhotoImage({ photo, alt }: { photo: PhotoEntry; alt: string }) {
+function PhotoImage({ photo, alt, priority = false }: { photo: PhotoEntry; alt: string; priority?: boolean }) {
   const [stage, setStage] = useState(() => initialPhotoImageStage(photo));
   useEffect(() => setStage(initialPhotoImageStage(photo)), [photo.id, photo.imageUrl, photo.thumbnailUrl]);
   const source = photoImageSource(photo, stage);
@@ -285,7 +296,8 @@ function PhotoImage({ photo, alt }: { photo: PhotoEntry; alt: string }) {
     <img
       src={source}
       alt={alt}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       referrerPolicy="no-referrer"
       onError={() => setStage((current) => nextPhotoImageStage(photo, current))}
     />
@@ -317,7 +329,7 @@ function About() {
 function BlogList({ navigate }: { navigate: (path: string) => void }) {
   const filters = parseBlogFilters(window.location.search);
   const { tag, query, year, month } = filters;
-  const [searchOpen, setSearchOpen] = useState(() => Boolean(query));
+  const [searchOpen, setSearchOpen] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(() => Boolean(tag || year || month));
   const [searchDraft, setSearchDraft] = useState(query);
   const [searchIndex, setSearchIndex] = useState<SearchIndex>();
@@ -348,7 +360,7 @@ function BlogList({ navigate }: { navigate: (path: string) => void }) {
 
   return (
     <section className="page">
-      <PageHeader eyebrow="Article Archive" title="文章" description="技术笔记、解题报告、旅行、游戏和生活记录.." />
+      <PageHeader eyebrow="Article Archive" title="文章" description="技术笔记、解题报告、旅行、游戏和生活记录。" />
       <div className="archive-toolbar" aria-label="文章归档工具">
         <button
           aria-controls="archive-search-panel"
@@ -367,30 +379,31 @@ function BlogList({ navigate }: { navigate: (path: string) => void }) {
       }}>
         <label htmlFor="archive-search-input">搜索标题、标签和正文</label>
         <div className="archive-search-row">
-          <input id="archive-search-input" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="输入关键词" autoFocus />
+          <input id="archive-search-input" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="输入关键词" />
           <button disabled={searchLoading} type="submit">搜索</button>
           {query && <button type="button" onClick={() => { setSearchDraft(''); updateFilters({ q: '' }); }}>清除</button>}
         </div>
       </form>}
       {filtersOpen && <div className="archive-filter-panel" id="archive-filter-panel">
         <div><p className="filter-label">时间</p><div className="filter-bar">
-          <button className={!year ? 'active' : ''} onClick={() => updateFilters({ year: '', month: '' })}>全部 <span>{data.posts.length}</span></button>
+          <button aria-pressed={!year} className={!year ? 'active' : ''} onClick={() => updateFilters({ year: '', month: '' })}>全部 <span>{data.posts.length}</span></button>
           {data.archives.map((bucket) => <span key={bucket.year}>
-            <button className={year === bucket.year && !month ? 'active' : ''} onClick={() => updateFilters({ year: bucket.year, month: '' })}>{bucket.year}<span>{bucket.count}</span></button>
-            {year === bucket.year && bucket.months.map((item) => <button className={month === item.month ? 'active' : ''} key={item.month} onClick={() => updateFilters({ year: bucket.year, month: item.month })}>{item.month}月<span>{item.count}</span></button>)}
+            <button aria-pressed={year === bucket.year && !month} className={year === bucket.year && !month ? 'active' : ''} onClick={() => updateFilters({ year: bucket.year, month: '' })}>{bucket.year}<span>{bucket.count}</span></button>
+            {year === bucket.year && bucket.months.map((item) => <button aria-pressed={month === item.month} className={month === item.month ? 'active' : ''} key={item.month} onClick={() => updateFilters({ year: bucket.year, month: item.month })}>{item.month}月<span>{item.count}</span></button>)}
           </span>)}
         </div></div>
         <div><p className="filter-label">标签</p><div className="filter-bar">
-          <button className={!tag ? 'active' : ''} onClick={() => updateFilters({ tag: '' })}>全部 <span>{data.posts.length}</span></button>
-          {tags.map(([item, count]) => <button className={tag === item ? 'active' : ''} key={item} onClick={() => updateFilters({ tag: item })}>{item}<span>{count}</span></button>)}
+          <button aria-pressed={!tag} className={!tag ? 'active' : ''} onClick={() => updateFilters({ tag: '' })}>全部 <span>{data.posts.length}</span></button>
+          {tags.map(([item, count]) => <button aria-pressed={tag === item} className={tag === item ? 'active' : ''} key={item} onClick={() => updateFilters({ tag: item })}>{item}<span>{count}</span></button>)}
         </div></div>
       </div>}
-      <p className="result-line">{posts.length} 篇文章{tag ? ` · 标签 ${tag}` : ''}{year ? ` · ${year}${month ? ` 年 ${month} 月` : ' 年'}` : ''}</p>
+      <p className="result-line" role="status">{searchLoading ? '正在搜索…' : searchError ? '搜索暂不可用' : `${posts.length} 篇文章`}{tag ? ` · 标签 ${tag}` : ''}{year ? ` · ${year}${month ? ` 年 ${month} 月` : ' 年'}` : ''}</p>
       <div aria-busy={searchLoading} className="post-list">
         {searchLoading ? <div className="search-loading" role="status">正在加载搜索索引…</div> : posts.length > 0 ? posts.map((post) => (
           <article className="post-row" key={post.slug}>
-            <div className="post-date">{formatDate(post.date)}</div>
-            <div>
+            <div className="post-date"><time dateTime={post.date}>{formatDate(post.date)}</time><span>{post.readingMinutes} 分钟阅读</span></div>
+            <div className="post-row-content">
+              <ArticleCover cover={post.cover} title={post.title} />
               <SiteLink className="post-title-link" href={`/blog/${post.slug}`} navigate={navigate}><HighlightText text={post.title} query={query} /></SiteLink>
               <p><HighlightText text={postExcerpt(post)} query={query} /></p>
               <div className="tags">{post.tags.map((item) => <span key={item}><HighlightText text={item} query={query} /></span>)}</div>
@@ -398,7 +411,8 @@ function BlogList({ navigate }: { navigate: (path: string) => void }) {
           </article>
         )) : (
           <EmptyState
-            title="没有匹配的文章"
+            title={searchError ? '搜索暂不可用' : '没有匹配的文章'}
+            role={searchError ? 'alert' : undefined}
             body={searchError ? '搜索索引加载失败，请稍后重试。' : '换一个条件，或者回到完整文章列表。'}
             actionLabel={searchError ? '重试' : '查看全部'}
             actionHref={searchError ? undefined : '/blog'}
@@ -454,6 +468,7 @@ function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: string)
         <h1>{post.title}</h1>
         {post.summary && <p className="article-summary">{post.summary}</p>}
         <TagList tags={post.tags} />
+        <ArticleCover cover={post.cover} title={post.title} priority />
       </header>
       <ArticleReadingExperience post={post} />
       <nav className="article-navigation" aria-label="文章导航">

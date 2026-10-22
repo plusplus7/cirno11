@@ -72,7 +72,7 @@ function toPublicLabTool(tool: LabTool): PublicLabTool {
 }
 
 async function generateResponsiveHomeImage() {
-  const source = path.join(process.cwd(), 'src', 'client', 'assets', 'home-entry-scenes.jpg');
+  const source = path.join(process.cwd(), 'src', 'client', 'assets', 'home-window-fox-lap-preview.jpg');
   const input = await fs.readFile(source);
   const hash = crypto.createHash('sha256').update(input).digest('hex').slice(0, 10);
   const metadata = await sharp(input).metadata();

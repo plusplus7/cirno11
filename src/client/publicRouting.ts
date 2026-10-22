@@ -36,7 +36,10 @@ export interface NavigationIntent {
 export function shouldHandleInternalNavigation(intent: NavigationIntent, href: string, origin: string): boolean {
   if (intent.defaultPrevented || intent.button !== 0 || intent.metaKey || intent.ctrlKey || intent.shiftKey || intent.altKey) return false;
   if (intent.download || (intent.target && intent.target !== '_self')) return false;
-  return new URL(href, origin).origin === origin;
+  const url = new URL(href, origin);
+  // This game owns its HTML documents and must bypass React navigation.
+  if (url.pathname === '/lab/mysterious_space' || url.pathname.startsWith('/lab/mysterious_space/')) return false;
+  return url.origin === origin;
 }
 
 export function shouldShowArchiveRail(path: string): boolean {
