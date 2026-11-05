@@ -35,7 +35,7 @@ describe('public discovery generation', () => {
   it('renders semantic editorial-home modules and keyboard-operable archive links', () => {
     const html = renderToStaticMarkup(createElement(Home, { navigate: () => undefined }));
     expect(html).toContain('最近文章');
-    expect(html).toContain('旧文重读');
+    expect(html).not.toContain('旧文重读');
     expect(html).toContain('摄影片段');
     expect(html).toContain('杂物间精选');
     expect(html).toContain('aria-label="归档入口"');

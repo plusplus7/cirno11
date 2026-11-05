@@ -19,7 +19,7 @@ The accepted 2026-07-29 preview baseline and result are:
 
 - Open `/blog` and confirm published posts are sorted newest first.
 - Configure an article cover and confirm it appears on Home, Blog, and the article header at desktop/mobile sizes, including static route HTML. Verify a broken cover is removed without blocking reading; articles without a cover should not add empty placeholders.
-- Open `/` and confirm recent writing, rediscovery, photography, Lab, statistics, keyboard focus order, and any section-specific empty states.
+- Open `/` and confirm recent writing, full-width photography, Lab, statistics, keyboard focus order, and any section-specific empty states.
 - Search for a title/tag/body term, confirm the loading state and visible safe highlights, open a direct `?q=&tag=&year=&month=` URL, and confirm Back/Forward restores filters.
 - Open an article and confirm its body loads, related/adjacent links work, and its raw route HTML contains metadata plus a readable sanitized body before JavaScript.
 - On a long article, confirm desktop/mobile outline behavior, direct heading fragments, active section, progress, reduced motion, code and heading-link copying, focused-image Escape/focus restoration, and no document-level overflow from code/tables.

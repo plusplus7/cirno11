@@ -7,7 +7,7 @@
 - Blog detail pages render Markdown as HTML and keep posts ordered newest first in archive views.
 - Visitors can search published article text, browse year/month archives, share tag/search filters, and follow adjacent or related article links.
 - Public builds provide article-specific metadata, canonical URLs, sitemap, robots policy, Atom feed, explicit 404 output, and independently loaded article payloads.
-- The home page is an editorial overview with recent writing, deterministic archive rediscovery, photography and Lab highlights, public counts, and section-specific empty states.
+- The home page is an editorial overview with recent writing, photography and Lab highlights, public counts, and section-specific empty states.
 - The home introduction uses a single panoramic AI illustration (`src/client/assets/home-window-fox-lap-preview.jpg`, approved final image): the owner's orange fox character sits relaxed at a train window, watching mountains and a lake, with a notebook, pen, and camera. Both hands rest in the lap, naturally hidden behind the table. Preserve the reference character's red eyes, red neckerchief, brown cape, and cream fur markings. Display the complete composition through the responsive hero-image pipeline; keep published photographs in the photography section. See the [image brief and generation prompt](HOME_HERO_IMAGE.md).
 - Article pages include stable heading links, desktop/mobile outlines, reading progress, word count and reading time, code and heading-link copy actions, focused image viewing, and contained technical content.
 - Search keeps query/tag/year/month URLs shareable while showing index loading and safely highlighted matches.

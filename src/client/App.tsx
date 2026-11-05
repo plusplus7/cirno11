@@ -211,7 +211,6 @@ function SiteFooter() {
 export function Home({ navigate }: { navigate: (path: string) => void }) {
   const recent = data.home.recentPostSlugs.map((slug) => data.posts.find((post) => post.slug === slug)).filter((post): post is PublicPostSummary => Boolean(post));
   const [lead, ...supporting] = recent;
-  const rediscovery = data.posts.find((post) => post.slug === data.home.rediscoverySlug);
   const photos = data.home.photoIds.map((id) => data.photos.find((photo) => photo.id === id)).filter((photo): photo is PhotoEntry => Boolean(photo));
   const tools = data.home.labToolIds.map((id) => data.labTools.find((tool) => tool.id === id)).filter((tool): tool is PublicLabTool => Boolean(tool));
 
@@ -256,9 +255,6 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
         </div> : <HomeEmpty title="还没有公开文章" body="写作归档准备好后，会从这里开始。" />}
       </section>
       <div className="home-feature-grid">
-        <section className="home-module" aria-labelledby="home-rediscovery-title"><SectionHeading eyebrow="Rediscovery" id="home-rediscovery-title" title="旧文重读" />
-          {rediscovery ? <article className="home-rediscovery"><p className="post-meta">写于 {formatDate(rediscovery.date)}</p><SiteLink className="post-title-link" href={`/blog/${rediscovery.slug}`} navigate={navigate}>{rediscovery.title}</SiteLink><p>{postExcerpt(rediscovery)}</p><ArticleCover cover={rediscovery.cover} title={rediscovery.title} /></article> : <HomeEmpty title="尚无旧文" body="归档积累一段时间后，这里会带回一篇旧记录。" />}
-        </section>
         <section className="home-module" aria-labelledby="home-photos-title"><SectionHeading eyebrow="Through the Lens" id="home-photos-title" title="摄影片段"><SiteLink className="text-link" href="/photos" navigate={navigate}>查看摄影 →</SiteLink></SectionHeading>
           {photos.length ? <div className="home-photo-strip">{photos.map((photo) => <SiteLink key={photo.id} aria-label={`查看摄影：${photo.title}`} href="/photos" navigate={navigate}><PhotoImage photo={photo} alt="" /><span>{photo.title}</span></SiteLink>)}</div> : <HomeEmpty title="摄影尚未上架" body="新的影像会在这里出现。" />}
         </section>
@@ -329,9 +325,14 @@ function About() {
 function BlogList({ navigate }: { navigate: (path: string) => void }) {
   const filters = parseBlogFilters(window.location.search);
   const { tag, query, year, month } = filters;
-  const [searchOpen, setSearchOpen] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(() => Boolean(query));
   const [filtersOpen, setFiltersOpen] = useState(() => Boolean(tag || year || month));
   const [searchDraft, setSearchDraft] = useState(query);
+  useEffect(() => {
+    setSearchDraft(query);
+    if (query) setSearchOpen(true);
+    if (tag || year || month) setFiltersOpen(true);
+  }, [query, tag, year, month]);
   const [searchIndex, setSearchIndex] = useState<SearchIndex>();
   const [searchError, setSearchError] = useState(false);
   const tags = useMemo(() => Object.entries(getTagCounts(data.posts)).sort(([a], [b]) => a.localeCompare(b)), []);
@@ -362,24 +363,22 @@ function BlogList({ navigate }: { navigate: (path: string) => void }) {
     <section className="page">
       <PageHeader eyebrow="Article Archive" title="文章" description="技术笔记、解题报告、旅行、游戏和生活记录。" />
       <div className="archive-toolbar" aria-label="文章归档工具">
-        <button
-          aria-controls="archive-search-panel"
-          aria-expanded={searchOpen}
-          className={searchOpen || query ? 'active' : ''}
-          onClick={() => setSearchOpen((visible) => !visible)}
-          type="button"
-        >搜索{query && <span className="active-indicator">已开启</span>}</button>
-        <button aria-controls="archive-filter-panel" aria-expanded={filtersOpen} className={filtersOpen || tag || year ? 'active' : ''} onClick={() => setFiltersOpen((visible) => !visible)} type="button">筛选归档{(tag || year) && <span className="active-indicator">已应用</span>}</button>
-        <p>{[year && `${year}${month ? ` / ${month}月` : ''}`, tag && `#${tag}`].filter(Boolean).join(' · ') || '按时间与标签浏览'}</p>
-        {(tag || query || year || month) && <button className="toolbar-reset" onClick={() => navigate('/blog')} type="button">清除条件</button>}
+        <p className="archive-result" role="status">{searchLoading ? '正在搜索…' : searchError ? '搜索暂不可用' : `${posts.length} 篇文章`}</p>
+        <button aria-label="搜索文章" aria-controls="archive-search-panel" aria-expanded={searchOpen} className={searchOpen || query ? 'active' : ''} onClick={() => setSearchOpen((visible) => !visible)} type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>{query && <span className="archive-dot" />}
+        </button>
+        <button aria-label="筛选归档" aria-controls="archive-filter-panel" aria-expanded={filtersOpen} className={filtersOpen || tag || year ? 'active' : ''} onClick={() => setFiltersOpen((visible) => !visible)} type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 6h18M6 12h12M9 18h6"/></svg>{(tag || year || month) && <span className="archive-dot" />}
+        </button>
       </div>
+      {(searchOpen || filtersOpen) && (query || tag || year || month) && <div className="archive-condition-summary"><span>{[query && `搜索：${query}`, year && `${year}${month ? ` / ${month}月` : ''}`, tag && `#${tag}`].filter(Boolean).join(' · ')}</span><button type="button" onClick={() => { setSearchDraft(''); navigate('/blog'); }}>清除条件</button></div>}
       {searchOpen && <form aria-busy={searchLoading} className="archive-search" id="archive-search-panel" onSubmit={(event) => {
         event.preventDefault();
         updateFilters({ q: searchDraft.trim() });
       }}>
         <label htmlFor="archive-search-input">搜索标题、标签和正文</label>
         <div className="archive-search-row">
-          <input id="archive-search-input" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="输入关键词" />
+          <input autoFocus id="archive-search-input" value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} placeholder="输入关键词" />
           <button disabled={searchLoading} type="submit">搜索</button>
           {query && <button type="button" onClick={() => { setSearchDraft(''); updateFilters({ q: '' }); }}>清除</button>}
         </div>
@@ -397,7 +396,7 @@ function BlogList({ navigate }: { navigate: (path: string) => void }) {
           {tags.map(([item, count]) => <button aria-pressed={tag === item} className={tag === item ? 'active' : ''} key={item} onClick={() => updateFilters({ tag: item })}>{item}<span>{count}</span></button>)}
         </div></div>
       </div>}
-      <p className="result-line" role="status">{searchLoading ? '正在搜索…' : searchError ? '搜索暂不可用' : `${posts.length} 篇文章`}{tag ? ` · 标签 ${tag}` : ''}{year ? ` · ${year}${month ? ` 年 ${month} 月` : ' 年'}` : ''}</p>
+
       <div aria-busy={searchLoading} className="post-list">
         {searchLoading ? <div className="search-loading" role="status">正在加载搜索索引…</div> : posts.length > 0 ? posts.map((post) => (
           <article className="post-row" key={post.slug}>
