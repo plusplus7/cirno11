@@ -1,3 +1,4 @@
+import { CarriageMapManager } from './CarriageMapManager';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import siteData from './generated/site-data.json';
@@ -7,7 +8,7 @@ import './styles/app.css';
 
 const data = siteData as unknown as SiteData;
 
-type AdminTab = 'posts' | 'photos' | 'about' | 'lab' | 'friends' | 'publish';
+type AdminTab = 'posts' | 'photos' | 'about' | 'lab' | 'friends' | 'map' | 'publish';
 type ToastMessage = { id: number; text: string };
 type PreviewState = 'idle' | 'loading' | 'error';
 
@@ -17,6 +18,7 @@ const adminTabs: { id: AdminTab; label: string }[] = [
   { id: 'about', label: '关于我' },
   { id: 'lab', label: '杂物间' },
   { id: 'friends', label: '友情链接' },
+  { id: 'map', label: '旅行地图' },
   { id: 'publish', label: '发布' },
 ];
 
@@ -320,6 +322,8 @@ function Admin() {
           <PhotoManager photos={photos} setPhotos={setPhotos} onSuccess={showToast} />
         </div>
       )}
+
+      <div hidden={activeTab !== 'map'}><CarriageMapManager posts={posts} photos={photos}/></div>
 
       {activeTab === 'about' && (
         <div className="admin-tab-panel" role="tabpanel">

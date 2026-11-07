@@ -2,13 +2,13 @@
 
 - Personal site for `plusplus7 / 加七`.
 - Public areas: home, blog archive, photo archive, lab links, and about page.
-- The header brand includes the owner's supplied fox avatar (`src/client/assets/fox-header-avatar.webp`, derived from `~/Downloads/icon.jpeg`) at 28px to the left of `plusplus7`, preserving the existing 61px header height. Narrow screens tighten brand/navigation spacing to avoid overflow.
+- The header brand includes the owner's supplied red-wolf avatar (`src/client/assets/fox-header-avatar.webp`, derived from `~/Downloads/icon.jpeg`) at 28px to the left of `plusplus7`, preserving the existing 61px header height. Narrow screens tighten brand/navigation spacing to avoid overflow.
 - Blog posts and photos shown to visitors must be published content only.
 - Blog detail pages render Markdown as HTML and keep posts ordered newest first in archive views.
 - Visitors can search published article text, browse year/month archives, share tag/search filters, and follow adjacent or related article links.
 - Public builds provide article-specific metadata, canonical URLs, sitemap, robots policy, Atom feed, explicit 404 output, and independently loaded article payloads.
 - The home page is an editorial overview with recent writing, photography and Lab highlights, public counts, and section-specific empty states.
-- The home introduction uses a single panoramic AI illustration (`src/client/assets/home-window-fox-lap-preview.jpg`, approved final image): the owner's orange fox character sits relaxed at a train window, watching mountains and a lake, with a notebook, pen, and camera. Both hands rest in the lap, naturally hidden behind the table. Preserve the reference character's red eyes, red neckerchief, brown cape, and cream fur markings. Display the complete composition through the responsive hero-image pipeline; keep published photographs in the photography section. See the [image brief and generation prompt](HOME_HERO_IMAGE.md).
+- The home introduction uses a single panoramic AI illustration (`src/client/assets/home-window-fox-lap-preview.jpg`, approved final image): the owner's persimmon-colored red-wolf character sits relaxed at a train window, watching mountains and a lake, with a notebook, pen, and camera. Both hands rest in the lap, naturally hidden behind the table. Preserve the reference character's red eyes, red neckerchief, brown cape, and cream fur markings. Display the complete composition through the responsive hero-image pipeline; keep published photographs in the photography section. See the [image brief and generation prompt](HOME_HERO_IMAGE.md).
 - Article pages include stable heading links, desktop/mobile outlines, reading progress, word count and reading time, code and heading-link copy actions, focused image viewing, and contained technical content.
 - Search keeps query/tag/year/month URLs shareable while showing index loading and safely highlighted matches.
 - Published article route HTML contains a readable sanitized body before JavaScript; client enhancement replaces it only after the matching payload is ready.
@@ -21,3 +21,14 @@
 - Post editing includes summary and cover metadata, validated identity updates, unsaved-change protection, publish logs, release history, and rollback.
 - Publishing creates a verified static release before switching the active release.
 - Public visitors do not load the owner editor/release workspace; it is fetched as an asynchronous admin-only bundle.
+
+- Experimental `/lab/carriage` is a desktop-first content-curated red-wolf carriage. Meaningful objects open exact articles/photos; the newest post/photo sit on the table, the next three articles are shelf artifacts and the next ten real photographs are directly visible on the wall. Older articles remain in complete lower collections. Hover/focus contours follow actual object alpha; no permanent outlines or four category hotspots. A physical return ticket exits to the blog; physical console/album objects retain Lab and gallery access. Scene data and generated photo display copies are validated and public-only, with curation evidence kept out of runtime output. Lake/snow/sea, rail jolts and subtle character animation respect reading/hidden/reduced-motion states. Phones receive guidance to the canonical blog. Refresh workflow: [content curation](CARRIAGE_CURATION.md); assets/motion/map: [experiment](CARRIAGE_EXPERIMENT.md).
+
+- The carriage character sits close to the table with only the upper body visible. A wall world map displays red visited-location pins beside an irregular real-photo wall. Explicit owner-published `config/carriage-trips.json` records can add a visit without an article/photo; JSON-only rebuilds update both wall and full map, and refresh-carriage preserves those records.
+
+- The successful carriage experience is a fixed viewport app without page scrolling or surrounding navigation. Workspaces scroll internally. Its map uses a1920–1950 atlas-inspired paper/ink style, and tabletop props have matched perspective/contact shadows. Loading/error/empty/mobile states retain readable exits; leaving the app restores normal document scrolling.
+
+- 内容后台的“旅行地图”管理墙图/展开地图共用的坐标与文章、摄影关联，可新增独立出行记录并控制日期/公开状态。保存后通过“发布”生效；无关联作品的公开出行仍保留红点。
+- 窗景使用单张未镜像的加宽风景缓慢往返移动，避免重复拼接；近处铁路杆具有粗杆身、横担、绝缘子和斜撑。
+
+- 博客首页仍为主要入口。介绍区原有狼狼车窗插画作为可点击入口，窗景缓慢往返、偶尔眨眼；悬停或键盘聚焦显示“点击进入车厢”，点击进入 `/lab/carriage`。首页没有电线杆、抖动或完整房间交互；减少动态效果时保留原静态图。

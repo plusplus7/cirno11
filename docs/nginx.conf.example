@@ -1,28 +1,82 @@
+# Adapt paths/certificates to the host. Production's main vhost currently lives in
+# /etc/nginx/nginx.conf; do not replace unrelated sites with this example.
 server {
   listen 80;
   server_name example.com;
-
+  return 301 https://$host$request_uri;
+}
+server {
+  listen 443 ssl http2;
+  server_name example.com;
+  ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
   client_max_body_size 100m;
-
   root /srv/cirno11/current;
   index index.html;
+  add_header Strict-Transport-Security "max-age=86400" always;
+
+  gzip on;
+  gzip_vary on;
+  gzip_min_length 1100;
+  gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
 
   location /api/ {
+    # SRE owns this nginx-readable, otherwise absent maintenance flag.
+    open_file_cache off;
+    if (-f /srv/cirno11/.api-maintenance) { return 503; }
     proxy_pass http://127.0.0.1:4000/api/;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_cache off;
+    proxy_no_cache 1;
+    proxy_cache_bypass 1;
+    proxy_hide_header Cache-Control;
+    proxy_hide_header Expires;
+    expires off;
+    add_header Cache-Control "private, no-store" always;
+    add_header Strict-Transport-Security "max-age=86400" always;
   }
-
   location /media/ {
     alias /srv/cirno11/media/;
     access_log off;
+    try_files $uri =404;
+    expires off;
+    add_header Cache-Control "public, max-age=3600, must-revalidate";
+    add_header Strict-Transport-Security "max-age=86400" always;
   }
-
+  location /static/ {
+    try_files $uri =404;
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    add_header Strict-Transport-Security "max-age=86400" always;
+  }
+  # Hash-only immutable policy. Quoted regex keeps repetition braces unambiguous.
+  location ~* "^/generated/(images/home-entry-[0-9a-f]{10}(-[0-9]+)?\.(avif|webp|jpg)|carriage/photos/[0-9a-f]{64}\.webp|covers/[0-9a-f]{20}-[0-9]+\.(avif|webp|jpg))$" {
+    try_files $uri =404;
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    add_header Strict-Transport-Security "max-age=86400" always;
+  }
+  location /generated/ {
+    try_files $uri =404;
+    expires off;
+    add_header Cache-Control "no-cache" always;
+    add_header Strict-Transport-Security "max-age=86400" always;
+  }
+  location /data/ {
+    try_files $uri =404;
+    expires off;
+    add_header Cache-Control "no-cache" always;
+    add_header Strict-Transport-Security "max-age=86400" always;
+  }
   location / {
-        # Prefer generated route documents, then use the SPA shell for client routes.
-        try_files $uri $uri/ $uri/index.html /index.html;
+    # Generated route documents, then SPA fallback. Stable documents revalidate.
+    try_files $uri $uri/ $uri/index.html /index.html;
+    expires off;
+    add_header Cache-Control "no-cache" always;
+    add_header Strict-Transport-Security "max-age=86400" always;
   }
 }

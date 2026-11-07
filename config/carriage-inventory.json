@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "status": "accepted-local",
+  "baseline": "initial-no-prior-accepted-inventory",
+  "source": {
+    "origin": "https://plusplus7.com",
+    "retrievedAt": "2026-11-06T03:28:23.693003+00:00",
+    "generatedAt": "2026-11-03T07:33:54.836Z",
+    "manifestSha256": "444e57793c60e93ff9bfd35fe81a0010b0b7bfdad8b14eff9ce938b4a41da44e",
+    "manifestRechecked": true
+  },
+  "changes": null,
+  "articles": [
+    {
+      "slug": "202609.kailash",
+      "date": "2026-09-18",
+      "sha256": "cff42b213c3b7f3aae4ef834bbf7a3ef8cef3f1802c2f339e20e35ea6bde38ef",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "desk-kailash"
+    },
+    {
+      "slug": "clawclamp_tech_paper",
+      "date": "2026-07-29",
+      "sha256": "4a40050200487f30cc87aa779c2ebd75c27c0374e17b43ad773f7f1ca0f274df",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "shelf-clawclamp"
+    },
+    {
+      "slug": "202104.ProcessCTLogsLikeADirector",
+      "date": "2021-04-27",
+      "sha256": "7248159c111a8e1518d0a8e0cbeaac919129e1507e4245d226e0cff0d2a82e23",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "shelf-ct"
+    },
+    {
+      "slug": "202103.MeltdownSpectreNotes",
+      "date": "2021-03-17",
+      "sha256": "ed5bf99f224a45e23c824d9fd98afc63d026345a4a473bcdc3a6bd574532bda7",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "shelf-cpu"
+    },
+    {
+      "slug": "202102.DoubleEntryBookkeeping",
+      "date": "2021-02-17",
+      "sha256": "d3988cdbd5a7b957cdd64ebd376c883503571a15800c75c269c8875a514476bc",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-years"
+    },
+    {
+      "slug": "202101.RecentLogs",
+      "date": "2021-01-31",
+      "sha256": "8be3adf8431bce358db9796761397350ab953d892896f7947f9dd85894059c03",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-years"
+    },
+    {
+      "slug": "2019.LasVegas",
+      "date": "2019-09-02",
+      "sha256": "57c6186b8740995dcc1a43fb0ef27d43e5f56468ecfe6869c0fd444410f77768",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-journeys"
+    },
+    {
+      "slug": "2019.RPG.Maker",
+      "date": "2019-07-02",
+      "sha256": "cdd9538367b0eaae5dfe1741d09f6320ca5b00b48b2e9eecc950c89b743717b2",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-games"
+    },
+    {
+      "slug": "2018.27days.journal",
+      "date": "2018-12-11",
+      "sha256": "e170a77d3279a2407b8779c2e42139191c87c1223399fa0d5ae2394cef90aca2",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-journeys"
+    },
+    {
+      "slug": "2018.Undertale",
+      "date": "2018-05-20",
+      "sha256": "92705cac33d9310c1d1d6f74d527d1eec36084e245c0cf4c19f32830fabb3065",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-games"
+    },
+    {
+      "slug": "2018.Adrian_von_Ziegler",
+      "date": "2018-02-25",
+      "sha256": "5f4e979ee0540784950804e58857a56bd65115641e97c413eacd95866c5bd437",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-games"
+    },
+    {
+      "slug": "2017.ORI",
+      "date": "2017-09-17",
+      "sha256": "10e809a102777baf33b3d67acdf1d9ea60462860a4e36d08e39ae0867e0dfc24",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-games"
+    },
+    {
+      "slug": "2017.Codeforces.378.md",
+      "date": "2017-07-14",
+      "sha256": "421c2d7aaef7564406fcd535e207908dcd6a1156b18fa35d78ca049a2cf7137b",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2017.JPS",
+      "date": "2017-05-17",
+      "sha256": "549ba7eed23bec153d842897bec6fe0d909f44c2e6b8c212a8f34d72e9f3ec3d",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2017.Codeforces.332",
+      "date": "2017-04-13",
+      "sha256": "e3e058283dcabf6e446a65fdd99753b9323f1f93adc47960801d1d423ebb83d8",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2016.Secret",
+      "date": "2016-09-17",
+      "sha256": "7422ab9ab229962a41db655d498b97440c489468f838109181758cb82837c249",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2016.turkey.12days",
+      "date": "2016-01-23",
+      "sha256": "5f836572ae7c90fc5d63f8ae58684ffcec19e2ea99aa33d0572b1c05949c6171",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-journeys"
+    },
+    {
+      "slug": "2016.Game.Video.Streammer",
+      "date": "2016-01-02",
+      "sha256": "51c7b206f6eef691642bb770f235e41e653f014fe25f4fefa06bdb23d971d5a7",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-games"
+    },
+    {
+      "slug": "2015.summary",
+      "date": "2015-12-31",
+      "sha256": "1d552f56abb574d103ead0b89b4b88e00bc87843600de2fa790c1f0f7e887712",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-years"
+    },
+    {
+      "slug": "2015.ICO",
+      "date": "2015-12-14",
+      "sha256": "09f997db2888a244ac3f7d3ea9412fb9abf2d3ca30d91c0acd53e5a868298294",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-games"
+    },
+    {
+      "slug": "2015.blogsystem",
+      "date": "2015-09-05",
+      "sha256": "4a87e2abf1f90abfd76a46306d45ce751023c0dfc1d6e21a752b2beab26d8b94",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-systems"
+    },
+    {
+      "slug": "2015.SE.Daily",
+      "date": "2015-07-23",
+      "sha256": "d10eb9095f7fd308f00f770f0834be676bbef5922df682393e8de851c780e850",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2015.Leetcode",
+      "date": "2015-07-07",
+      "sha256": "753ec2045906e635f0f649db2df4f6cd3aa0f3c072124c31f82826f1d5cb1653",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2015.Game.Video.Streammer",
+      "date": "2015-02-11",
+      "sha256": "7d6ab851ff020c06a915c0b52eda5e9bfddcc20d40b57f7a2abafad1219b96e1",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-games"
+    },
+    {
+      "slug": "2014.8digit",
+      "date": "2014-12-17",
+      "sha256": "37f9451f132f0ed46d2aad6a44297c1b8fb74102cca687aea9e49cb58b6d5cfe",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2014.2Prime.Number",
+      "date": "2014-09-17",
+      "sha256": "77b9108eaf3594fd804e908f80782b18f31dad8fa6c4d41f8e0d76d3d26bf437",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    },
+    {
+      "slug": "2014.Crypto",
+      "date": "2014-09-17",
+      "sha256": "d99ac12aa12e63a53dea7009d527ed6a95a6d918954e15ce30c135b8219b60b1",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-systems"
+    },
+    {
+      "slug": "2014.ML.GD",
+      "date": "2014-09-17",
+      "sha256": "34152d8b0963cae845b5ff028086699ebade69786b742171ee5cdfe9dfc3a89e",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-learning"
+    },
+    {
+      "slug": "2014.summary.",
+      "date": "2014-09-17",
+      "sha256": "9a7073e2d9bdb60990d0a950c8a1669181bc7c39953f7e6f24c81e8bc3ce23bd",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-years"
+    },
+    {
+      "slug": "2014.ML.LR",
+      "date": "2014-08-17",
+      "sha256": "521cbe2465c9f7989f05e6a1c0cb639e985ad8bda078d568b8e465f07c1778d6",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-learning"
+    },
+    {
+      "slug": "2014.BCTF",
+      "date": "2014-03-14",
+      "sha256": "4f7cf23259eaa407b97cacbbeb72d002568bb0db73a3c7a2122109daac45e1cd",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-systems"
+    },
+    {
+      "slug": "2014.volatile",
+      "date": "2014-01-17",
+      "sha256": "a5ec68875ed3ddd3adcc4424acde89689f02f7f6db7e27b25d53d927b2bcc96b",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-systems"
+    },
+    {
+      "slug": "2013.ACM.ICPC",
+      "date": "2013-12-01",
+      "sha256": "658dedf99e368e65e59ae50b5b4367b5758c3cde3ce8ad472c1de9f9d7176588",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-years"
+    },
+    {
+      "slug": "2013.ML.kMeans",
+      "date": "2013-10-17",
+      "sha256": "3260fa2167d317f9348f39373c715702fca7eaa06638accac2292fe937f3d6ea",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-learning"
+    },
+    {
+      "slug": "2013.ML.LWLR",
+      "date": "2013-08-11",
+      "sha256": "c5a97ecfb398eb83b11018de5ab235a128e802caa939bb2c646eb167948e3596",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-learning"
+    },
+    {
+      "slug": "2013.Wilson",
+      "date": "2013-05-17",
+      "sha256": "4918ca1ae902c504bd7e381269a0560aaa4efe6e71e68107a0e6a19b8fc76893",
+      "readFull": true,
+      "inlineImageContextRead": true,
+      "objectId": "archive-algorithms"
+    }
+  ],
+  "photos": [
+    {
+      "id": "1785487765069-d90792fe-7a6",
+      "title": "佩古措",
+      "date": "2026-07-31",
+      "location": "西藏·日喀则",
+      "sourceKind": "thumbnail",
+      "bytes": 26428,
+      "sha256": "5db016c4bede4242ca3301934e6284c099c70cbe1d1457dac868c4ebca8a6eab",
+      "etag": "\"6a6c6199-673c\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "云层下的雪山和湖面倒影",
+      "objectId": "photo-1785487765069-d90792fe-7a6",
+      "displayAssetSha256": "32fc7ba0ffb9821daf3e1776dbc28374a3c6ce763de43e89ade84ecff7e35da2"
+    },
+    {
+      "id": "1785487817063-bef5dcc0-1d4",
+      "title": "帕羊镇",
+      "date": "2026-07-31",
+      "location": "西藏·日喀则",
+      "sourceKind": "thumbnail",
+      "bytes": 27618,
+      "sha256": "c241a02f92b85d56fc78a80fe1f1a31fd9c4298be91de738ae1ebe3779c7b3c7",
+      "etag": "\"6a6c61cc-6be2\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "草原上横跨远山的彩虹",
+      "objectId": "photo-1785487817063-bef5dcc0-1d4",
+      "displayAssetSha256": "ce6269a18f6e660fd1643191c868aee25235a8f833dab433107fb6c5f5903e3c"
+    },
+    {
+      "id": "1785487874588-100c266d-9c0",
+      "title": "纳木那尼峰",
+      "date": "2026-07-31",
+      "location": "西藏·阿里",
+      "sourceKind": "thumbnail",
+      "bytes": 34708,
+      "sha256": "1fffa430bb3a918501dfb9d1bac068c2000e63c6a31aebef10c693a63b4fbb95",
+      "etag": "\"6a6c6207-8794\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "暮光中的雪峰与深蓝湖面",
+      "objectId": "photo-1785487874588-100c266d-9c0",
+      "displayAssetSha256": "44179ec15ec9f7e983f0933b43b54934e4cf5a3edb72a418664562878ad7d406"
+    },
+    {
+      "id": "1785487906315-0f1516d5-911",
+      "title": "冈仁波齐",
+      "date": "2026-07-31",
+      "location": "西藏·阿里",
+      "sourceKind": "thumbnail",
+      "bytes": 39218,
+      "sha256": "3554f78728f3079fa241ebc35fc6a85b270f420cbde35342588dee241ba9ee6e",
+      "etag": "\"6a6c6226-9932\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "白云之下的冈仁波齐与开阔草原",
+      "objectId": "photo-1785487906315-0f1516d5-911",
+      "displayAssetSha256": "7de1819c9c82a0bd2ab987a0f8d23bc1c05f4ff70235ded39046d8380815f15f"
+    },
+    {
+      "id": "1785488133451-2dd3635c-20e",
+      "title": "纳木那尼峰",
+      "date": "2026-07-31",
+      "location": "西藏·阿里",
+      "sourceKind": "thumbnail",
+      "bytes": 55986,
+      "sha256": "de5773a30f69fb360ed98030120951fe61a58a6542db5495b345c9ffca748d3f",
+      "etag": "\"6a6c6307-dab2\"",
+      "width": 800,
+      "height": 534,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "湖畔夜空中的银河",
+      "objectId": "photo-1785488133451-2dd3635c-20e",
+      "displayAssetSha256": "7cffbace52a3f591cec42ebce75753c75eebb3bd5d95adb837e85f8a7ee66a5b"
+    },
+    {
+      "id": "1778412619474-8bec4ba9a7c98",
+      "title": "神女峰",
+      "date": "2025-10-25",
+      "location": "云南·雨崩村",
+      "sourceKind": "thumbnail",
+      "bytes": 43248,
+      "sha256": "9cd66d3dfc568ae1ca98a9e49a5d8b770e90072df2c0860a5ac852c64504fdf5",
+      "etag": "\"6a006c4c-a8f0\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "日照雪峰与林间暗部的对比",
+      "objectId": "photo-1778412619474-8bec4ba9a7c98",
+      "displayAssetSha256": "5dfbd9959cc2b05d0ea963af5d4312754f89e201082faec5f03ceba49937173a"
+    },
+    {
+      "id": "1778412675967-ad466534d717b",
+      "title": "梅里雪山 · 卡瓦博格",
+      "date": "2025-10-24",
+      "location": "云南·飞来寺观景台",
+      "sourceKind": "thumbnail",
+      "bytes": 25008,
+      "sha256": "c9b5f1813805c1da4a75e9d4e0d75bb1da94dcc2a67e2563979842bfada8a59c",
+      "etag": "\"6a006c84-61b0\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "云层笼罩的梅里群峰",
+      "objectId": "photo-1778412675967-ad466534d717b",
+      "displayAssetSha256": "bfa0a81d81774b349f9af2d36201365a87410a9a6d961fbd5d053966b07a97dd"
+    },
+    {
+      "id": "1778412721400-6d6fe6978bb6e",
+      "title": "滨海湾花园",
+      "date": "2025-09-25",
+      "location": "新加坡",
+      "sourceKind": "thumbnail",
+      "bytes": 41128,
+      "sha256": "e8043edec8e2b150aac4c98740b5d0ab16f8bb14adbc0817e2176b4b44150063",
+      "etag": "\"6a006cb1-a0a8\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "近处粉色小花与林荫步道",
+      "objectId": "photo-1778412721400-6d6fe6978bb6e",
+      "displayAssetSha256": "1ed38a415e500c9d8bf989f0165d16463d0a1604ce4c52a90ad1246997c07f7c"
+    },
+    {
+      "id": "1778087823724-bcc1bef78f39c",
+      "title": "Aiguille du Midi 南针锋",
+      "date": "2024-10-02",
+      "location": "法国·霞慕尼",
+      "sourceKind": "thumbnail",
+      "bytes": 32792,
+      "sha256": "a159339280b5a00b0a5d8f39ea0a41aa6ab386ea8eba032c37056736429f5f26",
+      "etag": "\"69fb7790-8018\"",
+      "width": 533,
+      "height": 800,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "竖幅的高海拔山脊和雪原",
+      "objectId": "photo-1778087823724-bcc1bef78f39c",
+      "displayAssetSha256": "c03a5babb57bee410cc5f44451c2f5aef98fe793889b393f2519bab5a9acd043"
+    },
+    {
+      "id": "1778085459303-dfe5a24ec0eeb",
+      "title": "武吉知马火车站",
+      "date": "2024-09-22",
+      "location": "新加坡",
+      "sourceKind": "thumbnail",
+      "bytes": 71608,
+      "sha256": "61b1b8e856169341255e5d3e4f9fd46a651e400c7069fdbb6c64f61649d5d874",
+      "etag": "\"69fb6e53-117b8\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "站台、铁轨和黄色木质车厢",
+      "objectId": "photo-1778085459303-dfe5a24ec0eeb",
+      "displayAssetSha256": "356c3fe2b764362cc71c2740c0229b9d4224d902d7bcf55cf1858ca2b344ce22"
+    },
+    {
+      "id": "1778412912658-da93140649751",
+      "title": "318国道",
+      "date": "2024-09-14",
+      "location": "四川·康定",
+      "sourceKind": "thumbnail",
+      "bytes": 56700,
+      "sha256": "59fbe1d71aabd05fa36f8fb49de47f3cd88522bc847575b549189331d3e6f3ff",
+      "etag": "\"6a006d71-dd7c\"",
+      "width": 800,
+      "height": 533,
+      "status": "downloaded",
+      "viewed": true,
+      "observation": "山口道路边的警示标志与岩峰",
+      "objectId": "photo-1778412912658-da93140649751",
+      "displayAssetSha256": "5771319faca4a40d3991163ba7b45f2713a42037048187251aec35a1f1e0ed0e"
+    }
+  ],
+  "acceptedAt": "2026-11-06T07:59:55.395689+00:00",
+  "sceneSha256": "5fa57086d2e52ffdb2d3d58db7f611270113c663125ee8949b5ba2e47285d77d",
+  "verification": {
+    "tests": 254,
+    "testFiles": 19,
+    "articlesPreserved": 36,
+    "inlineImagesPreserved": 97,
+    "photoDisplaysDecoded": 11,
+    "originalPhotoResponses": 11,
+    "sceneObjects": 25,
+    "archivePosts": 32,
+    "deployment": "not-deployed",
+    "standaloneTripFixture": true,
+    "malformedMapRecovery": true,
+    "viewportRatios": 5,
+    "noDocumentScroll": true,
+    "internalReaderScroll": true,
+    "ordinaryScrollRestored": true,
+    "loadingEmptyExit": true,
+    "periodAtlas": true
+  },
+  "layoutRevision": {
+    "id": "20261106-fullscreen",
+    "previousSceneSha256": "f626c90cb92a1fd23b19e1ce9cf9ecdef6ee5a2bebed8274eca0d6ae50481377",
+    "tripsSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "placementsSha256": "3bc3b78e6a7fd0e00d7968153cf850c1e07a17d4bc762295e6dc5b43067181f4",
+    "manualPublishedTrips": 0,
+    "publicMapPoints": 10,
+    "roomAsset": "src/client/assets/curated/carriage-interior-natural-seat.webp",
+    "blinkAsset": "src/client/assets/curated/carriage-blink-natural-seat.webp",
+    "seatReference": "resources/assets/carriage-seat-reference.png",
+    "mode": "viewport-app",
+    "fit": "contain",
+    "exitObject": "return-blog",
+    "atlasPaper": "src/client/assets/curated/atlas-paper.webp",
+    "surfaceModel": "shared-perspective-alpha-contact-shadows"
+  }
+}

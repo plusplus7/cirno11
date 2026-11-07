@@ -1,9 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import {scheduleRoomIntent,cancelRoomIntent,prefetchRoom} from './carriageIntent';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { AnchorHTMLAttributes, ComponentType, MouseEvent } from 'react';
 import siteData from './generated/site-data.json';
 import type { FriendLink, PhotoEntry, PublicArticlePayload, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex, SiteData } from '../shared/types';
 import './styles/app.css';
 import { ArticleReadingExperience } from './ArticleReadingExperience';
+const CarriageEntry = lazy(() => import('./CarriageEntry').catch(() => ({default: () => <section role="alert" style={{padding:24}}><h1>车厢暂时未能打开</h1><button onClick={() => window.location.reload()}>重试</button> <a href="/blog">前往旧博客</a></section>})));
+const HomeCarriageMotion = lazy(() => import('./HomeCarriageMotion').catch(() => ({default: () => <></>})));
 import { ArticleCover } from './ArticleCover';
 import { blogSearchStatus, decodePublicPathSegment, filterPublicPosts, highlightSegments, loadArticlePayload, normalizePublicPath, parseBlogFilters, shouldHandleInternalNavigation, shouldShowArchiveRail, titleForPath, updateBlogFilterUrl } from './publicRouting';
 import { focusedPhotoUrl, initialPhotoImageStage, nextPhotoImageStage, photoImageSource } from './photoImage';
@@ -87,6 +90,8 @@ export function App() {
       </main>
     );
   }
+
+  if (path === '/lab/carriage') return <main className="public-app carriage-app"><Suspense fallback={<a href="/blog">正在打开车厢 · 返回博客</a>}><CarriageEntry data={data} /></Suspense></main>;
 
   const blogSlug = path.startsWith('/blog/') ? decodePublicPathSegment(path.slice(6)) : undefined;
   const labId = path.startsWith('/lab/') ? decodePublicPathSegment(path.slice(5)) : undefined;
@@ -224,10 +229,10 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
           <p className="home-intro-note">技术笔记、旅行见闻，和镜头里的日常。</p>
           <SiteLink className="text-link" href="/about" navigate={navigate}>认识加七 →</SiteLink>
         </div>
-        {data.home.heroImage && <picture>
+        {data.home.heroImage && <SiteLink className="home-carriage-entry" onPointerEnter={scheduleRoomIntent} onPointerLeave={cancelRoomIntent} onFocus={prefetchRoom} aria-label="进入加七的旅行车厢" href="/lab/carriage" navigate={navigate}><picture>
           {data.home.heroImage.sources.map((source) => <source key={source.format} type={`image/${source.format}`} srcSet={source.srcSet} sizes={data.home.heroImage?.sizes} />)}
           <img src={data.home.heroImage.src} width={data.home.heroImage.width} height={data.home.heroImage.height} alt="" loading="eager" fetchPriority="high" />
-        </picture>}
+        </picture><Suspense fallback={null}><HomeCarriageMotion /></Suspense><span className="home-carriage-invitation" aria-hidden="true"><span>点击进入车厢</span><span className="home-carriage-invitation-arrow">⟶</span></span></SiteLink>}
       </header>
       <dl className="home-stats" aria-label="公开归档统计">
         <div><dt>文章</dt><dd>{data.home.stats.posts}</dd></div>
@@ -244,13 +249,13 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
             <SiteLink className="post-title-link" href={`/blog/${lead.slug}`} navigate={navigate}>{lead.title}</SiteLink>
             <p>{postExcerpt(lead)}</p>
             <TagList tags={lead.tags} />
-            <ArticleCover cover={lead.cover} title={lead.title} />
+            <ArticleCover cover={lead.cover} coverImage={lead.coverImage} title={lead.title} />
           </article>
           {supporting.length > 0 && <div className="home-supporting-stories">{supporting.map((post) => <article key={post.slug}>
             <p className="post-meta">{formatDate(post.date)} · {post.readingMinutes} 分钟</p>
             <SiteLink className="post-title-link" href={`/blog/${post.slug}`} navigate={navigate}>{post.title}</SiteLink>
             <p>{postExcerpt(post)}</p>
-            <ArticleCover cover={post.cover} title={post.title} />
+            <ArticleCover cover={post.cover} coverImage={post.coverImage} title={post.title} />
           </article>)}</div>}
         </div> : <HomeEmpty title="还没有公开文章" body="写作归档准备好后，会从这里开始。" />}
       </section>
@@ -259,6 +264,7 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
           {photos.length ? <div className="home-photo-strip">{photos.map((photo) => <SiteLink key={photo.id} aria-label={`查看摄影：${photo.title}`} href="/photos" navigate={navigate}><PhotoImage photo={photo} alt="" /><span>{photo.title}</span></SiteLink>)}</div> : <HomeEmpty title="摄影尚未上架" body="新的影像会在这里出现。" />}
         </section>
       </div>
+      <p className="carriage-entry-link"><SiteLink href="/lab/carriage" navigate={navigate}>旅行车厢 · 实验：换个地方，翻翻我的收藏</SiteLink></p>
       <section className="home-module" aria-labelledby="home-lab-title"><SectionHeading eyebrow="Lab Notes" id="home-lab-title" title="杂物间精选"><SiteLink className="text-link" href="/lab" navigate={navigate}>进入 Lab →</SiteLink></SectionHeading>
         {tools.length ? <div className="home-lab-index">{tools.map((tool, index) => <SiteLink key={tool.id} href={labToolHref(tool)} navigate={navigate}><span className="lab-index-number">{String(index + 1).padStart(2, '0')}</span><span><strong>{tool.name}</strong><small>{tool.description || '打开项目'}</small></span><span aria-hidden="true">↗</span></SiteLink>)}</div> : <HomeEmpty title="Lab 正在整理" body="工具和小实验准备好后会陈列在这里。" />}
       </section>
@@ -402,7 +408,7 @@ function BlogList({ navigate }: { navigate: (path: string) => void }) {
           <article className="post-row" key={post.slug}>
             <div className="post-date"><time dateTime={post.date}>{formatDate(post.date)}</time><span>{post.readingMinutes} 分钟阅读</span></div>
             <div className="post-row-content">
-              <ArticleCover cover={post.cover} title={post.title} />
+              <ArticleCover cover={post.cover} coverImage={post.coverImage} title={post.title} />
               <SiteLink className="post-title-link" href={`/blog/${post.slug}`} navigate={navigate}><HighlightText text={post.title} query={query} /></SiteLink>
               <p><HighlightText text={postExcerpt(post)} query={query} /></p>
               <div className="tags">{post.tags.map((item) => <span key={item}><HighlightText text={item} query={query} /></span>)}</div>
@@ -467,7 +473,7 @@ function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: string)
         <h1>{post.title}</h1>
         {post.summary && <p className="article-summary">{post.summary}</p>}
         <TagList tags={post.tags} />
-        <ArticleCover cover={post.cover} title={post.title} priority />
+        <ArticleCover cover={post.cover} coverImage={post.coverImage} title={post.title} priority />
       </header>
       <ArticleReadingExperience post={post} />
       <nav className="article-navigation" aria-label="文章导航">
@@ -550,6 +556,7 @@ function Lab() {
   return (
     <section className="page">
       <PageHeader eyebrow="Lab" title="杂物间" description="小工具、外部项目和临时实验的入口。" />
+      <p><a href="/lab/carriage">旅行车厢 · 实验</a> — 文章、照片、卡带与沿途的记忆。</p>
       {tools.length > 0 ? (
         <div className="tool-grid">
           {tools.map((tool) => (

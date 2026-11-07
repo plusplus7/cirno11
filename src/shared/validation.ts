@@ -1,3 +1,5 @@
+import { articleCoverImage } from './articleCover';
+import type { ResponsiveImage } from './types';
 import type { AboutContent, BlogPost, EditorialHome, FriendLink, LabTool, PhotoEntry, PublicArticlePayload, PublicPostSummary, SiteData, ValidationIssue } from './types';
 import { AzurePhotoSourceError, isAzureBlobUrl, validateAzureBlobSas } from './azurePhoto';
 
@@ -204,6 +206,7 @@ export function validatePublicPostSummaries(value: unknown, source = 'manifest.p
   value.forEach((item, index) => {
     const post = record(item);
     for (const field of ['title', 'slug', 'date', 'excerpt']) requiredString(post?.[field], `${source}[${index}].${field}`, issues);
+    if (post?.coverImage !== undefined && !articleCoverImage(post.coverImage as ResponsiveImage)) issues.push({path: `${source}[${index}].coverImage`, message: 'must be generated responsive cover metadata'});
     validateStringArray(post?.tags, `${source}[${index}].tags`, issues);
     validateStringArray(post?.relatedSlugs, `${source}[${index}].relatedSlugs`, issues);
     nonNegativeInteger(post?.wordCount, `${source}[${index}].wordCount`, issues);
@@ -219,6 +222,7 @@ export function validateArticlePayload(value: unknown, source = 'article'): Publ
   const article = record(value);
   const issues: ValidationIssue[] = [];
   for (const field of ['title', 'slug', 'date', 'html']) requiredString(article?.[field], `${source}.${field}`, issues);
+  if (article?.coverImage !== undefined && !articleCoverImage(article.coverImage as ResponsiveImage)) issues.push({path: `${source}.coverImage`, message: 'must be generated responsive cover metadata'});
   validateStringArray(article?.tags, `${source}.tags`, issues);
   validateStringArray(article?.relatedSlugs, `${source}.relatedSlugs`, issues);
   nonNegativeInteger(article?.wordCount, `${source}.wordCount`, issues);

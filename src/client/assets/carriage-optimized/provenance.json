@@ -1,0 +1,105 @@
+{
+  "sourceCanvas": {
+    "width": 1670,
+    "height": 942
+  },
+  "eyeRect": {
+    "left": 934,
+    "top": 298,
+    "width": 80,
+    "height": 80
+  },
+  "rows": [
+    {
+      "asset": "tickets",
+      "sourceWidth": 584,
+      "width": 460,
+      "sourceBytes": 122548,
+      "bytes": 56608
+    },
+    {
+      "asset": "camera",
+      "sourceWidth": 462,
+      "width": 384,
+      "sourceBytes": 57514,
+      "bytes": 28996
+    },
+    {
+      "asset": "puzzle",
+      "sourceWidth": 587,
+      "width": 384,
+      "sourceBytes": 92726,
+      "bytes": 29744
+    },
+    {
+      "asset": "learning",
+      "sourceWidth": 607,
+      "width": 345,
+      "sourceBytes": 89592,
+      "bytes": 22044
+    },
+    {
+      "asset": "disks",
+      "sourceWidth": 585,
+      "width": 345,
+      "sourceBytes": 110630,
+      "bytes": 31472
+    },
+    {
+      "asset": "archive",
+      "sourceWidth": 478,
+      "width": 460,
+      "sourceBytes": 69190,
+      "bytes": 43276
+    },
+    {
+      "asset": "journal",
+      "sourceWidth": 477,
+      "width": 477,
+      "sourceBytes": 60228,
+      "bytes": 44712
+    },
+    {
+      "asset": "clamp",
+      "sourceWidth": 427,
+      "width": 230,
+      "sourceBytes": 48352,
+      "bytes": 13894
+    },
+    {
+      "asset": "certificate",
+      "sourceWidth": 450,
+      "width": 238,
+      "sourceBytes": 50332,
+      "bytes": 12456
+    },
+    {
+      "asset": "cpu",
+      "sourceWidth": 425,
+      "width": 253,
+      "sourceBytes": 50772,
+      "bytes": 16418
+    },
+    {
+      "asset": "return-ticket",
+      "sourceWidth": 542,
+      "width": 403,
+      "sourceBytes": 60982,
+      "bytes": 26892
+    },
+    {
+      "asset": "console",
+      "sourceWidth": 530,
+      "width": 460,
+      "sourceBytes": 65398,
+      "bytes": 36186
+    },
+    {
+      "asset": "album",
+      "sourceWidth": 575,
+      "width": 326,
+      "sourceBytes": 91554,
+      "bytes": 24038
+    }
+  ]
+}

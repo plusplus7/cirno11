@@ -1,10 +1,15 @@
+import { prepareArticleCovers } from './lib/coverImages';
 import crypto from 'node:crypto';
+import { CarriageMapStore } from '../src/server/content/carriageMapStore';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { loadConfig } from '../src/server/config/env';
 import { createContentStore } from '../src/server/content';
 import { publishedPosts, renderMarkdown } from '../src/server/content/markdown';
+import { resolvePlacements } from '../src/shared/carriage';
+import { prepareCarriagePublicScene } from "./lib/carriagePublicScene";
+import { resolveTrips } from "../src/shared/carriageTrips";
 import { buildDiscovery, buildEditorialHome } from '../src/shared/discovery';
 import type { LabTool, PublicLabTool, SiteData } from '../src/shared/types';
 import { validateArticlePayload, validateSiteData } from '../src/shared/validation';
@@ -25,6 +30,7 @@ const labTools = (await store.listLabTools()).filter((tool) => tool.enabled).map
 const friendLinks = (await store.listFriendLinks()).filter((link) => link.enabled);
 const about = await store.getAbout();
 const heroImage = await generateResponsiveHomeImage();
+await prepareArticleCovers([...discovery.summaries, ...discovery.payloads.values()], { publicRoot: path.join(process.cwd(), 'public'), mediaRoot: config.localMediaRoot, mediaBaseUrl: config.publicMediaBaseUrl });
 const home = buildEditorialHome(discovery.summaries, photos, labTools);
 home.heroImage = heroImage;
 
@@ -40,6 +46,12 @@ const siteData: SiteData = {
   generatedAt: new Date().toISOString(),
 };
 validateSiteData(siteData);
+if (labTools.some(tool => tool.id === 'carriage')) throw new Error('Reserved Lab id: carriage');
+const mapSource = await new CarriageMapStore().read();
+const sourcePlacements = mapSource.placements;
+const placements = resolvePlacements(sourcePlacements, siteData);
+const omittedReferences = sourcePlacements.reduce((total: number, point: {targets: unknown[]}) => total + point.targets.length, 0) - placements.reduce((total, point) => total + point.targets.length, 0);
+if (omittedReferences) console.log(`Skipped ${omittedReferences} unavailable carriage references`);
 
 const outputPath = path.join(process.cwd(), 'src/client/generated/site-data.json');
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
@@ -58,8 +70,15 @@ await Promise.all([...discovery.payloads].map(([slug, payload]) => fs.writeFile(
 await fs.writeFile(path.join(publicRoot, 'data', 'search-index.json'), `${JSON.stringify(discovery.searchIndex)}\n`, 'utf8');
 await fs.writeFile(path.join(publicRoot, 'data', 'manifest.json'), `${JSON.stringify(siteData)}\n`, 'utf8');
 
+const tripPoints = resolveTrips(mapSource.trips, siteData);
+const travelPoints = [...placements, ...tripPoints];
+if (new Set(travelPoints.map(p => p.id)).size !== travelPoints.length) throw new Error("Duplicate travel point id across placements and trips");
+await fs.writeFile(path.join(publicRoot, "data", "carriage.json"), JSON.stringify(travelPoints), "utf8");
+const scene = await prepareCarriagePublicScene(JSON.parse(await fs.readFile("config/carriage-scene.json", "utf8")), siteData, {publicRoot, assetRoot: path.join(process.cwd(), "src/client/assets/curated")});
+await fs.writeFile(path.join(publicRoot, "data", "carriage-scene.json"), JSON.stringify(scene), "utf8");
+
 const baseUrl = config.publicBaseUrl.replace(/\/$/, '');
-const routes = ['/', '/blog', '/photos', '/lab', '/about', ...siteData.posts.map((post) => `/blog/${encodeURIComponent(post.slug)}`)];
+const routes = ['/lab/carriage', '/', '/blog', '/photos', '/lab', '/about', ...siteData.posts.map((post) => `/blog/${encodeURIComponent(post.slug)}`)];
 const escapeXml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 await fs.writeFile(path.join(publicRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map((route) => `\n  <url><loc>${escapeXml(`${baseUrl}${route}`)}</loc></url>`).join('')}\n</urlset>\n`, 'utf8');
 await fs.writeFile(path.join(publicRoot, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`, 'utf8');

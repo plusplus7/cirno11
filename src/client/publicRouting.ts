@@ -43,7 +43,7 @@ export function shouldHandleInternalNavigation(intent: NavigationIntent, href: s
 }
 
 export function shouldShowArchiveRail(path: string): boolean {
-  return path !== '/' && !path.startsWith('/blog/');
+  return path !== '/' && path !== '/lab/carriage' && !path.startsWith('/blog/');
 }
 
 export function titleForPath(path: string, posts: PublicPostSummary[]): string {
@@ -52,6 +52,7 @@ export function titleForPath(path: string, posts: PublicPostSummary[]): string {
   if (summary) return `${summary.title} | +7`;
   if (path === '/blog') return '文章 | +7';
   if (path === '/photos') return '摄影 | +7';
+  if (path === '/lab/carriage') return '旅行车厢 · 实验 | +7';
   if (path === '/lab') return '杂物间 | +7';
   if (path === '/about') return '关于我 | +7';
   if (path === '/') return '+7 | 加七';
@@ -76,7 +77,7 @@ export function filterPublicPosts(posts: PublicPostSummary[], filters: BlogFilte
     && (!searchSlugs || searchSlugs.has(post.slug)));
 }
 
-export function classifyPublicRoute(path: string, data: SiteData): 'home' | 'blog' | 'article' | 'photos' | 'lab' | 'lab-page' | 'about' | 'not-found' {
+export function classifyPublicRoute(path: string, data: SiteData): 'home' | 'blog' | 'article' | 'photos' | 'lab' | 'lab-page' | 'carriage' | 'about' | 'not-found' {
   if (path === '/') return 'home';
   if (path === '/blog') return 'blog';
   if (path.startsWith('/blog/')) {
@@ -84,6 +85,7 @@ export function classifyPublicRoute(path: string, data: SiteData): 'home' | 'blo
     return slug !== undefined && data.posts.some((post) => post.slug === slug) ? 'article' : 'not-found';
   }
   if (path === '/photos') return 'photos';
+  if (path === '/lab/carriage') return 'carriage';
   if (path === '/lab') return 'lab';
   if (path.startsWith('/lab/')) {
     const id = decodePublicPathSegment(path.slice(5));

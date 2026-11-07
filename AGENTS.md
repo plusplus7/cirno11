@@ -20,8 +20,13 @@ SRE、生产部署、回滚、nginx 或线上进程管理任务，优先启动�
 
 - 产品意图和用户可见行为：[resources/PRODUCT.md](resources/PRODUCT.md)
 - 工程约定和架构说明：[resources/ENGINEERING.md](resources/ENGINEERING.md)
+- 角色身份、参考图与最新设定：[resources/CHARACTER.md](resources/CHARACTER.md)
+- 车厢实验入口、素材、地图引用和验证：[resources/CARRIAGE_EXPERIMENT.md](resources/CARRIAGE_EXPERIMENT.md)
+- 内容驱动车厢布置 skill、摆放规则与交付约定：[resources/CARRIAGE_CURATION.md](resources/CARRIAGE_CURATION.md)
 - 前端设计审计、视觉方向和分阶段升级：[resources/UI_UPGRADE.md](resources/UI_UPGRADE.md)
 - 测试、观察、验证命令和质量记录：[resources/QA.md](resources/QA.md)
+- 受控性能基线与验收：[resources/LOADING_PERFORMANCE.md](resources/LOADING_PERFORMANCE.md)
+- HTTP/2、缓存及操作员上线步骤：[resources/LOADING_SRE.md](resources/LOADING_SRE.md)
 - 部署和发布操作说明：[resources/DEPLOY.md](resources/DEPLOY.md)
 - SRE 生产部署角色：[resources/SRE_AGENT.md](resources/SRE_AGENT.md)
 - agent 需求开发流程和交付记录规则：[resources/AGENT_DEVELOPMENT.md](resources/AGENT_DEVELOPMENT.md)

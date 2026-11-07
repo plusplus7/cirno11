@@ -9,7 +9,7 @@ const contentStore = createContentStore(config);
 const mediaStorage = new LocalMediaStorage(config.localMediaRoot, config.publicMediaBaseUrl);
 const publishService = new PublishService(config);
 
-createApp(config, contentStore, mediaStorage, publishService).listen(config.port, () => {
+export const server = createApp(config, contentStore, mediaStorage, publishService).listen(config.port, '127.0.0.1', () => {
   console.log(`Cirno11 admin API listening on http://localhost:${config.port}`);
 });
 

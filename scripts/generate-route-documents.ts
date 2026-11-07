@@ -14,6 +14,7 @@ const publicRoutes: Array<[string, string, string]> = [
   ['', '+7 | 加七', '加七的个人主页与长期内容档案。'],
   ['blog', '文章 | +7', '技术笔记、旅行、游戏和生活记录。'],
   ['photos', '摄影 | +7', '按日期和地点整理的摄影归档。'],
+  ['lab/carriage', '旅行车厢 · 实验 | +7', '在车厢里翻阅文章、摄影、游戏和旅行。'],
   ['lab', '杂物间 | +7', '小工具、项目和轻量实验。'],
   ['about', '关于我 | +7', '关于加七的公开背景信息。'],
 ];
@@ -29,5 +30,5 @@ await fs.writeFile(path.join(dist, '404.html'), notFound, 'utf8');
 async function writeRoute(route: string, title: string, description: string, post?: PublicPostSummary, article?: PublicArticlePayload) {
   const output = route ? path.join(dist, route, 'index.html') : path.join(dist, 'index.html');
   await fs.mkdir(path.dirname(output), { recursive: true });
-  await fs.writeFile(output, injectRouteDocument(shell, { title, description, canonical: `${base}/${route}`, post, article, baseUrl: base, route: `/${route}` }), 'utf8');
+  await fs.writeFile(output, injectRouteDocument(shell, { title, description, canonical: `${base}/${route}`, post, article, baseUrl: base, route: `/${route}`, heroImage: manifest.home.heroImage }), 'utf8');
 }

@@ -1,4 +1,5 @@
 import express from 'express';
+import { CarriageMapStore, CarriageMapError } from '../content/carriageMapStore';
 import multer from 'multer';
 import type { AppConfig } from '../config/env';
 import { clearSessionCookie, createSessionToken, csrfTokenFor, hasOwnerSession, ownerSessionToken, requireOwner, requireOwnerMutation, setSessionCookie } from '../auth/session';
@@ -88,6 +89,7 @@ export function createAdminRouter(
   mediaStorage: MediaStorage,
   publishService: PublishService,
   azurePhotoService = new AzurePhotoService(mediaStorage),
+  carriageMapStore = new CarriageMapStore(),
 ): express.Router {
   const router = express.Router();
   const ownerOnly = requireOwner(config);
@@ -126,6 +128,17 @@ export function createAdminRouter(
     clearSessionCookie(response);
     ok(response, { authenticated: false });
   });
+
+  router.get('/carriage-map', asyncHandler(async (_request, response) => {
+    ok(response, await carriageMapStore.read());
+  }));
+  router.put('/carriage-map', asyncHandler(async (request, response) => {
+    try { ok(response, await carriageMapStore.save(request.body)); }
+    catch (error) {
+      if (error instanceof CarriageMapError) { fail(response,error.status,'CARRIAGE_MAP_INVALID',error.message); return; }
+      throw error;
+    }
+  }));
 
   router.get('/posts', asyncHandler(async (_request, response) => {
     ok(response, await contentStore.listPosts());

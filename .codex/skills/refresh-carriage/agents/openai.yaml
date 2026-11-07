@@ -1,0 +1,4 @@
+interface:
+  display_name: "车厢内容布置"
+  short_description: "依据文章、真实摄影和出行记录布置车厢，维护物件热点与世界地图"
+  default_prompt: "使用 $refresh-carriage，结合全部已发布文章、真实摄影和手工出行记录，更新近景车厢、错落照片墙与世界地图，并验证热点。"

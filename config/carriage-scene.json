@@ -1,0 +1,721 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 1670,
+    "height": 941
+  },
+  "sourceRevision": "sha256:444e57793c60e93ff9bfd35fe81a0010b0b7bfdad8b14eff9ce938b4a41da44e",
+  "objects": [
+    {
+      "id": "wall-world-map",
+      "label": "墙上的世界地图",
+      "evidence": [
+        "现有文章与摄影的已验证地点，以及主人明确发布的独立出行记录"
+      ],
+      "tier": "keepsake",
+      "asset": "map",
+      "action": {
+        "kind": "map"
+      },
+      "x": 0.81,
+      "y": 0.046,
+      "width": 0.175,
+      "height": 0.224,
+      "rotation": 0,
+      "surface": "wall"
+    },
+    {
+      "id": "archive-journeys",
+      "label": "路上的票根与地图",
+      "evidence": [
+        "在这次美国行中，我有幸自驾到了亚利桑那州的66号历史道路，参观了Kingman的66号公路博物馆。",
+        "然而到了之后，才发现今天的天气是多云，不能看见太阳从地平线升起。",
+        "为了在最前排看Nightwish的演出，我提前了将近5个小时赶到Faster主舞台",
+        "我在这儿参加的一个Defcon信息安全会议。",
+        "第一次孤身一人去千里之外的陌生国度旅行"
+      ],
+      "tier": "archive",
+      "asset": "tickets",
+      "action": {
+        "kind": "collection",
+        "content": "posts",
+        "targets": [
+          {
+            "kind": "post",
+            "slug": "2019.LasVegas"
+          },
+          {
+            "kind": "post",
+            "slug": "2018.27days.journal"
+          },
+          {
+            "kind": "post",
+            "slug": "2016.turkey.12days"
+          }
+        ]
+      },
+      "x": 0.14,
+      "y": 0.8,
+      "width": 0.12,
+      "height": 0.15,
+      "rotation": -4,
+      "surface": "table",
+      "tiltX": 28,
+      "skewX": -8
+    },
+    {
+      "id": "archive-games",
+      "label": "游戏、音乐与创作录影",
+      "evidence": [
+        "用JavaScript插件系统开发了一个简单的类似音游的战斗系统。",
+        "这个小游戏是我送给好朋友的生日礼物",
+        "在大多数对战中，你可以选择攻击，互动或者宽容对方",
+        "因为有人真的很关心你",
+        "这首《Wolf Blood》表达了凯尔特文化中对狼的敬仰之情。"
+      ],
+      "tier": "archive",
+      "asset": "camera",
+      "action": {
+        "kind": "collection",
+        "content": "posts",
+        "targets": [
+          {
+            "kind": "post",
+            "slug": "2019.RPG.Maker"
+          },
+          {
+            "kind": "post",
+            "slug": "2018.Undertale"
+          },
+          {
+            "kind": "post",
+            "slug": "2018.Adrian_von_Ziegler"
+          },
+          {
+            "kind": "post",
+            "slug": "2017.ORI"
+          },
+          {
+            "kind": "post",
+            "slug": "2016.Game.Video.Streammer"
+          },
+          {
+            "kind": "post",
+            "slug": "2015.ICO"
+          },
+          {
+            "kind": "post",
+            "slug": "2015.Game.Video.Streammer"
+          }
+        ]
+      },
+      "x": 0.02,
+      "y": 0.66,
+      "width": 0.1,
+      "height": 0.12,
+      "rotation": 1,
+      "surface": "shelf"
+    },
+    {
+      "id": "archive-algorithms",
+      "label": "竞赛草稿与数论卡片",
+      "evidence": [
+        "因为每个怪兽都只能吃相邻的怪兽，所以在最终形成的局面，每个怪兽都一定是吃掉了队列上的一段怪兽。",
+        "注意，C/C++的sort，qsort函数，重写cmp函数时，注意当两个数相等时不要返回true。",
+        "JPS跳过了部分的无用节点，保留关键的“跳点（jump point）”",
+        "随机生成了20组数据",
+        "需要注意的一点是Impossible的优先级大于Ambiguity。"
+      ],
+      "tier": "archive",
+      "asset": "puzzle",
+      "action": {
+        "kind": "collection",
+        "content": "posts",
+        "targets": [
+          {
+            "kind": "post",
+            "slug": "2017.Codeforces.378.md"
+          },
+          {
+            "kind": "post",
+            "slug": "2017.JPS"
+          },
+          {
+            "kind": "post",
+            "slug": "2017.Codeforces.332"
+          },
+          {
+            "kind": "post",
+            "slug": "2016.Secret"
+          },
+          {
+            "kind": "post",
+            "slug": "2015.SE.Daily"
+          },
+          {
+            "kind": "post",
+            "slug": "2015.Leetcode"
+          },
+          {
+            "kind": "post",
+            "slug": "2014.8digit"
+          },
+          {
+            "kind": "post",
+            "slug": "2014.2Prime.Number"
+          },
+          {
+            "kind": "post",
+            "slug": "2013.Wilson"
+          }
+        ]
+      },
+      "x": 0.14,
+      "y": 0.66,
+      "width": 0.1,
+      "height": 0.12,
+      "rotation": -3,
+      "surface": "shelf"
+    },
+    {
+      "id": "archive-learning",
+      "label": "早年的机器学习笔记",
+      "evidence": [
+        "梯度下降算法是一种能找到一个",
+        "是学习速率，这个值设置太大会导致算法在最小值附近大幅度跳动",
+        "批量梯度下降(batch gradient descent)和随机梯度下降",
+        "用C++敲算法，之后用python来看效果",
+        "Sigmoid函数"
+      ],
+      "tier": "archive",
+      "asset": "learning",
+      "action": {
+        "kind": "collection",
+        "content": "posts",
+        "targets": [
+          {
+            "kind": "post",
+            "slug": "2014.ML.GD"
+          },
+          {
+            "kind": "post",
+            "slug": "2014.ML.LR"
+          },
+          {
+            "kind": "post",
+            "slug": "2013.ML.kMeans"
+          },
+          {
+            "kind": "post",
+            "slug": "2013.ML.LWLR"
+          }
+        ]
+      },
+      "x": 0.26,
+      "y": 0.65,
+      "width": 0.09,
+      "height": 0.12,
+      "rotation": 3,
+      "surface": "shelf"
+    },
+    {
+      "id": "archive-systems",
+      "label": "系统、安全与博客沿革",
+      "evidence": [
+        "给blog文章列表的显示换成了ajax动态加载",
+        "文章内容是用的markdown编写的",
+        "我还去配上了LaTeX数学排版系统",
+        "准备学学密码学的一些算法，并且写写代码来实现一下",
+        "AES加密过程是在一个4×4的字节矩阵上运作"
+      ],
+      "tier": "archive",
+      "asset": "disks",
+      "action": {
+        "kind": "collection",
+        "content": "posts",
+        "targets": [
+          {
+            "kind": "post",
+            "slug": "2015.blogsystem"
+          },
+          {
+            "kind": "post",
+            "slug": "2014.Crypto"
+          },
+          {
+            "kind": "post",
+            "slug": "2014.BCTF"
+          },
+          {
+            "kind": "post",
+            "slug": "2014.volatile"
+          }
+        ]
+      },
+      "x": 0.36,
+      "y": 0.62,
+      "width": 0.09,
+      "height": 0.12,
+      "rotation": -2,
+      "surface": "shelf"
+    },
+    {
+      "id": "archive-years",
+      "label": "成长年鉴、读书与生活账簿",
+      "evidence": [
+        "借方项目通常记在左边，贷方则记在右边，空白账簿看起来像个T字，故账户也被称为T字帐。",
+        "于是我自己学了一点Flutter，打算自己手工开发一个简单易用的。",
+        "所以，就来分享一下最近看的书。",
+        "我做了一个简单的Checklist。",
+        "2015年是我走出校园，走进社会的第一年"
+      ],
+      "tier": "archive",
+      "asset": "archive",
+      "action": {
+        "kind": "collection",
+        "content": "posts",
+        "targets": [
+          {
+            "kind": "post",
+            "slug": "202102.DoubleEntryBookkeeping"
+          },
+          {
+            "kind": "post",
+            "slug": "202101.RecentLogs"
+          },
+          {
+            "kind": "post",
+            "slug": "2015.summary"
+          },
+          {
+            "kind": "post",
+            "slug": "2014.summary."
+          },
+          {
+            "kind": "post",
+            "slug": "2013.ACM.ICPC"
+          }
+        ]
+      },
+      "x": 0.015,
+      "y": 0.81,
+      "width": 0.12,
+      "height": 0.15,
+      "rotation": 2,
+      "surface": "table",
+      "tiltX": 12,
+      "skewX": -8
+    },
+    {
+      "id": "desk-kailash",
+      "label": "在冈仁波齐转山的路上，我在想什么？",
+      "evidence": [
+        "我凌晨3点48分离开了塔尔钦。",
+        "我不再盯着配速，不再关注完成时间。"
+      ],
+      "tier": "table",
+      "asset": "journal",
+      "action": {
+        "kind": "post",
+        "slug": "202609.kailash"
+      },
+      "x": 0.34,
+      "y": 0.765,
+      "width": 0.23,
+      "height": 0.215,
+      "rotation": -6,
+      "surface": "table",
+      "tiltX": 26,
+      "skewX": -8
+    },
+    {
+      "id": "shelf-clawclamp",
+      "label": "Clawclamp 技术白皮书",
+      "evidence": [
+        "给高能力 Agent 加一个“权限夹具”。",
+        "不把“短期授权”当成 Cedar 之外的特例，而是把它也建模成 Cedar policy。"
+      ],
+      "tier": "shelf",
+      "asset": "clamp",
+      "action": {
+        "kind": "post",
+        "slug": "clawclamp_tech_paper"
+      },
+      "x": 0.573,
+      "y": 0.055,
+      "width": 0.06,
+      "height": 0.08,
+      "rotation": 0,
+      "surface": "shelf"
+    },
+    {
+      "id": "shelf-ct",
+      "label": "Parsing Certificate Transparency Logs like a Director 像总监一样处理CT日志",
+      "evidence": [
+        "Axeamigo是一个用Go语言开发的，受Axeman启发的工具库。",
+        "支持任务断点续接；支持丰富的Matcher。"
+      ],
+      "tier": "shelf",
+      "asset": "certificate",
+      "action": {
+        "kind": "post",
+        "slug": "202104.ProcessCTLogsLikeADirector"
+      },
+      "x": 0.639,
+      "y": 0.055,
+      "width": 0.062,
+      "height": 0.08,
+      "rotation": -2,
+      "surface": "shelf"
+    },
+    {
+      "id": "shelf-cpu",
+      "label": "Meltdown与Spectre漏洞学习笔记",
+      "evidence": [
+        "乱序执行和预测执行是两个非常重要加速CPU的底层技术。",
+        "这个也是Prime+Probe攻击的基本思路。Meltdown使用了一种Prime+Probe的变形，即Flush+Reload。"
+      ],
+      "tier": "shelf",
+      "asset": "cpu",
+      "action": {
+        "kind": "post",
+        "slug": "202103.MeltdownSpectreNotes"
+      },
+      "x": 0.705,
+      "y": 0.055,
+      "width": 0.066,
+      "height": 0.08,
+      "rotation": 1,
+      "surface": "shelf"
+    },
+    {
+      "id": "photo-1785487765069-d90792fe-7a6",
+      "label": "佩古措",
+      "evidence": [
+        "西藏·日喀则 · 2026-07-31",
+        "云层下的雪山和湖面倒影"
+      ],
+      "tier": "table",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1785487765069-d90792fe-7a6"
+      },
+      "x": 0.6,
+      "y": 0.8,
+      "width": 0.14,
+      "height": 0.16,
+      "rotation": 8,
+      "surface": "table",
+      "tiltX": 48,
+      "skewX": -8
+    },
+    {
+      "id": "photo-1785487817063-bef5dcc0-1d4",
+      "label": "帕羊镇",
+      "evidence": [
+        "西藏·日喀则 · 2026-07-31",
+        "草原上横跨远山的彩虹"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1785487817063-bef5dcc0-1d4"
+      },
+      "x": 0.815,
+      "y": 0.33,
+      "width": 0.045,
+      "height": 0.073,
+      "rotation": -9,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1785487874588-100c266d-9c0",
+      "label": "纳木那尼峰",
+      "evidence": [
+        "西藏·阿里 · 2026-07-31",
+        "暮光中的雪峰与深蓝湖面"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1785487874588-100c266d-9c0"
+      },
+      "x": 0.875,
+      "y": 0.346,
+      "width": 0.043,
+      "height": 0.073,
+      "rotation": 6,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1785487906315-0f1516d5-911",
+      "label": "冈仁波齐",
+      "evidence": [
+        "西藏·阿里 · 2026-07-31",
+        "白云之下的冈仁波齐与开阔草原"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1785487906315-0f1516d5-911"
+      },
+      "x": 0.935,
+      "y": 0.326,
+      "width": 0.047,
+      "height": 0.073,
+      "rotation": -4,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1785488133451-2dd3635c-20e",
+      "label": "纳木那尼峰",
+      "evidence": [
+        "西藏·阿里 · 2026-07-31",
+        "湖畔夜空中的银河"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1785488133451-2dd3635c-20e"
+      },
+      "x": 0.84,
+      "y": 0.406,
+      "width": 0.044,
+      "height": 0.073,
+      "rotation": 4,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1778412619474-8bec4ba9a7c98",
+      "label": "神女峰",
+      "evidence": [
+        "云南·雨崩村 · 2025-10-25",
+        "日照雪峰与林间暗部的对比"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1778412619474-8bec4ba9a7c98"
+      },
+      "x": 0.91,
+      "y": 0.414,
+      "width": 0.046,
+      "height": 0.073,
+      "rotation": -7,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1778412675967-ad466534d717b",
+      "label": "梅里雪山 · 卡瓦博格",
+      "evidence": [
+        "云南·飞来寺观景台 · 2025-10-24",
+        "云层笼罩的梅里群峰"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1778412675967-ad466534d717b"
+      },
+      "x": 0.815,
+      "y": 0.479,
+      "width": 0.045,
+      "height": 0.073,
+      "rotation": 9,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1778412721400-6d6fe6978bb6e",
+      "label": "滨海湾花园",
+      "evidence": [
+        "新加坡 · 2025-09-25",
+        "近处粉色小花与林荫步道"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1778412721400-6d6fe6978bb6e"
+      },
+      "x": 0.875,
+      "y": 0.495,
+      "width": 0.043,
+      "height": 0.073,
+      "rotation": -5,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1778087823724-bcc1bef78f39c",
+      "label": "Aiguille du Midi 南针锋",
+      "evidence": [
+        "法国·霞慕尼 · 2024-10-02",
+        "竖幅的高海拔山脊和雪原"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1778087823724-bcc1bef78f39c"
+      },
+      "x": 0.935,
+      "y": 0.472,
+      "width": 0.047,
+      "height": 0.073,
+      "rotation": 7,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1778085459303-dfe5a24ec0eeb",
+      "label": "武吉知马火车站",
+      "evidence": [
+        "新加坡 · 2024-09-22",
+        "站台、铁轨和黄色木质车厢"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1778085459303-dfe5a24ec0eeb"
+      },
+      "x": 0.84,
+      "y": 0.565,
+      "width": 0.044,
+      "height": 0.073,
+      "rotation": -8,
+      "surface": "wall"
+    },
+    {
+      "id": "photo-1778412912658-da93140649751",
+      "label": "318国道",
+      "evidence": [
+        "四川·康定 · 2024-09-14",
+        "山口道路边的警示标志与岩峰"
+      ],
+      "tier": "wall",
+      "asset": "photo",
+      "action": {
+        "kind": "photo",
+        "id": "1778412912658-da93140649751"
+      },
+      "x": 0.91,
+      "y": 0.553,
+      "width": 0.046,
+      "height": 0.073,
+      "rotation": 4,
+      "surface": "wall"
+    },
+    {
+      "id": "return-blog",
+      "label": "回到博客",
+      "evidence": [
+        "固定的旧博客返回入口，呈现为实体归程车票"
+      ],
+      "tier": "keepsake",
+      "asset": "return-ticket",
+      "action": {
+        "kind": "blog"
+      },
+      "x": 0.78,
+      "y": 0.925,
+      "width": 0.105,
+      "height": 0.06,
+      "rotation": -5,
+      "surface": "table",
+      "tiltX": 36,
+      "skewX": -8
+    },
+    {
+      "id": "lab-console",
+      "label": "游戏与实验",
+      "evidence": [
+        "沿用全部已启用的Lab作品入口"
+      ],
+      "tier": "keepsake",
+      "asset": "console",
+      "action": {
+        "kind": "games"
+      },
+      "x": 0.755,
+      "y": 0.81,
+      "width": 0.12,
+      "height": 0.12,
+      "rotation": -6,
+      "surface": "table",
+      "tiltX": 16,
+      "skewX": -6
+    },
+    {
+      "id": "photo-album",
+      "label": "摄影册",
+      "evidence": [
+        "完整的已公开摄影收藏，可滚动查看历史作品"
+      ],
+      "tier": "keepsake",
+      "asset": "album",
+      "action": {
+        "kind": "collection",
+        "content": "photos",
+        "targets": [
+          {
+            "kind": "photo",
+            "id": "1785488133451-2dd3635c-20e"
+          },
+          {
+            "kind": "photo",
+            "id": "1785487906315-0f1516d5-911"
+          },
+          {
+            "kind": "photo",
+            "id": "1785487874588-100c266d-9c0"
+          },
+          {
+            "kind": "photo",
+            "id": "1785487817063-bef5dcc0-1d4"
+          },
+          {
+            "kind": "photo",
+            "id": "1785487765069-d90792fe-7a6"
+          },
+          {
+            "kind": "photo",
+            "id": "1778412619474-8bec4ba9a7c98"
+          },
+          {
+            "kind": "photo",
+            "id": "1778412675967-ad466534d717b"
+          },
+          {
+            "kind": "photo",
+            "id": "1778412721400-6d6fe6978bb6e"
+          },
+          {
+            "kind": "photo",
+            "id": "1778087823724-bcc1bef78f39c"
+          },
+          {
+            "kind": "photo",
+            "id": "1778085459303-dfe5a24ec0eeb"
+          },
+          {
+            "kind": "photo",
+            "id": "1778412912658-da93140649751"
+          }
+        ]
+      },
+      "x": 0.9,
+      "y": 0.835,
+      "width": 0.085,
+      "height": 0.13,
+      "rotation": 8,
+      "surface": "table",
+      "tiltX": 25,
+      "skewX": -8
+    }
+  ]
+}

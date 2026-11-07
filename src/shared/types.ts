@@ -33,6 +33,7 @@ export interface PublicBlogPost {
   tags: string[];
   summary?: string;
   cover?: string;
+  coverImage?: ResponsiveImage;
   html: string;
 }
 

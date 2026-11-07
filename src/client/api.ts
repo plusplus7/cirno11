@@ -1,3 +1,4 @@
+import type { CarriageMapDocument } from '../shared/carriageMap';
 import type { AboutContent, ApiResult, BlogPost, FriendLink, LabTool, PhotoEntry, PreparedAzurePhotoReference, PublishJob, PublishOverview } from '../shared/types';
 
 let csrfToken = '';
@@ -28,6 +29,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  carriageMap: () => request<CarriageMapDocument>('/carriage-map'),
+  saveCarriageMap: (map: CarriageMapDocument) => request<CarriageMapDocument>('/carriage-map', {method:'PUT', body:JSON.stringify(map)}),
   session: () => request<{ authenticated: boolean; csrfToken?: string }>('/session').then((result) => { csrfToken = result.csrfToken ?? ''; return result; }),
   login: (password: string) => request<{ authenticated: boolean; csrfToken?: string }>('/login', { method: 'POST', body: JSON.stringify({ password }) }).then((result) => { csrfToken = result.csrfToken ?? ''; return result; }),
   logout: () => request<{ authenticated: boolean }>('/logout', { method: 'POST' }).then((result) => { csrfToken = ''; return result; }),

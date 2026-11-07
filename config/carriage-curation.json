@@ -1,0 +1,635 @@
+{
+  "sourceRevision": "sha256:444e57793c60e93ff9bfd35fe81a0010b0b7bfdad8b14eff9ce938b4a41da44e",
+  "articles": [
+    {
+      "slug": "202609.kailash",
+      "title": "在冈仁波齐转山的路上，我在想什么？",
+      "date": "2026-09-18",
+      "theme": "高海拔转山、从成绩执念回到自在行动",
+      "evidence": [
+        "我凌晨3点48分离开了塔尔钦。",
+        "我不再盯着配速，不再关注完成时间。"
+      ],
+      "objectIdea": "折起的52公里转山路线笔记，标注卓玛拉垭口5630米，旁配登山杖的小挂件",
+      "placementReason": "最新文章独立置于前景桌面；路线、海拔与放下配速的笔记都来自正文",
+      "readFull": true,
+      "inlineImageContext": "7张正文照片：IMG_4113出发、IMG_4146磕长头、IMG_4125垭口、IMG_4174后接慈悲湖题注、IMG_4153往生石、IMG_4182不动地钉、_DSC2114回到原地；均无alt，依据章节/相邻文字记录"
+    },
+    {
+      "slug": "clawclamp_tech_paper",
+      "title": "Clawclamp 技术白皮书",
+      "date": "2026-07-29",
+      "theme": "Agent运行时授权、Cedar策略与审计治理",
+      "evidence": [
+        "给高能力 Agent 加一个“权限夹具”。",
+        "不把“短期授权”当成 Cedar 之外的特例，而是把它也建模成 Cedar policy。"
+      ],
+      "objectIdea": "一枚夹着Cedar策略卡的金属权限夹具与审计薄册",
+      "placementReason": "日期第二的新作，置上部书架独立直达；夹具来自作者的明确比喻，卡片呼应permit/forbid与过期grant",
+      "readFull": true,
+      "inlineImageContext": "正文1图 ./screenshots/policy-lab.png，alt=Clawclamp 策略界面；上下文为总体架构后的策略定义、审计观察和人工干预操作平面；另含Mermaid架构代码"
+    },
+    {
+      "slug": "202104.ProcessCTLogsLikeADirector",
+      "title": "Parsing Certificate Transparency Logs like a Director 像总监一样处理CT日志",
+      "date": "2021-04-27",
+      "theme": "证书透明性监测、仿冒域名与Go工具Axeamigo",
+      "evidence": [
+        "Axeamigo是一个用Go语言开发的，受Axeman启发的工具库。",
+        "支持任务断点续接；支持丰富的Matcher。"
+      ],
+      "objectIdea": "卷起的证书日志纸和带墨西哥帽书签的Go工具手册",
+      "placementReason": "日期第三的新作上架；日志与帽子来自CT日志和Axeamigo正文配图，不用无依据的通用安全图标",
+      "readFull": true,
+      "inlineImageContext": "3张正文图 ctl.jpg展示CT条目背景；phishing.jpg配plusplus7.com/p1usp1us7.com钓鱼域名例；mexican-hat-and-mustache.png置于Axeamigo介绍后；alt均空"
+    },
+    {
+      "slug": "202103.MeltdownSpectreNotes",
+      "title": "Meltdown与Spectre漏洞学习笔记",
+      "date": "2021-03-17",
+      "theme": "CPU微架构、乱序/预测执行与缓存计时侧信道",
+      "evidence": [
+        "乱序执行和预测执行是两个非常重要加速CPU的底层技术。",
+        "这个也是Prime+Probe攻击的基本思路。Meltdown使用了一种Prime+Probe的变形，即Flush+Reload。"
+      ],
+      "objectIdea": "CPU芯片展示盒与流水线、缓存计时实验翻页卡",
+      "placementReason": "日期第四的新作上架独立可点；实体芯片和学习卡对应文章从Fetch/Decode/Execute/Write到探测数组的双语讲解",
+      "readFull": true,
+      "inlineImageContext": "正文19张教学幻灯图：MeltdownSpectre1.png，2到10及2后续数字片段；配图顺次对应议程、指令、流水线、乱序、预测、缓存计时、Meltdown和Spectre攻击；原HTML部分数字落在图片后，不能当独立图片标题"
+    },
+    {
+      "slug": "202102.DoubleEntryBookkeeping",
+      "title": "复式记账法 x Manim",
+      "date": "2021-02-17",
+      "theme": "复式记账、Beancount与Manim/Flutter个人工具",
+      "evidence": [
+        "借方项目通常记在左边，贷方则记在右边，空白账簿看起来像个T字，故账户也被称为T字帐。",
+        "于是我自己学了一点Flutter，打算自己手工开发一个简单易用的。"
+      ],
+      "objectIdea": "打开的T字账簿与五类账户索引页",
+      "placementReason": "归下层生活与自制工具收藏；每一条目保留独立文章引用，账簿呼应借贷平衡而非无关金钱摆件",
+      "readFull": true,
+      "inlineImageContext": "4张图：202102.DEB1 T字账，2021.02.DEB2 Beancount推荐界面，2021.02.DEB4账户分类，2021.02.DEB3自制手机App；含Manim演示video原文"
+    },
+    {
+      "slug": "202101.RecentLogs",
+      "title": "2021年1月小结",
+      "date": "2021-01-31",
+      "theme": "读书、数字分心与公开演讲学习",
+      "evidence": [
+        "所以，就来分享一下最近看的书。",
+        "我做了一个简单的Checklist。"
+      ],
+      "objectIdea": "夹有演讲Checklist的《云球》《无限可能》读书札记合订本",
+      "placementReason": "归下层阅读与生活收藏；两书评价有褒贬，札记应保留作者判断而非把两本都宣传为推荐",
+      "readFull": true,
+      "inlineImageContext": "2图分别202101.RecentLogs.CloudBall.jpg和202101.RecentLogs.Limitless.jpg，对应两本书；公开演讲Checklist无图"
+    },
+    {
+      "slug": "2019.LasVegas",
+      "title": "美西自驾游记 - 一次简单的公路旅行",
+      "date": "2019-09-02",
+      "theme": "美西自驾、Route66工业历史与地质旅行",
+      "evidence": [
+        "在这次美国行中，我有幸自驾到了亚利桑那州的66号历史道路，参观了Kingman的66号公路博物馆。",
+        "然而到了之后，才发现今天的天气是多云，不能看见太阳从地平线升起。"
+      ],
+      "objectIdea": "66号公路路线折页，夹胡佛坝、大峡谷和陨石坑纪念卡",
+      "placementReason": "归下层旅行收藏；路线卡呼应实际自驾，日出卡保留多云未看到日出的真实记忆",
+      "readFull": true,
+      "inlineImageContext": "5图：vegas.jpg配餐饮/赌城，hover.png胡佛坝，route66.png博物馆，canyon.png大峡谷，meteor.png巴林杰陨石坑；alt均空"
+    },
+    {
+      "slug": "2019.RPG.Maker",
+      "title": "RPG Maker MV 初体验",
+      "date": "2019-07-02",
+      "theme": "RPG Maker交互设计、JS插件与送朋友的小游戏",
+      "evidence": [
+        "用JavaScript插件系统开发了一个简单的类似音游的战斗系统。",
+        "这个小游戏是我送给好朋友的生日礼物"
+      ],
+      "objectIdea": "打着礼物结的小小冒险地图册，内夹节奏战斗插件草图",
+      "placementReason": "归下层游戏制作收藏；地图册和音符草图有制作工具、礼物与自定义战斗正文依据",
+      "readFull": true,
+      "inlineImageContext": "4图 p1_simple_UI.jpg、p2_simple_UI.jpg、p3_simple_UI.jpg展现编辑器、数据库和反馈，p4_js.jpg配JS插件与F12调试"
+    },
+    {
+      "slug": "2018.27days.journal",
+      "title": "27天“环游世界”旅行日记",
+      "date": "2018-12-11",
+      "theme": "27天跨国旅行、金属音乐节与安全社群",
+      "evidence": [
+        "为了在最前排看Nightwish的演出，我提前了将近5个小时赶到Faster主舞台",
+        "我在这儿参加的一个Defcon信息安全会议。"
+      ],
+      "objectIdea": "27日旅行日记夹瓦肯音乐节腕带与会议吊牌插页",
+      "placementReason": "归下层旅行收藏并可与音乐阅读主题关联；不把文中羡慕但未拥有的发光Furry吊牌说成作者现有实物",
+      "readFull": true,
+      "inlineImageContext": "16张HTML img：黑森林、卢塞恩湖、芝士火锅、阿尔卑斯号角、套餐四道菜与锅巴、酒驾规则截图；后半多处luzerne.jpg后附0..5数字，应按相邻段落理解巧克力、布鲁塞尔、瓦肯、Queercon/Furry吊牌与社群语境，不凭文件名断言照片内容"
+    },
+    {
+      "slug": "2018.Undertale",
+      "title": "Undertale",
+      "date": "2018-05-20",
+      "theme": "游戏叙事、选择、友谊与和平路线的感动",
+      "evidence": [
+        "在大多数对战中，你可以选择攻击，互动或者宽容对方",
+        "因为有人真的很关心你"
+      ],
+      "objectIdea": "一册8bit心形书签的地下世界游戏故事本",
+      "placementReason": "归下层游戏与故事收藏；强调宽容和被关心，避免仅用武器把文章误读为战斗评测",
+      "readFull": true,
+      "inlineImageContext": "11张正文图包括undertale-tit、FF9-because-of-you、Undertale-title/Fighting，剧透部分Undyne拍桌、存档变化、Toriel牵手与摸头、真爱组；配有明确短题注与Hopes and Dreams音乐嵌入"
+    },
+    {
+      "slug": "2018.Adrian_von_Ziegler",
+      "title": "Adrian von Ziegler",
+      "date": "2018-02-25",
+      "theme": "Adrian von Ziegler纯音乐、凯尔特狼意象与黑暗幻想",
+      "evidence": [
+        "这首《Wolf Blood》表达了凯尔特文化中对狼的敬仰之情。",
+        "他希望他的音乐是没有歌词的纯音乐。"
+      ],
+      "objectIdea": "带狼形剪影书签的凯尔特音乐选曲册或唱片套",
+      "placementReason": "归下层音乐收藏；狼与森林意象来自Wolf Blood和The Sylvans Path，和角色红狼身份可形成自然呼应但不混称作者角色",
+      "readFull": true,
+      "inlineImageContext": "3图 a2762884055_16.jpg对应The Sylvans Path/Requiem，AZ-wolfblood.png对应Wolf Blood，AZ-thesealedkindom.jpg对应The Sealed Kingdom；另有网易云、虾米及YouTube嵌入"
+    },
+    {
+      "slug": "2017.ORI",
+      "title": "奥里与迷失之森",
+      "date": "2017-09-17",
+      "theme": "Ori与迷失之森游戏介绍与嵌入视频",
+      "evidence": [
+        "游戏讲述的是奥里（Ori）在一场暴风雨中被吹离了世界树后的一次次奇遇。"
+      ],
+      "objectIdea": "带树叶压花的Ori视频收藏薄册",
+      "placementReason": "归下层游戏收藏；本文极短，以世界树遭遇和视频为依据，不杜撰详细通关心得",
+      "readFull": true,
+      "inlineImageContext": "无img；正文后有Bilibili旧Flash视频embed（aid=2129528,page=1），需保留原内容并如实记录旧嵌入"
+    },
+    {
+      "slug": "2017.Codeforces.378.md",
+      "title": "Codeforces Round 378 (Div. 2) 解题报告",
+      "date": "2017-07-14",
+      "theme": "Codeforces378算法练习、区间合并与几何排序",
+      "evidence": [
+        "因为每个怪兽都只能吃相邻的怪兽，所以在最终形成的局面，每个怪兽都一定是吃掉了队列上的一段怪兽。",
+        "注意，C/C++的sort，qsort函数，重写cmp函数时，注意当两个数相等时不要返回true。"
+      ],
+      "objectIdea": "标有378的竞赛草稿册，内页绘区间怪兽队列与方块",
+      "placementReason": "归下层算法练习收藏；书内图案对应C题区间DP和D题方块粘接，保留A/B解题条目",
+      "readFull": true,
+      "inlineImageContext": "原HTML无正文图片；含A-D四题分析及Submission链接"
+    },
+    {
+      "slug": "2017.JPS",
+      "title": "跳点寻路算法的学习笔记",
+      "date": "2017-05-17",
+      "theme": "Jump Point Search、A*启发式与游戏寻路",
+      "evidence": [
+        "JPS跳过了部分的无用节点，保留关键的“跳点（jump point）”",
+        "随机生成了20组数据"
+      ],
+      "objectIdea": "障碍方格地图卡与红圈跳点路径笔记",
+      "placementReason": "归下层算法/游戏技术收藏；图卡呼应地图抽象、自然邻居与强制邻居，正文还包含与JS实现对拍经历",
+      "readFull": true,
+      "inlineImageContext": "3图 a-b.png抽象障碍格地图，jps_natural.png灰色可剪枝邻居，jps_forced.png红圈强制邻居；无alt，图后说明提供语境"
+    },
+    {
+      "slug": "2017.Codeforces.332",
+      "title": "Codeforces Round 332 (Div. 2)解题报告",
+      "date": "2017-04-13",
+      "theme": "Codeforces332路线枚举、歧义判断与矩形正方形计数",
+      "evidence": [
+        "需要注意的一点是Impossible的优先级大于Ambiguity。",
+        "对h中的每个元素求前缀最大prefmax和"
+      ],
+      "objectIdea": "标有332的竞赛题夹，插购物路线与矩形网格卡",
+      "placementReason": "归下层算法练习收藏；各题分别保留独立题内线索，文章总体入口仍是原slug",
+      "readFull": true,
+      "inlineImageContext": "无正文图片；含A-D分析、购物四路线文本、平方计数LaTeX和源码链接"
+    },
+    {
+      "slug": "2016.Secret",
+      "title": "Secret解题报告",
+      "date": "2016-09-17",
+      "theme": "欧拉定理、大数取模与快速幂竞赛题",
+      "evidence": [
+        "这里可以使用快速幂模算法，这是一个密码学及数论中很常见的运算技巧"
+      ],
+      "objectIdea": "写着2的幂和模1000000007的数论练习册",
+      "placementReason": "归下层算法与安全数学收藏；Secret来自具体题解，并非私人秘密或情报主题",
+      "readFull": true,
+      "inlineImageContext": "无正文图片；正文为欧拉定理、公式推导和完整C++标准代码"
+    },
+    {
+      "slug": "2016.turkey.12days",
+      "title": "【星月之旅】15年6月土耳其12天毕业旅行图文游记",
+      "date": "2016-01-23",
+      "theme": "土耳其十二天独自毕业旅行、热气球与跨文化相遇",
+      "evidence": [
+        "第一次孤身一人去千里之外的陌生国度旅行",
+        "对了！还有第一次乘坐热气球～"
+      ],
+      "objectIdea": "热气球小书签夹在土耳其12日蓝色旅行册中",
+      "placementReason": "归下层旅行收藏；热气球直接来自正文，不把作者未详细描述的飞行场景伪装成照片",
+      "readFull": true,
+      "inlineImageContext": "8图 turkeypath.png路线；IMG_0068_sy蓝色初印象、IMG_1227_sy海峡桥、IMG_0138_sy费特希耶沙滩、IMG_0689_sy蓝色清真寺、IMG_1245_sy独立大街、IMG_0702_sy地下水宫、IMG_0995_sy格雷梅地貌；均有相邻题注"
+    },
+    {
+      "slug": "2016.Game.Video.Streammer",
+      "title": "一个业余游戏解说的自我修养(二)",
+      "date": "2016-01-02",
+      "theme": "业余游戏视频创作年度回顾与分享乐趣",
+      "evidence": [
+        "本着和别人一起分享游戏的乐趣，推荐好玩的冷门游戏的初衷",
+        "我今年一共做了64部视频"
+      ],
+      "objectIdea": "64部视频的年度索引薄册与小型麦克风书挡",
+      "placementReason": "归下层游戏制作/创作收藏；麦克风呼应解说经验，薄册以真实视频表为依据，和Ori/土耳其游记交叉呼应",
+      "readFull": true,
+      "inlineImageContext": "无img；原HTML有视频标题/日期/集数的完整表格，覆盖东方红魔乡、史丹利、FF3、Ori、土耳其和数码暴龙世界3等"
+    },
+    {
+      "slug": "2015.summary",
+      "title": "2015年，初来乍到，请多指教",
+      "date": "2015-12-31",
+      "theme": "成长年鉴",
+      "evidence": [
+        "2015年是我走出校园，走进社会的第一年",
+        "我给自己贴的标签是Old-school RPG fan"
+      ],
+      "objectIdea": "夹着毕业旅行票根的2015年计划册",
+      "placementReason": "低层收藏：毕业、土耳其独行、每周录播和持续比赛连成同年生活线索。",
+      "readFull": true,
+      "inlineImageContext": "无img；链接串起2014总结与游戏解说一。"
+    },
+    {
+      "slug": "2015.ICO",
+      "title": "ICO",
+      "date": "2015-12-14",
+      "theme": "游戏与录播",
+      "evidence": [
+        "摁住R键牵住她的手",
+        "你可以感受到手柄传来的微微震动",
+        "我玩了两周目，其中二周目是在斗鱼上直播的"
+      ],
+      "objectIdea": "老式手柄旁的古堡游戏盒",
+      "placementReason": "低层收藏：牵手按键对应信任、陌生语言与情感体验。",
+      "readFull": true,
+      "inlineImageContext": "4张空alt插图：开篇ICO_front；古堡故事后ICO_go；震动段ICO_outside；二周目象征讨论后ICO_letgo。"
+    },
+    {
+      "slug": "2015.blogsystem",
+      "title": "博客系统更新日志(2015年09月05日更新)",
+      "date": "2015-09-05",
+      "theme": "系统与安全手记",
+      "evidence": [
+        "给blog文章列表的显示换成了ajax动态加载",
+        "文章内容是用的markdown编写的",
+        "我还去配上了LaTeX数学排版系统"
+      ],
+      "objectIdea": "写有历次版本日期的折页站点日志",
+      "placementReason": "低层收藏：duapp、红帽云、阿里云和域名迁移构成亲手维护博客的连续记录。",
+      "readFull": true,
+      "inlineImageContext": "无img；开头有转义HTML，末尾欧拉公式与tornado/域名解析致谢。"
+    },
+    {
+      "slug": "2015.SE.Daily",
+      "title": "普通程序员的日常修行之路",
+      "date": "2015-07-23",
+      "theme": "算法与数论",
+      "evidence": [
+        "充满挑战的题目，紧绷的思考过程，刺激的SystemTest",
+        "作为一个程序员的日常修行"
+      ],
+      "objectIdea": "夹有CodeForces计分条的练习本",
+      "placementReason": "低层收藏：重回在线比赛是维持思考和学习的具体习惯，和解题报告同组。",
+      "readFull": true,
+      "inlineImageContext": "无img；谈CodeForces评分、每周参赛、开新专栏。"
+    },
+    {
+      "slug": "2015.Leetcode",
+      "title": "Leetcode解题报告合集",
+      "date": "2015-07-07",
+      "theme": "算法与数论",
+      "evidence": [
+        "当前进度：100/153",
+        "LRU调度算法，实现一个基于LRU算法的Cache",
+        "先BFS按层数搜索，搜到目标单词那一层时，停止。"
+      ],
+      "objectIdea": "有100/153进度书签的算法卡片盒",
+      "placementReason": "低层收藏：二分、链表、图、DP、Trie、树题的持续练习，卡片对应大量具体解题条目。",
+      "readFull": true,
+      "inlineImageContext": "无img；题名链接C++源码，包含递推式、random指针与图拷贝示例。"
+    },
+    {
+      "slug": "2015.Game.Video.Streammer",
+      "title": "一个业余游戏解说的自我修养(一)",
+      "date": "2015-02-11",
+      "theme": "游戏与录播",
+      "evidence": [
+        "尽可能一星期一部",
+        "内容是我玩怪物猎人的菜鸟讨伐流程",
+        "我要去录这个最终幻想3的第二集了"
+      ],
+      "objectIdea": "麦克风旁贴着每周录制计划的卡带盒",
+      "placementReason": "低层收藏：war3、怪物猎人到最终幻想3，重点为安静录制环境、口条进步与周更坚持。",
+      "readFull": true,
+      "inlineImageContext": "无img；叙述个人解说经历，末尾即将录最终幻想3第二集。"
+    },
+    {
+      "slug": "2014.8digit",
+      "title": "八数码问题的n种境界",
+      "date": "2014-12-17",
+      "theme": "算法与数论",
+      "evidence": [
+        "给你一个3*3的拼图",
+        "康托展开是构建哈希表时压缩空间常用的一种方法",
+        "曼哈顿距离"
+      ],
+      "objectIdea": "3×3八数码木拼图",
+      "placementReason": "低层收藏：真实问题从BFS、康托展开、A*到IDA*与逆序奇偶性，有清楚实体依据。",
+      "readFull": true,
+      "inlineImageContext": "无img；pre/code文本排布数字宫格和空格说明初终态。"
+    },
+    {
+      "slug": "2014.2Prime.Number",
+      "title": "求两个随机正整数互质的概率",
+      "date": "2014-09-17",
+      "theme": "算法与数论",
+      "evidence": [
+        "随机选取两个正整数",
+        "根据正整数的唯一分解定理",
+        "是黎曼ζ函数ζ(s)在s=2时的情况"
+      ],
+      "objectIdea": "写有6/π²与素数乘积的数学便签册",
+      "placementReason": "低层收藏：由互质概率推到欧拉乘积和ζ(2)，与Wilson证明页组成数论分册。",
+      "readFull": true,
+      "inlineImageContext": "无img；连续LaTeX推导，结尾旧Markdown脚注。"
+    },
+    {
+      "slug": "2014.Crypto",
+      "title": "密码学学习笔记",
+      "date": "2014-09-17",
+      "theme": "系统与安全手记",
+      "evidence": [
+        "准备学学密码学的一些算法，并且写写代码来实现一下",
+        "AES加密过程是在一个4×4的字节矩阵上运作",
+        "其密钥长度为56位"
+      ],
+      "objectIdea": "画有4×4字节格的密码算法薄册",
+      "placementReason": "低层收藏：按日期记录Base64、AES、DES和C实现；Base64要标为编码，矩阵草图对应AES正文。",
+      "readFull": true,
+      "inlineImageContext": "无img；AES轮步骤、Base64位元分组、DES长度均为文字。"
+    },
+    {
+      "slug": "2014.ML.GD",
+      "title": "梯度下降算法——机器学习笔记（一）",
+      "date": "2014-09-17",
+      "theme": "早期机器学习",
+      "evidence": [
+        "梯度下降算法是一种能找到一个",
+        "是学习速率，这个值设置太大会导致算法在最小值附近大幅度跳动",
+        "批量梯度下降(batch gradient descent)和随机梯度下降"
+      ],
+      "objectIdea": "带损失曲线和下降箭头的格纸笔记",
+      "placementReason": "低层收藏：对应误差函数、梯度、学习率、批量与随机更新，和其他三份ML笔记成组。",
+      "readFull": true,
+      "inlineImageContext": "无img；损失函数、迭代式与伪代码以LaTeX、段落呈现。"
+    },
+    {
+      "slug": "2014.summary.",
+      "title": "2014年，梦想还是要有的。万一实现了呢...",
+      "date": "2014-09-17",
+      "theme": "成长年鉴",
+      "evidence": [
+        "IPO纪念版T恤",
+        "每晚的跑步坚持了下来，让我瘦了50斤左右",
+        "来到了杭州，开始了新一轮的生活"
+      ],
+      "objectIdea": "折好的IPO纪念T恤旁的2014年册",
+      "placementReason": "低层收藏：生日、退役后求职、实习面试、杭州租房、IPO纪念衫构成阶段转折。",
+      "readFull": true,
+      "inlineImageContext": "无img；正文明确写T恤正反面文字，全篇年度个人叙事。"
+    },
+    {
+      "slug": "2014.ML.LR",
+      "title": "逻辑回归——机器学习笔记（三）",
+      "date": "2014-08-17",
+      "theme": "早期机器学习",
+      "evidence": [
+        "用C++敲算法，之后用python来看效果",
+        "Sigmoid函数",
+        "我的代码实现使用的是随机梯度上升"
+      ],
+      "objectIdea": "夹有Sigmoid及分类效果图的学习卡",
+      "placementReason": "低层收藏：信用卡资格举例二分类，MacBook、NumPy、C++/Python双环境是具体学习细节。",
+      "readFull": true,
+      "inlineImageContext": "1张logistic_regression.png紧随“最后是用NumPy库展示出的效果图”；旧HTTP源bcs.duapp.com，空alt，未在此验证可加载。"
+    },
+    {
+      "slug": "2014.BCTF",
+      "title": "2014「百度杯」BCTF 游记",
+      "date": "2014-03-14",
+      "theme": "系统与安全手记",
+      "evidence": [
+        "Tupper是把函数中的17换成了61加密了Flag",
+        "最后，调整了一下链接的输入输出，用java执行爆破",
+        "然后再用java来执行bfs记忆化"
+      ],
+      "objectIdea": "印有像素字母的Tupper解谜折纸和比赛题页",
+      "placementReason": "低层收藏：自指公式读图与SHA-1门槛后的最短移动BFS体现数学、编码和安全竞赛交叉。",
+      "readFull": true,
+      "inlineImageContext": "4张旧HTTP截图：tupper1显示字母、tupper2信息不全、tupper3完整flag开头、Subway1随机SHA-1等式；作者说赛后连接关闭故第二题无最终截图。"
+    },
+    {
+      "slug": "2014.volatile",
+      "title": "Volatile关键字",
+      "date": "2014-01-17",
+      "theme": "系统与安全手记",
+      "evidence": [
+        "最近在看Linux的进程调度",
+        "可以看到第53行到第56行是while循环代码段",
+        "编译器并不知道a的值是会发生变化的"
+      ],
+      "objectIdea": "订有C程序与汇编对照页的调试手册",
+      "placementReason": "低层收藏：由task_struct.state追到SIGINT循环和gcc优化差异，是系统学习的具体轨迹。",
+      "readFull": true,
+      "inlineImageContext": "实际img为volatile.png，说明信号程序优化前后效果；末尾volatile2.jpg被写成转义且拼错的im1g，不是实际可渲染img。"
+    },
+    {
+      "slug": "2013.ACM.ICPC",
+      "title": "【总结】2013年，再见 ACM/ICPC",
+      "date": "2013-12-01",
+      "theme": "成长年鉴",
+      "evidence": [
+        "最后在长沙我们终于成功地拿到学校的第一块亚洲区域赛奖牌",
+        "我见证了我们学校从无到有",
+        "再见ACM/ICPC。"
+      ],
+      "objectIdea": "退役信封上的区域赛奖牌",
+      "placementReason": "低层收藏：从成都失利到长沙获牌，感谢队友教练并告别竞赛；年鉴主归属，可交叉关联算法题册。",
+      "readFull": true,
+      "inlineImageContext": "无img；结尾三条旧Markdown参考链接，核心为比赛回忆与致谢。"
+    },
+    {
+      "slug": "2013.ML.kMeans",
+      "title": "k-近邻分类——机器学习笔记（四）",
+      "date": "2013-10-17",
+      "theme": "早期机器学习",
+      "evidence": [
+        "k-近邻分类算法（k-Nearest Neighbor algorithm）",
+        "选择与未知点距离最近的前k个点",
+        "准确率为93.0%左右"
+      ],
+      "objectIdea": "绘有近邻散点与归一化刻度的格纸页",
+      "placementReason": "低层收藏：slug虽叫kMeans，全文是kNN；讨论距离投票、归一化与约会数据集测试，不应误归为k-means。",
+      "readFull": true,
+      "inlineImageContext": "无img；房屋特征例表为转义table文本，步骤和归一化式为正文文字。"
+    },
+    {
+      "slug": "2013.ML.LWLR",
+      "title": "局部加权线性回归——机器学习笔记（二）",
+      "date": "2013-08-11",
+      "theme": "早期机器学习",
+      "evidence": [
+        "在进行预测时，都需要基于训练集来重新拟合一条曲线",
+        "对这个区域内的点做线性回归，拟合出一条直线",
+        "根据拟合直线对x的输出，作为算法返回的结果"
+      ],
+      "objectIdea": "带局部窗口和加权拟合曲线的描图纸",
+      "placementReason": "低层收藏：欠拟合、过拟合、局部窗口和指数权重与梯度下降笔记形成关联。",
+      "readFull": true,
+      "inlineImageContext": "无img；含Tom M.Mitchell定义引文、指数权重函数与批量梯度更新式。"
+    },
+    {
+      "slug": "2013.Wilson",
+      "title": "收集的威尔逊定理证明",
+      "date": "2013-05-17",
+      "theme": "算法与数论",
+      "evidence": [
+        "在这里收集整理一下证明威尔逊定理的方法",
+        "所以解法就是筛出素数表",
+        "M集合中每一个元素a都能够找到一个与之配对的x"
+      ],
+      "objectIdea": "夹有阶乘同余证明的素数索引卡",
+      "placementReason": "低层收藏：先从BNUOJ YAPTCHA求和题引入，再证明Wilson并用素数筛预处理。",
+      "readFull": true,
+      "inlineImageContext": "1张1362584646_4462.jpg在“给定一个式子”后，为题目公式截图；旧HTTP源、空alt；后续证明为pre/code文本。"
+    }
+  ],
+  "photos": [
+    {
+      "id": "1785487765069-d90792fe-7a6",
+      "title": "佩古措",
+      "date": "2026-07-31",
+      "location": "西藏·日喀则",
+      "observation": "云层下的雪山和湖面倒影",
+      "objectId": "photo-1785487765069-d90792fe-7a6",
+      "sha256": "5db016c4bede4242ca3301934e6284c099c70cbe1d1457dac868c4ebca8a6eab",
+      "viewed": true
+    },
+    {
+      "id": "1785487817063-bef5dcc0-1d4",
+      "title": "帕羊镇",
+      "date": "2026-07-31",
+      "location": "西藏·日喀则",
+      "observation": "草原上横跨远山的彩虹",
+      "objectId": "photo-1785487817063-bef5dcc0-1d4",
+      "sha256": "c241a02f92b85d56fc78a80fe1f1a31fd9c4298be91de738ae1ebe3779c7b3c7",
+      "viewed": true
+    },
+    {
+      "id": "1785487874588-100c266d-9c0",
+      "title": "纳木那尼峰",
+      "date": "2026-07-31",
+      "location": "西藏·阿里",
+      "observation": "暮光中的雪峰与深蓝湖面",
+      "objectId": "photo-1785487874588-100c266d-9c0",
+      "sha256": "1fffa430bb3a918501dfb9d1bac068c2000e63c6a31aebef10c693a63b4fbb95",
+      "viewed": true
+    },
+    {
+      "id": "1785487906315-0f1516d5-911",
+      "title": "冈仁波齐",
+      "date": "2026-07-31",
+      "location": "西藏·阿里",
+      "observation": "白云之下的冈仁波齐与开阔草原",
+      "objectId": "photo-1785487906315-0f1516d5-911",
+      "sha256": "3554f78728f3079fa241ebc35fc6a85b270f420cbde35342588dee241ba9ee6e",
+      "viewed": true
+    },
+    {
+      "id": "1785488133451-2dd3635c-20e",
+      "title": "纳木那尼峰",
+      "date": "2026-07-31",
+      "location": "西藏·阿里",
+      "observation": "湖畔夜空中的银河",
+      "objectId": "photo-1785488133451-2dd3635c-20e",
+      "sha256": "de5773a30f69fb360ed98030120951fe61a58a6542db5495b345c9ffca748d3f",
+      "viewed": true
+    },
+    {
+      "id": "1778412619474-8bec4ba9a7c98",
+      "title": "神女峰",
+      "date": "2025-10-25",
+      "location": "云南·雨崩村",
+      "observation": "日照雪峰与林间暗部的对比",
+      "objectId": "photo-1778412619474-8bec4ba9a7c98",
+      "sha256": "9cd66d3dfc568ae1ca98a9e49a5d8b770e90072df2c0860a5ac852c64504fdf5",
+      "viewed": true
+    },
+    {
+      "id": "1778412675967-ad466534d717b",
+      "title": "梅里雪山 · 卡瓦博格",
+      "date": "2025-10-24",
+      "location": "云南·飞来寺观景台",
+      "observation": "云层笼罩的梅里群峰",
+      "objectId": "photo-1778412675967-ad466534d717b",
+      "sha256": "c9b5f1813805c1da4a75e9d4e0d75bb1da94dcc2a67e2563979842bfada8a59c",
+      "viewed": true
+    },
+    {
+      "id": "1778412721400-6d6fe6978bb6e",
+      "title": "滨海湾花园",
+      "date": "2025-09-25",
+      "location": "新加坡",
+      "observation": "近处粉色小花与林荫步道",
+      "objectId": "photo-1778412721400-6d6fe6978bb6e",
+      "sha256": "e8043edec8e2b150aac4c98740b5d0ab16f8bb14adbc0817e2176b4b44150063",
+      "viewed": true
+    },
+    {
+      "id": "1778087823724-bcc1bef78f39c",
+      "title": "Aiguille du Midi 南针锋",
+      "date": "2024-10-02",
+      "location": "法国·霞慕尼",
+      "observation": "竖幅的高海拔山脊和雪原",
+      "objectId": "photo-1778087823724-bcc1bef78f39c",
+      "sha256": "a159339280b5a00b0a5d8f39ea0a41aa6ab386ea8eba032c37056736429f5f26",
+      "viewed": true
+    },
+    {
+      "id": "1778085459303-dfe5a24ec0eeb",
+      "title": "武吉知马火车站",
+      "date": "2024-09-22",
+      "location": "新加坡",
+      "observation": "站台、铁轨和黄色木质车厢",
+      "objectId": "photo-1778085459303-dfe5a24ec0eeb",
+      "sha256": "61b1b8e856169341255e5d3e4f9fd46a651e400c7069fdbb6c64f61649d5d874",
+      "viewed": true
+    },
+    {
+      "id": "1778412912658-da93140649751",
+      "title": "318国道",
+      "date": "2024-09-14",
+      "location": "四川·康定",
+      "observation": "山口道路边的警示标志与岩峰",
+      "objectId": "photo-1778412912658-da93140649751",
+      "sha256": "59fbe1d71aabd05fa36f8fb49de47f3cd88522bc847575b549189331d3e6f3ff",
+      "viewed": true
+    }
+  ]
+}

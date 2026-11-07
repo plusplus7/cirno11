@@ -1,0 +1,120 @@
+[
+  {
+    "id": "kailash",
+    "longitude": 81.3119,
+    "latitude": 31.0675,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "202609.kailash"
+      },
+      {
+        "kind": "photo",
+        "id": "1785487906315-0f1516d5-911"
+      }
+    ]
+  },
+  {
+    "id": "namnani",
+    "longitude": 81.299,
+    "latitude": 30.438,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1785488133451-2dd3635c-20e"
+      },
+      {
+        "kind": "photo",
+        "id": "1785487874588-100c266d-9c0"
+      }
+    ]
+  },
+  {
+    "id": "panyang",
+    "longitude": 83.47,
+    "latitude": 30.04,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1785487817063-bef5dcc0-1d4"
+      }
+    ]
+  },
+  {
+    "id": "peikutso",
+    "longitude": 85.6,
+    "latitude": 28.9,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1785487765069-d90792fe-7a6"
+      }
+    ]
+  },
+  {
+    "id": "meili",
+    "longitude": 98.68,
+    "latitude": 28.44,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1778412675967-ad466534d717b"
+      }
+    ]
+  },
+  {
+    "id": "gardens",
+    "longitude": 103.864,
+    "latitude": 1.282,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1778412721400-6d6fe6978bb6e"
+      }
+    ]
+  },
+  {
+    "id": "bukit-timah",
+    "longitude": 103.782,
+    "latitude": 1.334,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1778085459303-dfe5a24ec0eeb"
+      }
+    ]
+  },
+  {
+    "id": "aiguille-du-midi",
+    "longitude": 6.887,
+    "latitude": 45.879,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1778087823724-bcc1bef78f39c"
+      }
+    ]
+  },
+  {
+    "id": "turkey",
+    "longitude": 28.978,
+    "latitude": 41.008,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "2016.turkey.12days"
+      }
+    ]
+  },
+  {
+    "id": "las-vegas",
+    "longitude": -115.14,
+    "latitude": 36.17,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "2019.LasVegas"
+      }
+    ]
+  }
+]
