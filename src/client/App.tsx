@@ -5,6 +5,7 @@ import siteData from './generated/site-data.json';
 import type { FriendLink, PhotoEntry, PublicArticlePayload, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex, SiteData } from '../shared/types';
 import './styles/app.css';
 import { ArticleReadingExperience } from './ArticleReadingExperience';
+const ReadingRadio = lazy(() => import('./reading-radio/ReadingRadio').catch(() => ({default: () => <section role="alert"><h1>电台暂未接通</h1><button onClick={() => window.location.reload()}>重新接收</button><a href="/">回到博客</a></section>})));
 const CarriageEntry = lazy(() => import('./CarriageEntry').catch(() => ({default: () => <section role="alert" style={{padding:24}}><h1>车厢暂时未能打开</h1><button onClick={() => window.location.reload()}>重试</button> <a href="/blog">前往旧博客</a></section>})));
 const HomeCarriageMotion = lazy(() => import('./HomeCarriageMotion').catch(() => ({default: () => <></>})));
 import { ArticleCover } from './ArticleCover';
@@ -90,6 +91,8 @@ export function App() {
       </main>
     );
   }
+
+  if (path === '/lab/reading-radio') return <Suspense fallback={<a href="/">正在调谐电台 · 返回博客</a>}><ReadingRadio /></Suspense>;
 
   if (path === '/lab/carriage') return <main className="public-app carriage-app"><Suspense fallback={<a href="/blog">正在打开车厢 · 返回博客</a>}><CarriageEntry data={data} /></Suspense></main>;
 
@@ -268,6 +271,7 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
       <section className="home-module" aria-labelledby="home-lab-title"><SectionHeading eyebrow="Lab Notes" id="home-lab-title" title="杂物间精选"><SiteLink className="text-link" href="/lab" navigate={navigate}>进入 Lab →</SiteLink></SectionHeading>
         {tools.length ? <div className="home-lab-index">{tools.map((tool, index) => <SiteLink key={tool.id} href={labToolHref(tool)} navigate={navigate}><span className="lab-index-number">{String(index + 1).padStart(2, '0')}</span><span><strong>{tool.name}</strong><small>{tool.description || '打开项目'}</small></span><span aria-hidden="true">↗</span></SiteLink>)}</div> : <HomeEmpty title="Lab 正在整理" body="工具和小实验准备好后会陈列在这里。" />}
       </section>
+      <p className="carriage-entry-link"><SiteLink href="/lab/reading-radio" navigate={navigate}>沿途阅读电台 · 实验：为自己调一段旅程</SiteLink></p>
       <nav className="home-archive-nav" aria-label="归档入口"><SiteLink href="/blog" navigate={navigate}>文章归档</SiteLink><SiteLink href="/photos" navigate={navigate}>摄影归档</SiteLink><SiteLink href="/about" navigate={navigate}>关于我</SiteLink></nav>
     </section>
   );

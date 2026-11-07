@@ -31,6 +31,8 @@ SRE、生产部署、回滚、nginx 或线上进程管理任务，优先启动�
 - SRE 生产部署角色：[resources/SRE_AGENT.md](resources/SRE_AGENT.md)
 - agent 需求开发流程和交付记录规则：[resources/AGENT_DEVELOPMENT.md](resources/AGENT_DEVELOPMENT.md)
 
+- 沿途阅读电台实验、运行与验证：[resources/READING_RADIO.md](resources/READING_RADIO.md)
+
 ## 外部参考
 
 - Rsbuild 文档：<https://rsbuild.rs/llms.txt>

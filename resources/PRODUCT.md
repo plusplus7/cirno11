@@ -32,3 +32,5 @@
 - 窗景使用单张未镜像的加宽风景缓慢往返移动，避免重复拼接；近处铁路杆具有粗杆身、横担、绝缘子和斜撑。
 
 - 博客首页仍为主要入口。介绍区原有狼狼车窗插画作为可点击入口，窗景缓慢往返、偶尔眨眼；悬停或键盘聚焦显示“点击进入车厢”，点击进入 `/lab/carriage`。首页没有电线杆、抖动或完整房间交互；减少动态效果时保留原静态图。
+
+- Experimental `/lab/reading-radio` offers a carriage-inspired vintage reading tuner. Visitors choose theme and text-reading time for a finite real-content journey, directly open full writing/original photos, browse the complete searchable catalogue, share URL state and keep a browser-local pocket. It is an independent experimental branch/local preview rather than a homepage replacement or production deployment. See [reading-radio intent and QA](READING_RADIO.md).
