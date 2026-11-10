@@ -42,7 +42,7 @@ The system SHALL publish generated static files into immutable release directori
 - **THEN** the system writes a new immutable release with its verification and discovery metadata
 
 ### Requirement: Atomic release activation
-The system SHALL activate a new or rolled-back public release only after extended verification succeeds.
+The system SHALL activate a new or rolled-back public release only after extended functional, content-integrity and applicable performance verification succeeds. Production activation SHALL preserve recoverable previous application, static output, publish state and changed hosting configuration.
 
 #### Scenario: Verified release is activated
 - **WHEN** a new release passes shell, route, payload, asset, discovery artifact, and draft-exclusion checks
@@ -51,6 +51,11 @@ The system SHALL activate a new or rolled-back public release only after extende
 #### Scenario: Build fails
 - **WHEN** build or extended verification fails
 - **THEN** the system keeps serving the previous active release and persists the failure and bounded diagnostic log
+
+#### Scenario: Post-deploy safety or functionality fails
+- **WHEN** production verification finds broken public/admin behavior, content loss or unsafe transport/cache configuration
+- **THEN** SRE restores the affected prior application/static/configuration/state and rechecks public routes and API health
+- **AND** production secrets, content, media and owner map are preserved
 
 ### Requirement: Admin publishing status
 The system SHALL expose current and recent publish status, bounded logs, release history, and rollback results to authenticated owner clients.

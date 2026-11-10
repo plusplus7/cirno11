@@ -18,11 +18,11 @@ The system MUST accept an Azure-hosted photography original only when its source
 ## MODIFIED Requirements
 
 ### Requirement: Photography CRUD
-The system SHALL allow the owner to create, read, update, and delete photography entries using either a multipart image upload or a validated Azure Blob SAS original. Multipart photo upload SHALL preserve local original and thumbnail media references. An Azure-backed entry SHALL preserve the remote original URL, store only a derived local thumbnail, and retain a stable photo identity when its SAS is rotated.
+The system SHALL allow the owner to create, read, update, and delete photography entries using either a multipart image upload or a validated Azure Blob SAS original. Multipart photo upload SHALL preserve the local original file, generate a separate compressed thumbnail, and record both media references. An Azure-backed entry SHALL preserve the remote original URL, store only a derived local thumbnail, and retain a stable photo identity when its SAS is rotated.
 
 #### Scenario: Owner uploads photo
 - **WHEN** the owner creates a photography entry with an image file, shooting date, and location
-- **THEN** the system accepts the image as a multipart file upload, stores the original image file, generates or preserves a thumbnail reference, and records the metadata
+- **THEN** the system accepts the image as a multipart file upload, stores the original image file, generates a separate compressed thumbnail file, and records the metadata
 
 #### Scenario: Owner adds Azure-hosted photo
 - **WHEN** the owner creates a photography entry with a valid Azure Blob SAS URL, shooting date, and location
@@ -49,7 +49,7 @@ The system SHALL allow the owner to create, read, update, and delete photography
 - **THEN** the system accepts the multipart upload without failing because of base64 JSON body expansion
 
 ### Requirement: Photo and lab management presentation
-The admin UI SHALL make local photo upload, Azure photo reference management, photo metadata management, and lab metadata management easier to distinguish from the blog editor. Photo and lab metadata SHALL be manageable through structured list controls for routine add, edit, rotation, and delete operations instead of requiring raw JSON editing.
+The admin UI SHALL make local photo upload, Azure photo reference management, photo metadata management, and lab metadata management easier to distinguish from the blog editor. Photo and lab metadata SHALL be manageable through structured list controls for routine add, edit, rotation, and delete operations instead of requiring raw JSON editing. The profile-content JSON editor SHALL provide parsing validation, formatting controls, and a save action; these controls SHALL NOT replace structured photo or lab management.
 
 #### Scenario: Owner manages photos
 - **WHEN** the owner views the photo manager
@@ -69,8 +69,24 @@ The admin UI SHALL make local photo upload, Azure photo reference management, ph
 
 #### Scenario: Owner manages lab metadata
 - **WHEN** the owner views lab management
-- **THEN** the system displays a structured lab item list with item details, delete controls, and enough context to distinguish it from photo metadata editing
+- **THEN** the system displays a structured lab item list with item details, edit controls, delete controls, and enough context to distinguish it from photo metadata editing
 
 #### Scenario: Owner adds lab metadata
-- **WHEN** the owner submits the lab item form with valid fields for an external or internal tool
+- **WHEN** the owner submits the lab item form with valid fields for an external, internal, or Markdown page item
 - **THEN** the system adds a valid lab metadata item to the structured lab list and persists it
+
+#### Scenario: Owner previews Markdown lab page content
+- **WHEN** the owner enters Markdown body content for a lab page item
+- **THEN** the system displays a rendered preview without publishing the content
+
+#### Scenario: Owner edits valid JSON metadata
+- **WHEN** the owner edits profile content in its JSON editor and the JSON is valid
+- **THEN** the system allows the owner to format and save the metadata
+
+#### Scenario: Owner edits invalid JSON metadata
+- **WHEN** the owner edits profile content in its JSON editor and the JSON is invalid
+- **THEN** the system displays validation feedback and prevents saving the malformed metadata
+
+#### Scenario: Owner edits lab metadata
+- **WHEN** the owner selects an existing external, internal, or Markdown page item from the structured lab list and saves valid changes
+- **THEN** the system updates that item without replacing unrelated lab entries

@@ -1,0 +1,7 @@
+# Archive alignment notes
+
+This delta is synchronized after the completed carriage baseline. The carriage's optional-loading and homepage-entry text now permits this change's accepted bounded intent exception while retaining initial no-intent isolation. Evidence: tasks 3.1–3.4; `implementation-evidence.md` lines 12, 50 and 58–66. No task status or runtime code was changed during documentation alignment.
+
+The `static-publish-deploy` modifications preserve every scenario in the current canonical requirements they replace: `Nginx static hosting` retains public-page serving, API proxying and multipart upload acceptance; `Atomic release activation` retains verified pointer switching and keeping the previous release after build/verification failure. The delta adds verified HTTP/2 with HTTP/1.1 compatibility and recovery of affected application/static/hosting/publish state after failed production acceptance. Other canonical requirements (build-time generation, draft exclusion, immutable release output and admin publishing status) are not replaced or removed.
+
+No unfinished discovery/reading changes are implicitly synchronized: in particular this delta does not add their pending browser acceptance, source-date correction, article DOM-handoff tests or durable release-management contracts. Completed optimization acceptance and the superseded public hold are distinguished in the final acceptance section of `tasks.md` and `implementation-evidence.md` lines 58–66; retain the historical failed attempts and stated public variance.

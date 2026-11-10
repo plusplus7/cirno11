@@ -1,6 +1,6 @@
 # Loading optimization: SRE preflight and operator handoff
 
-This resource supports `openspec/changes/optimize-home-and-carriage-loading`, especially tasks1.2,5.1–5.2 and6.x. It is an operation plan and test record, **not a completed production deployment**. Do not execute apply/reload before the main agent accepts the application candidate and coordinates cutover.
+This resource supports `openspec/changes/archive/2026-11-09-optimize-home-and-carriage-loading`, especially tasks1.2,5.1–5.2 and6.x. It is an operation plan and test record, **not a completed production deployment**. Do not execute apply/reload before the main agent accepts the application candidate and coordinates cutover.
 
 ## Confirmed read-only preflight (2026-11-07)
 

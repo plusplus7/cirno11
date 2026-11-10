@@ -8,7 +8,7 @@
 
 **Tech Stack:** Existing React19, TypeScript, Rsbuild, Vitest, Playwright; no dependencies added.
 
-**Spec:** `openspec/changes/add-reading-radio-experiment/design.md` and `specs/reading-radio/spec.md`.
+**Spec:** `openspec/changes/archive/2026-11-09-add-reading-radio-experiment/design.md` and `specs/reading-radio/spec.md`.
 
 ## Global Constraints
 - Initial public JavaScript≤270000raw bytes; no radio assets on ordinary home requests.

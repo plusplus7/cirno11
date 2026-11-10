@@ -29,6 +29,7 @@ SRE、生产部署、回滚、nginx 或线上进程管理任务，优先启动�
 - HTTP/2、缓存及操作员上线步骤：[resources/LOADING_SRE.md](resources/LOADING_SRE.md)
 - 部署和发布操作说明：[resources/DEPLOY.md](resources/DEPLOY.md)
 - SRE 生产部署角色：[resources/SRE_AGENT.md](resources/SRE_AGENT.md)
+- 博客访问诊断、资源限制和运维：[resources/TRAFFIC_DIAGNOSTICS.md](resources/TRAFFIC_DIAGNOSTICS.md)
 - agent 需求开发流程和交付记录规则：[resources/AGENT_DEVELOPMENT.md](resources/AGENT_DEVELOPMENT.md)
 
 - 沿途阅读电台实验、运行与验证：[resources/READING_RADIO.md](resources/READING_RADIO.md)

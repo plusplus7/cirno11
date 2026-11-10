@@ -46,6 +46,6 @@ Native dialog provides Escape/focus containment; article fetches abort on close,
 
 ## Acceptance record
 
-OpenSpec: `openspec/changes/add-reading-radio-experiment/`. Brainstorm alternatives and builder decisions live in its design; implementation order is linked from `docs/superpowers/plans/2026-11-08-reading-radio.md`.
+OpenSpec: `openspec/changes/archive/2026-11-09-add-reading-radio-experiment/`. Brainstorm alternatives and builder decisions live in its design; implementation order is linked from `docs/superpowers/plans/2026-11-08-reading-radio.md`.
 
 Fresh verification retains36 article bodies,97 inline-image references and11 photo metadata records unchanged. Initial home JavaScript is269,949raw bytes, below270,000; radio code/styles remain async and ordinary-home browser requests exclude them. Independent design review found no blocking ambiguity; code review identified and then cleared original-image prefetch, short-screen clipping, pocket feedback and slider labels. No mandatory finding remains.

@@ -12,7 +12,7 @@
 
 素材提示词及提取命令见 [CARRIAGE_ARTWORK.md](CARRIAGE_ARTWORK.md)。
 
-本轮来源是 2026-11-06 新获取并复核的公开快照：36 篇全文、11 张真实摄影。桌面 1 篇转山手记与 1 张佩古措摄影；书架为 Clawclamp、CT Logs、Meltdown/Spectre 三件近作；照片墙直接展示其余 10 张；32 篇旧文分入六组有明确目标列表的下层收藏。完整来源、覆盖和本地验收记录见 `openspec/changes/add-experimental-train-carriage/implementation-evidence.md` 和 `output/carriage/curation/20261106-first/`。
+本轮来源是 2026-11-06 新获取并复核的公开快照：36 篇全文、11 张真实摄影。桌面 1 篇转山手记与 1 张佩古措摄影；书架为 Clawclamp、CT Logs、Meltdown/Spectre 三件近作；照片墙直接展示其余 10 张；32 篇旧文分入六组有明确目标列表的下层收藏。完整来源、覆盖和本地验收记录见 `openspec/changes/archive/2026-11-09-add-experimental-train-carriage/implementation-evidence.md` 和 `output/carriage/curation/20261106-first/`。
 
 逐项主题与原文依据保存在 `config/carriage-curation.json`，仅用于本地策展，不进入公开运行时。后续调用更新 manifest、素材和接受的 `config/carriage-inventory.json`，不需要重建四分类交互。文章阅读器、照片大图、照片墙、地图和动画暂停逻辑已经复用。地图地理引用通过后台“旅行地图”管理；有效源由 `CarriageMapStore` 读取（已保存 override 优先，未保存时才使用旧 seed JSON）。
 
