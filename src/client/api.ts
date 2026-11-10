@@ -30,6 +30,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  guestbookAdmin: <T>(route: string, body?: unknown) => request<T>(`/guestbook-admin/${route}`, {cache:'no-store', ...(body === undefined ? {} : {method:'POST',body:JSON.stringify(body)})}),
   trafficDiagnostics: () => request<TrafficDiagnostics>('/traffic-diagnostics', { cache: 'no-store' }),
   carriageMap: () => request<CarriageMapDocument>('/carriage-map'),
   saveCarriageMap: (map: CarriageMapDocument) => request<CarriageMapDocument>('/carriage-map', {method:'PUT', body:JSON.stringify(map)}),

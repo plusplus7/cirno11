@@ -167,6 +167,14 @@ The system SHALL allow limited duplicate-resistant reports, expose them only to 
 ### Requirement: Persistent isolated runtime
 The guestbook SHALL operate under a separate low-privilege process on the existing server, with a private persistent datastore outside static and release directories, without blog-publishing credentials or content-write permissions. Public ingress MUST NOT expose private management endpoints. Platform resource controls MUST be verified on the actual target before production enablement.
 
+#### Scenario: Secret-free production startup environment
+- **WHEN** the guestbook or owner management bridge loads its production credentials
+- **THEN** each reads only its approved private configuration file into ordinary configuration objects, secrets are not assigned to process environments or inherited by child processes, and unsafe or missing configuration fails closed without printing its contents
+
+#### Scenario: Crash metadata validation
+- **WHEN** isolated synthetic parent and child processes exercise the target crash collector under the production policy
+- **THEN** secret markers do not appear in crash environment metadata and no persistent core is retained; historical root-only incident records are separately contained and documented rather than represented as never having existed
+
 #### Scenario: Guestbook compromise boundary
 - **WHEN** the guestbook runtime accesses its configured environment and writable paths
 - **THEN** blog publishing secrets and article modification privileges are unavailable, and only the dedicated persistent directory is writable as designed
@@ -186,6 +194,22 @@ The system SHALL provide consistent bounded backups, validated isolated restore 
 - **WHEN** a consistent backup is restored into an isolated environment
 - **THEN** committed discussions, replies, source associations and moderation states are intact and integrity checks pass
 
+#### Scenario: Interrupted backup and rotation
+- **WHEN** a backup process is terminated before its snapshot is completely validated and durably published
+- **THEN** no incomplete file is treated as a completed snapshot, existing successful snapshots remain intact, and the next exclusive backup safely removes abandoned temporary files before retaining at most three completed snapshots
+
+#### Scenario: Concurrent snapshot operations
+- **WHEN** a backup or restore already holds the snapshot directory's kernel lock
+- **THEN** a second backup or restore fails without altering completed snapshots or live data, and process termination releases the lock without manual removal
+
 #### Scenario: Moderated content reload
 - **WHEN** a visitor reloads a discussion after owner deletion or hiding
 - **THEN** the result reflects the current moderation state rather than a stale public API cache
+
+
+### Requirement: Owner-approved controlled activation preserves verification
+The operator SHALL default to disabled anonymous writes until acceptance is complete. An owner may explicitly authorize a recorded controlled activation before device and fresh-token acceptance is complete; outstanding evidence SHALL remain incomplete and verification SHALL still fail closed.
+
+#### Scenario: Owner explicitly accepts outstanding device acceptance
+- **WHEN** the owner explicitly requests enabling anonymous publication with the existing configured secret after actual isolation, resource, backup and ingress checks pass
+- **THEN** the operator may enable the submission setting, records the exception and immediate disable method, and leaves fresh-token, domestic/mobile/in-app-browser acceptance incomplete without bypassing verification

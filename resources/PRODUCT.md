@@ -34,3 +34,5 @@
 - 博客首页仍为主要入口。介绍区原有狼狼车窗插画作为可点击入口，窗景缓慢往返、偶尔眨眼；悬停或键盘聚焦显示“点击进入车厢”，点击进入 `/lab/carriage`。首页没有电线杆、抖动或完整房间交互；减少动态效果时保留原静态图。
 
 - Experimental `/lab/reading-radio` offers a carriage-inspired vintage reading tuner. Visitors choose theme and text-reading time for a finite real-content journey, directly open full writing/original photos, browse the complete searchable catalogue, share URL state and keep a browser-local pocket. It is an independent experimental branch/local preview rather than a homepage replacement or production deployment. See [reading-radio intent and QA](READING_RADIO.md).
+
+- `/guestbook` collects anonymous plain-text discussions and article-associated messages. Published article footers show only their discussions; flat replies inherit source. Verified submissions publish immediately; nicknames do not establish identity. Owner moderation and failure behavior: [GUESTBOOK.md](GUESTBOOK.md).

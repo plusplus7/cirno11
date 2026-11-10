@@ -1,0 +1,5 @@
+version: 1
+name: Turnstile Siteverify contract stand-in
+origin: challenges.cloudflare.com
+interceptRequests: true
+mockSrc: default.js

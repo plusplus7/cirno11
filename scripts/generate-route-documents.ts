@@ -12,6 +12,7 @@ const base = loadConfig().publicBaseUrl.replace(/\/$/, '');
 
 const publicRoutes: Array<[string, string, string]> = [
   ['', '+7 | 加七', '加七的个人主页与长期内容档案。'],
+  ['guestbook', '留言板 | +7', '路过的问候和文章讨论。'],
   ['blog', '文章 | +7', '技术笔记、旅行、游戏和生活记录。'],
   ['photos', '摄影 | +7', '按日期和地点整理的摄影归档。'],
   ['lab/reading-radio', '沿途阅读电台 · 实验 | +7', '调一段由真实文章与摄影组成的阅读旅程。'],

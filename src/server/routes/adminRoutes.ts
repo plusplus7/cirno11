@@ -12,6 +12,7 @@ import { AzurePhotoError, AzurePhotoService } from '../media/azurePhotoService';
 import type { PublishService } from '../publish/publishService';
 import { asyncHandler, fail, ok } from './http';
 import { validatePhotosForWrite } from '../../shared/validation';
+import { proxyGuestbook } from './guestbookProxy';
 import { readTrafficDiagnostics } from '../traffic/readTrafficDiagnostics';
 
 const photoUploadMaxBytes = 100 * 1024 * 1024;
@@ -127,8 +128,11 @@ export function createAdminRouter(
     response.setHeader('Cache-Control', 'private, no-store');
     next();
   });
+  router.use('/guestbook-admin', (_req,res,next) => { res.set('Cache-Control','private, no-store'); next(); });
   router.use(ownerOnly);
   router.use(requireOwnerMutation(config));
+  for (const route of ['threads','reports','replies'] as const) router.get(`/guestbook-admin/${route}`, asyncHandler((req,res) => proxyGuestbook(config,route,req,res)));
+  for (const route of ['manage','reply'] as const) router.post(`/guestbook-admin/${route}`, asyncHandler((req,res) => proxyGuestbook(config,route,req,res)));
 
   router.get('/traffic-diagnostics', asyncHandler(async (_request, response) => {
     const publicRoots = [config.localMediaRoot, config.distRoot, config.currentReleasePath, config.releasesRoot].filter((root): root is string => typeof root === 'string');

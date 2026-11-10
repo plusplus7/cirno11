@@ -50,6 +50,7 @@ export function titleForPath(path: string, posts: PublicPostSummary[]): string {
   if (path === '/plusplus7_admin_portal') return '内容后台 | +7';
   const summary = path.startsWith('/blog/') ? posts.find((post) => `/blog/${post.slug}` === path) : undefined;
   if (summary) return `${summary.title} | +7`;
+  if (path === '/guestbook') return '留言板 | +7';
   if (path === '/blog') return '文章 | +7';
   if (path === '/photos') return '摄影 | +7';
   if (path === '/lab/reading-radio') return '沿途阅读电台 · 实验 | +7';
@@ -78,7 +79,8 @@ export function filterPublicPosts(posts: PublicPostSummary[], filters: BlogFilte
     && (!searchSlugs || searchSlugs.has(post.slug)));
 }
 
-export function classifyPublicRoute(path: string, data: SiteData): 'home' | 'blog' | 'article' | 'photos' | 'lab' | 'lab-page' | 'carriage' | 'reading-radio' | 'about' | 'not-found' {
+export function classifyPublicRoute(path: string, data: SiteData): 'guestbook' | 'home' | 'blog' | 'article' | 'photos' | 'lab' | 'lab-page' | 'carriage' | 'reading-radio' | 'about' | 'not-found' {
+  if (path === '/guestbook') return 'guestbook';
   if (path === '/') return 'home';
   if (path === '/blog') return 'blog';
   if (path.startsWith('/blog/')) {

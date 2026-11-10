@@ -34,6 +34,9 @@ SRE、生产部署、回滚、nginx 或线上进程管理任务，优先启动�
 
 - 沿途阅读电台实验、运行与验证：[resources/READING_RADIO.md](resources/READING_RADIO.md)
 
+- 全站与文章留言、运行及验收：[resources/GUESTBOOK.md](resources/GUESTBOOK.md)
+- 留言进程隔离与运维候选：[resources/GUESTBOOK_OPERATIONS.md](resources/GUESTBOOK_OPERATIONS.md)
+
 ## 外部参考
 
 - Rsbuild 文档：<https://rsbuild.rs/llms.txt>

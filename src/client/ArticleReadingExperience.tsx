@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicArticlePayload } from '../shared/types';
 
 export function articleProgress(article: HTMLElement, viewportHeight = window.innerHeight): number {
@@ -8,11 +8,13 @@ export function articleProgress(article: HTMLElement, viewportHeight = window.in
 }
 
 export function ArticleReadingExperience({ post }: { post: PublicArticlePayload }) {
+  const bodyMarkup = useMemo(() => ({ __html: post.html }), [post.html]);
   const bodyRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const imageTriggerRef = useRef<HTMLImageElement | undefined>(undefined);
   const [activeId, setActiveId] = useState(post.headings[0]?.id ?? '');
   const [progress, setProgress] = useState(0);
+  const [outlineOpen, setOutlineOpen] = useState(true);
   const [message, setMessage] = useState('');
   const [focusedImage, setFocusedImage] = useState<{ src: string; alt: string }>();
 
@@ -20,8 +22,13 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     const root = bodyRef.current;
     if (!root) return;
     const updateProgress = () => setProgress(articleProgress(root));
+    const onScroll = () => {
+      updateProgress();
+      setOutlineOpen(false);
+    };
+    setOutlineOpen(true);
     updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', updateProgress);
 
     const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver((entries) => {
@@ -82,7 +89,7 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     if (hashId) requestAnimationFrame(() => root.querySelector<HTMLElement>(`#${CSS.escape(hashId)}`)?.focus({ preventScroll: false }));
 
     return () => {
-      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', updateProgress);
       observer?.disconnect();
       addedButtons.forEach((button) => button.remove());
@@ -143,8 +150,12 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     <p className="article-reading-meta">约 {post.readingMinutes} 分钟 · {post.wordCount.toLocaleString()} 字</p>
     {post.headings.length > 0 && <details className="article-outline-mobile"><summary>文章目录</summary>{outline}</details>}
     <div className={`article-reading-layout ${post.headings.length ? '' : 'without-outline'}`}>
-      {post.headings.length > 0 && <nav className="article-outline" aria-label="文章目录"><p>文章目录</p>{outline}</nav>}
-      <div ref={bodyRef} className="article-body" dangerouslySetInnerHTML={{ __html: post.html }} />
+      {post.headings.length > 0 && <div className={`article-outline-edge ${outlineOpen ? 'is-open' : ''}`}
+        onMouseEnter={() => setOutlineOpen(true)} onMouseMove={() => setOutlineOpen(true)} onMouseLeave={() => setOutlineOpen(false)}>
+        <button className="article-outline-toggle" type="button" aria-label="展开文章目录" aria-expanded={outlineOpen} aria-controls="article-desktop-outline" onClick={() => setOutlineOpen(true)}>目录</button>
+        <nav id="article-desktop-outline" className="article-outline" aria-label="文章目录"><p>文章目录</p>{outline}</nav>
+      </div>}
+      <div ref={bodyRef} className="article-body" dangerouslySetInnerHTML={bodyMarkup} />
     </div>
     <p className="sr-status" aria-live="polite">{message}</p>
     {focusedImage && <div className="article-image-dialog" role="dialog" aria-modal="true" aria-label={focusedImage.alt} ref={dialogRef} tabIndex={-1} onMouseDown={(event) => { if (event.target === event.currentTarget) setFocusedImage(undefined); }}>

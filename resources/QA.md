@@ -12,6 +12,8 @@ The browser check uses explicit API fixtures for data states; it does not establ
 - `npm test`
 - `npm run build:static`
 
+Guestbook snapshot fault checks: `npx vitest run tests/guestbookBackup.test.ts tests/guestbookRuntime.test.ts` uses real SQLite and CLI child processes, kills a 16MiB backup at file creation, verifies three prior good snapshots survive and abandoned files are recovered, then checks backup/restore refusal while the shared kernel lock is held. Full Vitest excludes `output/` so copied deployment validation workspaces do not run as duplicate suites.
+
 After a static build, confirm `dist/data/manifest.json` has `version: 2`, a validated `home` model, and no post `html`; every manifest slug has a matching payload and route document containing `data-prerendered-article`. Run `node --import tsx -e "import('./src/server/publish/publishService.ts').then(({verifyRelease}) => verifyRelease('./dist'))"` to check article bodies/headings, assets, public bundle isolation, responsive images, and performance budgets.
 
 The accepted 2026-07-29 preview baseline and result are:
@@ -29,6 +31,7 @@ The accepted 2026-07-29 preview baseline and result are:
 - Search for a title/tag/body term, confirm the loading state and visible safe highlights, open a direct `?q=&tag=&year=&month=` URL, and confirm Back/Forward restores filters.
 - Open an article and confirm its body loads, related/adjacent links work, and its raw route HTML contains metadata plus a readable sanitized body before JavaScript.
 - On a long article, confirm desktop/mobile outline behavior, direct heading fragments, active section, progress, reduced motion, code and heading-link copying, focused-image Escape/focus restoration, and no document-level overflow from code/tables.
+- Article outline regression: against the local preview, run `node scripts/qa-article-outline.mjs` (or set `QA_BASE_URL`). It checks viewport-centered text at 1440/1100px, a fixed left-edge outline, scroll collapse, edge hover/re-entry, keyboard navigation and heading focus, and the 390px mobile disclosure without horizontal overflow. Repeat with `QA_REDUCED_MOTION=no-preference` for animated transitions. Screenshots are saved under `output/article-outline/`. The outline no longer occupies a column in the article; keyboard focus keeps its controls visible.
 - Open an unknown path and confirm a not-found page appears instead of the homepage.
 - Confirm unpublished drafts do not appear in `/blog` or `/blog/:slug`.
 - Open `/photos` and confirm photo date grouping and location labels.
@@ -98,3 +101,7 @@ Reading-radio experimental route, test boundaries and local startup: [READING_RA
 运行4198开发前端后执行 `node --import tsx scripts/qa-traffic-diagnostics.ts`，新增检查地区来源版本/日期、IP精度、路径 Top3/全站百分比完整分母、legacy/disabled/unavailable、390px完整长文本与内部方向键滚动、无外部IP查询及会话清空；查看 `output/traffic-diagnostics/geo-{desktop,mobile}.png`。这些是合成 fixture 的真实浏览器验收，不能替代实际 VPS cgroup 峰值、20秒分析阶段和生产页面/自然定时更新的证据。地理 OpenSpec 仍将 root 操作与生产验收单独保留为任务。
 
 地理root交付可在本地运行 `python3 -m unittest discover -s scripts/ops -p 'test_traffic_geo_*.py'`，包含34核心事务/解包与6入口来源认证用例。严格缓存实验只能对容器私有新inode拷贝调用fsync/POSIX_FADV_DONTNEED并用mincore证实冷前0页、暖前全驻留；禁止全局drop_caches或驱逐共享/生产文件。原128MiB/CPU25%/20秒分析限制保持，双库复制预处理与分析阶段的FSIZE预算必须分别记录；不能把累计峰值拆报成各轮峰值。实际证据在OpenSpec `add-traffic-geolocation`，仍不能替代目标原unit的操作员试跑。
+
+## Guestbook
+
+See [GUESTBOOK.md](GUESTBOOK.md) for Node22/native ABI, tests, real API/SQLite browser harness and Postman simulation commands. Run `npm run qa:guestbook` against its isolated full-content build; screenshots/results use `output/guestbook/`. CAPTCHA UI/Siteverify stand-ins establish local caller behavior only; real token success/replay, hostname, phone/domestic network acceptance remain a separate gate. Kernel/ingress verification: [GUESTBOOK_OPERATIONS.md](GUESTBOOK_OPERATIONS.md).

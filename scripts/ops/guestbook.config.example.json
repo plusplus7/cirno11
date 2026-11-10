@@ -1,0 +1,11 @@
+{
+  "GUESTBOOK_PORT": "4001",
+  "GUESTBOOK_DATA_ROOT": "/var/lib/cirno11-guestbook",
+  "GUESTBOOK_CURRENT_RELEASE": "/var/www/cirno11/current",
+  "GUESTBOOK_PUBLIC_ORIGIN": "https://plusplus7.com",
+  "TURNSTILE_SITE_KEY": "0x4AAAAAAF69HXGeC5sjtUal",
+  "TURNSTILE_SECRET_KEY": "",
+  "TURNSTILE_HOSTNAME": "plusplus7.com",
+  "GUESTBOOK_SERVICE_KEY": "",
+  "GUESTBOOK_IP_KEY": ""
+}

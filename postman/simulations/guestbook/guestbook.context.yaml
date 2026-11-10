@@ -1,0 +1,32 @@
+simulation: guestbook
+generated: '2026-11-10'
+purpose:
+  stands_in_for: Cloudflare Turnstile Siteverify, using local fake credentials only.
+  unblocks: Real guestbook HTTP/SQLite/browser fault handling without live user tokens or production writes.
+assumptions:
+  - id: single-use-siteverify
+    status: supported
+    claim: Turnstile tokens are single-use and successful responses identify hostname and action.
+    reason: Official Siteverify contract documents these guarantees; the stand-in implements the fields and single-use state.
+    verification: qa-guestbook.ts submitted a unique fake token successfully and rejected a second write with that token and a new idempotency key. This validates caller behavior against a stand-in, not live replay behavior.
+    source: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/; scripts/qa-guestbook.ts; postman/mocks/turnstile/default.js
+    updated_at: '2026-11-10'
+  - id: dependency-failure-closed
+    status: supported
+    claim: Caller does not write messages when Siteverify rejects, returns another hostname, serves an HTML error, or exceeds the timeout.
+    reason: Real HTTP calls reach the local Postman mock and its requests are visible in simulation output; rejected calls preserve the database record count.
+    verification: qa-guestbook.ts exercised bad-host, invalid, html-error and a six-second stalled response. Guestbook returned403 and no new records; timeout ended before6500ms. Normal caller success and retry also exercised actual HTTP serialization.
+    source: scripts/qa-guestbook.ts; src/guestbook/turnstile.ts; output/guestbook/results.json
+    updated_at: '2026-11-10'
+  - id: live-widget-acceptance
+    status: unknown
+    claim: The existing production widget accepts genuine tokens from the intended preview and production domains across desktop and domestic mobile networks.
+    reason: Public sitekey is wired; user-provided secret was moved into ignored private storage. A real dummy-token probe accepted the secret, which cannot establish genuine token or domain acceptance.
+    verification: Dummy probe returned invalid-input-response without invalid-input-secret. Real browser success/replay, widget domain metadata, phones and domestic/in-app network samples remain pending. Postman owner mock discovery was skipped because CLI is signed out.
+    source: openspec/changes/add-unified-guestbook/implementation-evidence.md; resources/GUESTBOOK.md
+    updated_at: '2026-11-10'
+fingerprints:
+  - id: guestbook-local-acceptance
+    date: '2026-11-10'
+    commit: 48238e9 plus uncommitted feature/unified-guestbook implementation
+    cli: Postman1.86.0

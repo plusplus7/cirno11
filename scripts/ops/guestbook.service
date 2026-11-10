@@ -1,0 +1,57 @@
+# Candidate only: root operator must approve paths/runtime and validate on target.
+[Unit]
+Description=Cirno11 isolated guestbook
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=cirno11-guestbook
+Group=cirno11-guestbook
+WorkingDirectory=/var/www/cirno11/guestbook-app
+Environment=NODE_ENV=production
+Environment=PATH=/opt/cirno11-guestbook/node/bin:/usr/bin:/bin
+Environment=GUESTBOOK_CONFIG_FILE=/etc/cirno11-guestbook/config.json
+UnsetEnvironment=TURNSTILE_SECRET_KEY GUESTBOOK_SERVICE_KEY GUESTBOOK_IP_KEY ADMIN_PASSWORD SESSION_SECRET GITHUB_TOKEN GITHUB_OWNER GITHUB_REPO GITHUB_BRANCH
+# Fixed root-owned helper only tightens THIS unit memsw on cgroup v1.
+# The + prefix grants privilege solely to this prestart command.
+ExecStartPre=+/usr/bin/python3 /usr/local/libexec/cirno11/guestbook-resources.py enforce
+# Re-check actual kernel controls as the unprivileged service user.
+ExecStartPre=/usr/bin/python3 /usr/local/libexec/cirno11/guestbook-resources.py
+ExecStart=/opt/cirno11-guestbook/node/bin/node --import tsx src/guestbook/index.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cirno11-guestbook
+# Owner credentials/source/media remain inaccessible. Public current/release
+# files remain readable; no owner ACL is granted to the guestbook identity.
+InaccessiblePaths=-/var/www/cirno11/app -/var/www/cirno11/media -/root -/home
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryAccounting=yes
+MemoryMax=128M
+MemorySwapMax=0
+CPUAccounting=yes
+CPUQuota=25%
+TasksAccounting=yes
+TasksMax=32
+LimitNOFILE=256
+LimitCORE=0
+# v1 MemorySwapMax=0 alone is NOT evidence of a combined memory+swap cap.
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

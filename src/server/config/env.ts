@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import path from 'node:path';
 import process from 'node:process';
+import { readPrivateConfigFile } from '../../shared/privateConfig';
 
 export interface AppConfig {
   port: number;
@@ -21,10 +22,19 @@ export interface AppConfig {
   releaseRetention?: number;
   publishLogMaxBytes?: number;
   trafficDiagnosticsRoot?: string;
+  guestbookPort?: number;
+  guestbookServiceKey?: string;
 }
 
 export function loadConfig(): AppConfig {
   const root = process.cwd();
+  if (process.env.NODE_ENV === 'production' && process.env.GUESTBOOK_SERVICE_KEY)
+    throw new Error('Production guestbook bridge key must not be supplied through environment variables');
+  const guestbookServiceKey = process.env.GUESTBOOK_SERVICE_KEY_FILE
+    ? readPrivateConfigFile(process.env.GUESTBOOK_SERVICE_KEY_FILE, 256).trim()
+    : process.env.GUESTBOOK_SERVICE_KEY;
+  if (process.env.GUESTBOOK_SERVICE_KEY_FILE && (!guestbookServiceKey || guestbookServiceKey.length < 32 || /[\u0000-\u001f\u007f]/.test(guestbookServiceKey)))
+    throw new Error('Invalid private guestbook bridge key');
 
   const config: AppConfig = {
     port: Number(process.env.PORT ?? 4000),
@@ -45,6 +55,8 @@ export function loadConfig(): AppConfig {
     releaseRetention: Number(process.env.RELEASE_RETENTION ?? 5),
     publishLogMaxBytes: Number(process.env.PUBLISH_LOG_MAX_BYTES ?? 64 * 1024),
     trafficDiagnosticsRoot: process.env.TRAFFIC_DIAGNOSTICS_ROOT || undefined,
+    guestbookPort: Number(process.env.GUESTBOOK_PORT || 4001),
+    guestbookServiceKey,
   };
   validateProductionConfig(config);
   return config;

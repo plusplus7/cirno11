@@ -1,0 +1,16 @@
+# Simulation scaffold. Add fault-injection scenarios under each mock, e.g.:
+#   scenarios:
+#     - overrides:
+#         conditions:
+#           latency: { delay_ms: 500 }
+# Then serve it with: postman simulation run <this file>
+
+simulation: guestbook
+routing: path
+mocks:
+  - name: Turnstile Siteverify contract stand-in
+    routeKey: turnstile
+    origin:
+      - challenges.cloudflare.com
+    interceptRequests: true
+    path: postman/mocks/turnstile

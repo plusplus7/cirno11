@@ -1,3 +1,4 @@
+import GuestbookAdmin from './guestbook/GuestbookAdmin';
 import { CarriageMapManager } from './CarriageMapManager';
 import { TrafficDiagnosticsPanel } from './TrafficDiagnostics';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import './styles/app.css';
 
 const data = siteData as unknown as SiteData;
 
-type AdminTab = 'posts' | 'photos' | 'about' | 'lab' | 'friends' | 'map' | 'publish' | 'traffic';
+type AdminTab = 'posts' | 'photos' | 'about' | 'lab' | 'friends' | 'map' | 'publish' | 'traffic' | 'guestbook';
 type ToastMessage = { id: number; text: string };
 type PreviewState = 'idle' | 'loading' | 'error';
 
@@ -21,6 +22,7 @@ const adminTabs: { id: AdminTab; label: string }[] = [
   { id: 'friends', label: '友情链接' },
   { id: 'map', label: '旅行地图' },
   { id: 'publish', label: '发布' },
+  { id: 'guestbook', label: '留言管理' },
   { id: 'traffic', label: '访问诊断' },
 ];
 
@@ -327,6 +329,7 @@ function Admin() {
       )}
 
       <div hidden={activeTab !== 'map'}><CarriageMapManager posts={posts} photos={photos}/></div>
+      {activeTab === 'guestbook' && <GuestbookAdmin onSessionExpired={expireAdminSession} />}
       {activeTab === 'traffic' && <TrafficDiagnosticsPanel onSessionExpired={expireAdminSession} />}
 
       {activeTab === 'about' && (

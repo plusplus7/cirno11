@@ -1,0 +1,14 @@
+# REVIEW TEMPLATE ONLY, not an applyable live nginx patch.
+# Read actual HTML CSP directives from authorized nginx -T first. Amend EACH
+# existing document CSP directive, including location-level overrides; preserve
+# every existing directive/source and avoid adding a second competing CSP.
+# If a directive is absent, derive it from the current default-src before adding.
+# Minimal Turnstile source additions:
+-script-src <CURRENT_SCRIPT_SOURCES>;
++script-src <CURRENT_SCRIPT_SOURCES> https://challenges.cloudflare.com;
+-frame-src <CURRENT_FRAME_SOURCES>;
++frame-src <CURRENT_FRAME_SOURCES> https://challenges.cloudflare.com;
+# Do not add wildcard hosts, unsafe-eval or a new unsafe-inline. With script-src
+# nonces/strict-dynamic retain that policy and implement the appropriate nonce.
+# Script/frame origins suffice for the widget; Siteverify is server-side HTTPS.
+# Retain HSTS when any location defines add_header (nginx inheritance rule).

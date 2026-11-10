@@ -4,7 +4,8 @@ import type { AnchorHTMLAttributes, ComponentType, MouseEvent } from 'react';
 import siteData from './generated/site-data.json';
 import type { FriendLink, PhotoEntry, PublicArticlePayload, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex, SiteData } from '../shared/types';
 import './styles/app.css';
-import { ArticleReadingExperience } from './ArticleReadingExperience';
+const ArticleReadingExperience = lazy(() => import('./ArticleReadingExperience').then(module => ({default:module.ArticleReadingExperience})));
+const Guestbook = lazy(() => import('./guestbook/Guestbook').catch(() => ({default: () => <section role="alert">留言区暂不可用。<button onClick={() => window.location.reload()}>重试</button></section>})));
 const ReadingRadio = lazy(() => import('./reading-radio/ReadingRadio').catch(() => ({default: () => <section role="alert"><h1>电台暂未接通</h1><button onClick={() => window.location.reload()}>重新接收</button><a href="/">回到博客</a></section>})));
 const CarriageEntry = lazy(() => import('./CarriageEntry').catch(() => ({default: () => <section role="alert" style={{padding:24}}><h1>车厢暂时未能打开</h1><button onClick={() => window.location.reload()}>重试</button> <a href="/blog">前往旧博客</a></section>})));
 const HomeCarriageMotion = lazy(() => import('./HomeCarriageMotion').catch(() => ({default: () => <></>})));
@@ -29,6 +30,7 @@ const ownerProfile = {
 };
 
 const publicNav = [
+  { label: '留言', path: '/guestbook' },
   { label: '文章', path: '/blog' },
   { label: '摄影', path: '/photos' },
   { label: '杂物间', path: '/lab' },
@@ -106,6 +108,8 @@ export function App() {
           blogSlug === undefined ? <NotFound navigate={navigate} /> : <BlogDetail slug={blogSlug} navigate={navigate} />
         ) : path === '/blog' ? (
           <BlogList navigate={navigate} />
+        ) : path === '/guestbook' ? (
+          <Suspense fallback={<p role="status">正在读取留言区…</p>}><Guestbook key={locationKey} /></Suspense>
         ) : path === '/photos' ? (
           <Photos />
         ) : path.startsWith('/lab/') ? (
@@ -479,7 +483,8 @@ function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: string)
         <TagList tags={post.tags} />
         <ArticleCover cover={post.cover} coverImage={post.coverImage} title={post.title} priority />
       </header>
-      <ArticleReadingExperience post={post} />
+      <Suspense fallback={<div className="article-body" dangerouslySetInnerHTML={{__html:post.html}} />}><ArticleReadingExperience post={post} /></Suspense>
+      <Suspense fallback={<p role="status">正在读取留言区…</p>}><Guestbook key={slug} articleKey={slug} /></Suspense>
       <nav className="article-navigation" aria-label="文章导航">
         {post.previousSlug && <SiteLink href={`/blog/${post.previousSlug}`} navigate={navigate}>← 上一篇</SiteLink>}
         {post.nextSlug && <SiteLink href={`/blog/${post.nextSlug}`} navigate={navigate}>下一篇 →</SiteLink>}
