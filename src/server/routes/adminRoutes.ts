@@ -12,6 +12,7 @@ import { AzurePhotoError, AzurePhotoService } from '../media/azurePhotoService';
 import type { PublishService } from '../publish/publishService';
 import { asyncHandler, fail, ok } from './http';
 import { validatePhotosForWrite } from '../../shared/validation';
+import { readTrafficDiagnostics } from '../traffic/readTrafficDiagnostics';
 
 const photoUploadMaxBytes = 100 * 1024 * 1024;
 const photoUpload = multer({
@@ -121,8 +122,18 @@ export function createAdminRouter(
     ok(response, { authenticated: true, csrfToken: csrfTokenFor(token, config) });
   });
 
+  // Set the private cache policy before auth so rejected reads are also never cached.
+  router.use('/traffic-diagnostics', (_request, response, next) => {
+    response.setHeader('Cache-Control', 'private, no-store');
+    next();
+  });
   router.use(ownerOnly);
   router.use(requireOwnerMutation(config));
+
+  router.get('/traffic-diagnostics', asyncHandler(async (_request, response) => {
+    const publicRoots = [config.localMediaRoot, config.distRoot, config.currentReleasePath, config.releasesRoot].filter((root): root is string => typeof root === 'string');
+    ok(response, await readTrafficDiagnostics(config.trafficDiagnosticsRoot, Date.now(), publicRoots));
+  }));
 
   router.post('/logout', (_request, response) => {
     clearSessionCookie(response);

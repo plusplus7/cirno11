@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "generationId": "fixture-1",
+  "generatedAt": "2026-11-08T12:00:00Z",
+  "windowStart": "2026-11-01T16:00:00Z",
+  "windowEnd": "2026-11-08T12:00:00Z",
+  "collectionStartedAt": "2026-11-07T12:00:00Z",
+  "dataThrough": "2026-11-08T11:59:00Z",
+  "timezone": "Asia/Shanghai",
+  "source": {
+    "inputBytes": 500,
+    "inputFiles": 2,
+    "rejectedRecords": 0,
+    "goaccessVersion": "1.9.4",
+    "excludedPaths": [
+      "/api/traffic-diagnostics"
+    ],
+    "mediaLogged": false
+  },
+  "summary": {
+    "requests": 3,
+    "visitors": 2,
+    "bytes": 4096,
+    "errorRequests": 1
+  },
+  "panels": {
+    "days": {
+      "limit": 7,
+      "reachedLimit": false,
+      "items": [
+        {
+          "date": "2026-11-08",
+          "requests": 3,
+          "visitors": 2,
+          "bytes": 4096,
+          "avgTimeMs": 12.5
+        }
+      ]
+    },
+    "ips": {
+      "limit": 200,
+      "reachedLimit": false,
+      "items": [
+        {
+          "ip": "8.8.8.8",
+          "requests": 2,
+          "visitors": 1,
+          "bytes": 3072,
+          "avgTimeMs": 15
+        },
+        {
+          "ip": "2001:4860:4860::8888",
+          "requests": 1,
+          "visitors": 1,
+          "bytes": 1024,
+          "avgTimeMs": 7.5
+        }
+      ]
+    },
+    "paths": {
+      "limit": 200,
+      "reachedLimit": false,
+      "items": [
+        {
+          "path": "/blog/example",
+          "requests": 2,
+          "visitors": 1,
+          "bytes": 3072,
+          "avgTimeMs": 15
+        },
+        {
+          "path": "/missing",
+          "requests": 1,
+          "visitors": 1,
+          "bytes": 1024,
+          "avgTimeMs": 7.5
+        }
+      ]
+    },
+    "statuses": {
+      "limit": 200,
+      "reachedLimit": false,
+      "items": [
+        {
+          "status": 200,
+          "requests": 2,
+          "bytes": 3072,
+          "avgTimeMs": 15
+        },
+        {
+          "status": 404,
+          "requests": 1,
+          "bytes": 1024,
+          "avgTimeMs": 7.5
+        }
+      ]
+    },
+    "errors": {
+      "limit": 200,
+      "reachedLimit": false,
+      "items": [
+        {
+          "path": "/missing",
+          "requests": 1,
+          "bytes": 1024,
+          "avgTimeMs": 7.5
+        }
+      ]
+    }
+  },
+  "geolocation": {
+    "schemaVersion": 1,
+    "generationId": "fixture-1",
+    "provider": "ip2region",
+    "availability": "ready",
+    "reason": null,
+    "dataset": {
+      "id": "ip2region-fixture",
+      "ipv4": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 11122714,
+        "builtAt": "2026-10-30T00:00:00Z"
+      },
+      "ipv6": {
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bytes": 37277813,
+        "builtAt": "2026-10-30T00:00:00Z"
+      }
+    },
+    "locatedRequests": 2,
+    "unknownRequests": 1,
+    "ips": [
+      {
+        "ip": "8.8.8.8",
+        "location": {
+          "kind": "known",
+          "countryCode": "US",
+          "country": "美国",
+          "province": "California",
+          "city": "Mountain View",
+          "precision": "city"
+        }
+      },
+      {
+        "ip": "2001:4860:4860::8888",
+        "location": {
+          "kind": "unknown",
+          "countryCode": null,
+          "country": null,
+          "province": null,
+          "city": null,
+          "precision": null
+        }
+      }
+    ],
+    "regions": {
+      "limit": 200,
+      "reachedLimit": false,
+      "items": [
+        {
+          "location": {
+            "kind": "known",
+            "countryCode": "US",
+            "country": "美国",
+            "province": "California",
+            "city": "Mountain View",
+            "precision": "city"
+          },
+          "requests": 2,
+          "bytes": 3072
+        }
+      ]
+    },
+    "paths": [
+      {
+        "path": "/blog/example",
+        "locatedRequests": 2,
+        "unknownRequests": 0,
+        "regions": {
+          "limit": 3,
+          "reachedLimit": false,
+          "items": [
+            {
+              "location": {
+                "kind": "known",
+                "countryCode": "US",
+                "country": "美国",
+                "province": "California",
+                "city": "Mountain View",
+                "precision": "city"
+              },
+              "requests": 2,
+              "bytes": 3072
+            }
+          ]
+        }
+      },
+      {
+        "path": "/missing",
+        "locatedRequests": 0,
+        "unknownRequests": 1,
+        "regions": {
+          "limit": 3,
+          "reachedLimit": false,
+          "items": []
+        }
+      }
+    ]
+  }
+}

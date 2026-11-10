@@ -1,0 +1,70 @@
+[Unit]
+Description=Bounded private blog traffic snapshot
+After=local-fs.target
+ConditionPathExists=/etc/cirno11/traffic-diagnostics.env
+
+[Service]
+Type=oneshot
+Restart=no
+WatchdogSec=0
+NotifyAccess=none
+RemainAfterExit=no
+User=admin
+Group=admin
+UMask=0077
+EnvironmentFile=/etc/cirno11/traffic-diagnostics.env
+Environment=OMP_NUM_THREADS=1
+Environment=LC_ALL=C
+Environment=TZ=Asia/Shanghai
+WorkingDirectory=/var/www/cirno11/owner/traffic
+# The root-owned guard writes only this unit's own memory/CPU cgroup.
+# Legacy v1 needs explicit memory-swap-combined in the root-owned env file;
+# absent/default strict-no-swap remains refused. The v1 guard caps aggregate
+# RAM+swap and never labels it swap0; MemorySwapMax=0 below applies to v2.
+ExecStartPre=+/usr/bin/python3 /usr/local/libexec/cirno11/traffic-runtime.py enforce
+ExecStartPre=/usr/bin/python3 /usr/local/libexec/cirno11/traffic-runtime.py verify
+ExecStart=/usr/bin/python3 /usr/local/libexec/cirno11/traffic-diagnostics.py run
+# SERVICE_RESULT is supplied by systemd. The finalizer must no-op on success,
+# preserve an existing detailed failure, and acquire the same nonblocking lock.
+ExecStopPost=/usr/bin/python3 /usr/local/libexec/cirno11/traffic-diagnostics.py failure
+ExecStopPost=-/usr/bin/python3 /usr/local/libexec/cirno11/traffic-runtime.py report
+# systemd v239 rearms timers for EACH spawned command and signal-wait state.
+# Conservative configured budget (seconds), not one shared start/stop timer:
+# enforce 20 + verify 20 + analyzer 20 = 60;
+# STOP_SIGTERM 5 + STOP_SIGKILL 5 = 10;
+# failure finalizer 5 + metrics report 5 = 10;
+# FINAL_SIGTERM 5 + FINAL_SIGKILL 5 = 10; total 90, leaving 30 to the 120 cap.
+# No ExecStartPost/ExecStop, watchdog/notify extensions, or automatic restart.
+# The bound assumes a responsive kernel/manager; uninterruptible kernel tasks
+# cannot be guaranteed dead by any userspace SIGKILL deadline. New phases must
+# update the budget test. Prior live-container evidence used the older unit;
+# this corrected timing configuration still needs dedicated-VM runtime proof.
+TimeoutStartSec=20
+TimeoutStopSec=5
+KillMode=control-group
+KillSignal=SIGTERM
+SendSIGKILL=yes
+MemoryAccounting=yes
+MemoryMax=128M
+MemorySwapMax=0
+CPUAccounting=yes
+CPUQuota=25%
+TasksAccounting=yes
+TasksMax=16
+LimitCORE=0
+LimitNOFILE=64
+LimitFSIZE=32M
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/www/cirno11/owner/traffic /sys/fs/cgroup
+ProtectKernelModules=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX
+StandardOutput=journal
+StandardError=journal

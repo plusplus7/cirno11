@@ -1,0 +1,43 @@
+.traffic-diagnostics { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.traffic-report { min-width: 0; }
+.traffic-diagnostics .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.traffic-header, .traffic-period { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.traffic-header h2, .traffic-header p { margin-top: 0; }
+.traffic-header button { min-height: 44px; padding: .6rem .9rem; border: 1px solid var(--admin-line, #ded2c1); border-radius: 8px; background: var(--admin-panel-soft, #f8f2e8); color: var(--admin-text, #302b25); cursor: pointer; font: inherit; }
+.traffic-header button:disabled { opacity: .65; cursor: wait; }
+.traffic-header button:focus-visible { outline: 2px solid var(--admin-text, #302b25); outline-offset: 3px; }
+.traffic-metadata, .traffic-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.traffic-metadata div, .traffic-summary div { min-width: 0; }
+.traffic-metadata dt, .traffic-summary dt { color: var(--admin-muted, #6a6157); font-size: .88rem; }
+.traffic-metadata dd, .traffic-summary dd { margin: .35rem 0 0; overflow-wrap: anywhere; }
+.traffic-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 1.25rem; background: var(--admin-panel-soft, #f8f2e8); border-radius: 10px; }
+.traffic-summary dd { font-size: clamp(1.25rem, 2vw, 1.9rem); font-variant-numeric: tabular-nums; }
+.traffic-summary small { font-size: .8rem; }
+.traffic-warning { color: #85431b; }
+.traffic-fresh { color: #3b6549; }
+.traffic-coverage { padding: 1rem; border: 1px solid var(--admin-border, #d6cdbf); border-radius: 8px; }
+.traffic-coverage summary { cursor: pointer; font-weight: 600; }
+.traffic-coverage p, .traffic-limit { font-size: .88rem; line-height: 1.7; }
+.traffic-table-panel { margin-top: 2rem; }
+.traffic-table-scroll { max-height: 28rem; overflow: auto; border: 1px solid var(--admin-border, #d6cdbf); border-radius: 8px; }
+.traffic-table-scroll:focus-visible { outline: 2px solid var(--admin-accent, #8c4f2c); outline-offset: 3px; }
+.traffic-table-scroll table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.traffic-table-scroll th, .traffic-table-scroll td { text-align: right; padding: .8rem; border-bottom: 1px solid var(--admin-border, #d6cdbf); white-space: nowrap; }
+.traffic-table-scroll th:first-child { text-align: left; min-width: 12rem; max-width: 30rem; white-space: normal; overflow-wrap: anywhere; font-weight: 500; }
+.traffic-table-scroll thead th { position: sticky; top: 0; background: var(--admin-panel-soft, #f8f2e8); font-weight: 600; }
+.traffic-table-scroll .traffic-geo-cell { min-width: 15rem; max-width: 26rem; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.traffic-table-scroll .traffic-geo-heading { text-align: left; }
+.traffic-location { overflow-wrap: anywhere; }
+.traffic-location small, .traffic-path-regions small { display: block; margin-top: .3rem; color: var(--admin-muted, #6a6157); font-size: .8rem; font-weight: 400; line-height: 1.5; }
+.traffic-path-regions ol { margin: 0; padding-left: 1.25rem; }
+.traffic-path-regions li + li { margin-top: .75rem; }
+.traffic-geo-count { display: block; margin-top: .2rem; white-space: nowrap; }
+.traffic-geography-note { margin: 1rem 0; padding: 0 1rem; border-left: 2px solid var(--admin-border, #d6cdbf); color: var(--admin-muted, #6a6157); font-size: .88rem; line-height: 1.7; overflow-wrap: anywhere; }
+.traffic-geography-note a { color: inherit; text-underline-offset: .2em; }
+.traffic-geography-note a:focus-visible { outline: 2px solid var(--admin-accent, #8c4f2c); outline-offset: 3px; }
+.traffic-empty { padding: 1.5rem 0; }
+@media (max-width: 640px) {
+  .traffic-metadata { grid-template-columns: 1fr; }
+  .traffic-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1rem; }
+  .traffic-header { align-items: flex-start; }
+}

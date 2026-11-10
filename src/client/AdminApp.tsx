@@ -1,5 +1,6 @@
 import { CarriageMapManager } from './CarriageMapManager';
-import { useEffect, useRef, useState } from 'react';
+import { TrafficDiagnosticsPanel } from './TrafficDiagnostics';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import siteData from './generated/site-data.json';
 import type { AboutContent, BlogPost, FriendLink, LabTool, PhotoEntry, PublishOverview, SiteData } from '../shared/types';
@@ -8,7 +9,7 @@ import './styles/app.css';
 
 const data = siteData as unknown as SiteData;
 
-type AdminTab = 'posts' | 'photos' | 'about' | 'lab' | 'friends' | 'map' | 'publish';
+type AdminTab = 'posts' | 'photos' | 'about' | 'lab' | 'friends' | 'map' | 'publish' | 'traffic';
 type ToastMessage = { id: number; text: string };
 type PreviewState = 'idle' | 'loading' | 'error';
 
@@ -20,6 +21,7 @@ const adminTabs: { id: AdminTab; label: string }[] = [
   { id: 'friends', label: '友情链接' },
   { id: 'map', label: '旅行地图' },
   { id: 'publish', label: '发布' },
+  { id: 'traffic', label: '访问诊断' },
 ];
 
 function publishStateLabel(state: string): string {
@@ -34,6 +36,7 @@ function publishStateLabel(state: string): string {
 
 function Admin() {
   const [authenticated, setAuthenticated] = useState(false);
+  const expireAdminSession = useCallback(() => setAuthenticated(false), []);
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -324,6 +327,7 @@ function Admin() {
       )}
 
       <div hidden={activeTab !== 'map'}><CarriageMapManager posts={posts} photos={photos}/></div>
+      {activeTab === 'traffic' && <TrafficDiagnosticsPanel onSessionExpired={expireAdminSession} />}
 
       {activeTab === 'about' && (
         <div className="admin-tab-panel" role="tabpanel">

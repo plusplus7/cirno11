@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh private blog traffic snapshot hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=false
+AccuracySec=1min
+RandomizedDelaySec=30
+Unit=traffic-diagnostics.service
+
+[Install]
+WantedBy=timers.target

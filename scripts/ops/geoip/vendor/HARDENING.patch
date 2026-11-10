@@ -1,0 +1,46 @@
+--- a/xdb_searcher.c
++++ b/xdb_searcher.c
+@@ -206,6 +206,13 @@
+         return err;
+     }
+ 
++    /* Local bound: official terminal bucket may store exclusive EOF. The adapter
++     * validates it against the header, then supplies that checked header here. */
++    if (xdb->header != NULL) {
++        unsigned int last = xdb_le_get_uint32(xdb->header, 12);
++        if (e_ptr > last) e_ptr = last;
++    }
++
+     // binary search to get the final region info
+     // segment_buffer = xdb_malloc(seg_index_size);
+     seg_index_size = xdb->version->segment_index_size;
+--- a/xdb_util.c
++++ b/xdb_util.c
+@@ -363,20 +363,17 @@
+ #endif
+ }
+ 
++/* Local hardening: unsigned-byte promotion avoids signed shift UB on corrupt pointers. */
+ XDB_PUBLIC(unsigned int) xdb_le_get_uint32(const char *buffer, int offset) {
+-    return (
+-        ((buffer[offset  ]) & 0x000000FF) |
+-        ((buffer[offset+1] <<  8) & 0x0000FF00) |
+-        ((buffer[offset+2] << 16) & 0x00FF0000) |
+-        ((buffer[offset+3] << 24) & 0xFF000000)
+-    );
++    return ((unsigned int)(unsigned char)buffer[offset])
++        | ((unsigned int)(unsigned char)buffer[offset+1] << 8)
++        | ((unsigned int)(unsigned char)buffer[offset+2] << 16)
++        | ((unsigned int)(unsigned char)buffer[offset+3] << 24);
+ }
+ 
+ XDB_PUBLIC(int) xdb_le_get_uint16(const char *buffer, int offset) {
+-    return (
+-        ((buffer[offset  ]) & 0x000000FF) |
+-        ((buffer[offset+1] << 8) & 0x0000FF00)
+-    );
++    return (int)(((unsigned int)(unsigned char)buffer[offset])
++        | ((unsigned int)(unsigned char)buffer[offset+1] << 8));
+ }
+ 
+ XDB_PUBLIC(xdb_version_t *) xdb_parse_ip(const string_ip_t *ip_string, bytes_ip_t *buffer, size_t length) {

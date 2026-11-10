@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "ip2region-6a276cc7c4f9f2d7ff1d8ace14b91af59752f943",
+  "provider": "ip2region",
+  "upstream": {
+    "repository": "https://github.com/lionsoul2014/ip2region",
+    "commit": "6a276cc7c4f9f2d7ff1d8ace14b91af59752f943",
+    "license": "Apache-2.0 OR MIT",
+    "selectedReaderLicense": "Apache-2.0",
+    "licenseFile": "scripts/ops/geoip/vendor/LICENSE.md"
+  },
+  "dataRights": {
+    "basis": "Official repository bundled xdb files and root LICENSE.md at the pinned commit; retain license, provenance and notices. No separate data license was found in data/README.md or data/README_zh.md.",
+    "scope": "Bundled community data only; no claim of rights to separately sold commercial datasets.",
+    "accuracy": "Community/geofeed contributions; no accuracy warranty or individual location claim.",
+    "updates": "Manual reviewed update; upstream bundled data is updated irregularly."
+  },
+  "limits": {
+    "pairedDatabaseBytes": 67108864,
+    "helperBytes": 4194304,
+    "inputLineBytesExcludingLf": 45,
+    "rawRegionBytes": 4096,
+    "responseLineBytesIncludingLf": 8192
+  },
+  "sources": [
+    {
+      "file": "scripts/ops/geoip/vendor/xdb_api.h",
+      "sourceUrl": "https://raw.githubusercontent.com/lionsoul2014/ip2region/6a276cc7c4f9f2d7ff1d8ace14b91af59752f943/binding/c/xdb_api.h",
+      "upstreamSha256": "fe00094bf55ec45141a2071a87448e648d6cc540bd0d172fcb5bb7e2297db5f9",
+      "sha256": "fe00094bf55ec45141a2071a87448e648d6cc540bd0d172fcb5bb7e2297db5f9",
+      "modified": false
+    },
+    {
+      "file": "scripts/ops/geoip/vendor/xdb_searcher.c",
+      "sourceUrl": "https://raw.githubusercontent.com/lionsoul2014/ip2region/6a276cc7c4f9f2d7ff1d8ace14b91af59752f943/binding/c/xdb_searcher.c",
+      "upstreamSha256": "4ef369a53b68ee6a80d7cf085001a2083888756ba5e8f72b5ce2973896c37eac",
+      "sha256": "67ec450ed133510ca59a5eedd2339a9b9f1ffe56c59466d36d927167c0decf0e",
+      "modified": true
+    },
+    {
+      "file": "scripts/ops/geoip/vendor/xdb_util.c",
+      "sourceUrl": "https://raw.githubusercontent.com/lionsoul2014/ip2region/6a276cc7c4f9f2d7ff1d8ace14b91af59752f943/binding/c/xdb_util.c",
+      "upstreamSha256": "b691638b8a636dd3b44a3fd255febbf99e3dc82a6b7d25564eb5ead279edf27c",
+      "sha256": "57eeeb3438a0a80a00cd7758e96394ad9346229a2350ed2ee4e565c131ed7183",
+      "modified": true
+    },
+    {
+      "file": "scripts/ops/geoip/vendor/LICENSE.md",
+      "sourceUrl": "https://raw.githubusercontent.com/lionsoul2014/ip2region/6a276cc7c4f9f2d7ff1d8ace14b91af59752f943/LICENSE.md",
+      "upstreamSha256": "fe01f2f8fcaafac539154e6aa80b0b7f8af54e01dc4d52322f72971991c6280e",
+      "sha256": "fe01f2f8fcaafac539154e6aa80b0b7f8af54e01dc4d52322f72971991c6280e",
+      "modified": false
+    },
+    {
+      "file": "scripts/ops/geoip/traffic-geo-lookup.c",
+      "sha256": "8964706fa3217ae90acf77af459c54da274d8ba0c95ae035314789e32878e83f",
+      "origin": "repository-owned bounded IPC adapter"
+    },
+    {
+      "file": "scripts/ops/geoip/vendor/HARDENING.patch",
+      "sha256": "11cb847f69a3d25e95098f7091c79fccf631e9090e0b848faa139d555248d207",
+      "origin": "local hardening provenance"
+    },
+    {
+      "file": "scripts/ops/geoip/THIRD_PARTY_NOTICES.txt",
+      "sha256": "3069fbdfe88c8a01fa7ad2a72540070d67c72a3655af41d3de964a6e7a1b0919",
+      "origin": "third party attribution"
+    }
+  ],
+  "ipv4": {
+    "file": "ipv4.xdb",
+    "sourceUrl": "https://raw.githubusercontent.com/lionsoul2014/ip2region/6a276cc7c4f9f2d7ff1d8ace14b91af59752f943/data/ip2region_v4.xdb",
+    "sha256": "46249ad1b33bcaa4cc37475b93746cec2b00acffc3316cc4f56167ac821ea2ad",
+    "bytes": 11122714,
+    "builtAt": "2026-10-28T04:21:41Z",
+    "header": {
+      "structureVersion": 3,
+      "indexPolicy": 1,
+      "createdAtUnix": 1793161301,
+      "startIndexPointer": 3367148,
+      "endIndexPointer": 11122700,
+      "ipVersion": 4,
+      "runtimePointerBytes": 4
+    }
+  },
+  "ipv6": {
+    "file": "ipv6.xdb",
+    "sourceUrl": "https://raw.githubusercontent.com/lionsoul2014/ip2region/6a276cc7c4f9f2d7ff1d8ace14b91af59752f943/data/ip2region_v6.xdb",
+    "sha256": "939f6b46bd2b8bec3cf7c5ceb8ba782266ae9b1f35b5ba7916700dec0b7506ed",
+    "bytes": 37277813,
+    "builtAt": "2026-08-14T05:38:41Z",
+    "header": {
+      "structureVersion": 3,
+      "indexPolicy": 1,
+      "createdAtUnix": 1786685921,
+      "startIndexPointer": 9349599,
+      "endIndexPointer": 37277775,
+      "ipVersion": 6,
+      "runtimePointerBytes": 4
+    }
+  },
+  "helper": {
+    "file": "traffic-geo-lookup-linux-x86_64",
+    "bytes": 35576,
+    "sha256": "d015c8ba2bdcb8ae72a19959c4e850d98e308c16f7a164ed295bdad12d533982",
+    "target": "x86_64-linux-musl",
+    "static": true,
+    "toolchain": {
+      "name": "Zig",
+      "version": "0.13.0",
+      "archiveUrl": "https://ziglang.org/download/0.13.0/zig-macos-aarch64-0.13.0.tar.xz",
+      "archiveSha256": "46fae219656545dfaf4dce12fb4e8685cec5b51d721beee9389ab4194d43394c"
+    }
+  }
+}

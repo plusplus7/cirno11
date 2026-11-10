@@ -1,4 +1,5 @@
 import type { CarriageMapDocument } from '../shared/carriageMap';
+import type { TrafficDiagnostics } from '../shared/trafficDiagnostics';
 import type { AboutContent, ApiResult, BlogPost, FriendLink, LabTool, PhotoEntry, PreparedAzurePhotoReference, PublishJob, PublishOverview } from '../shared/types';
 
 let csrfToken = '';
@@ -29,6 +30,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  trafficDiagnostics: () => request<TrafficDiagnostics>('/traffic-diagnostics', { cache: 'no-store' }),
   carriageMap: () => request<CarriageMapDocument>('/carriage-map'),
   saveCarriageMap: (map: CarriageMapDocument) => request<CarriageMapDocument>('/carriage-map', {method:'PUT', body:JSON.stringify(map)}),
   session: () => request<{ authenticated: boolean; csrfToken?: string }>('/session').then((result) => { csrfToken = result.csrfToken ?? ''; return result; }),

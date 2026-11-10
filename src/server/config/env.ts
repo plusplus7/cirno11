@@ -20,6 +20,7 @@ export interface AppConfig {
   sessionTtlMs?: number;
   releaseRetention?: number;
   publishLogMaxBytes?: number;
+  trafficDiagnosticsRoot?: string;
 }
 
 export function loadConfig(): AppConfig {
@@ -43,6 +44,7 @@ export function loadConfig(): AppConfig {
     sessionTtlMs: Number(process.env.SESSION_TTL_HOURS ?? 8) * 60 * 60 * 1000,
     releaseRetention: Number(process.env.RELEASE_RETENTION ?? 5),
     publishLogMaxBytes: Number(process.env.PUBLISH_LOG_MAX_BYTES ?? 64 * 1024),
+    trafficDiagnosticsRoot: process.env.TRAFFIC_DIAGNOSTICS_ROOT || undefined,
   };
   validateProductionConfig(config);
   return config;
