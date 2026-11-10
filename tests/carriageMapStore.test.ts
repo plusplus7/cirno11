@@ -41,6 +41,15 @@ it('rejects stale and concurrent revisions without lost updates', async () => {
   expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
   await expect(store.save(initial)).rejects.toThrow(/重新加载/);
 });
+it('persists owner-edited geographic labels across saves and public resolution', async () => {
+  const {root,store}=await setup();
+  const initial=await store.read();
+  await store.save({...initial,placements:[{...initial.placements[0],label:'湖区·观景台'}]});
+  const reloaded=await new CarriageMapStore(path.join(root,'override.json'),root).read();
+  expect(reloaded.placements[0].label).toBe('湖区·观景台');
+  const post={slug:'old.post',title:'Article title',date:'2026-01-01',tags:[],excerpt:'',wordCount:1,readingMinutes:1,relatedSlugs:[]};
+  expect(resolvePlacements(reloaded.placements,{posts:[post],photos:[]})[0].label).toBe('湖区·观景台');
+});
 it('keeps unavailable source references but filters them and private trips publicly', async () => {
   const {store} = await setup(); const initial = await store.read();
   const saved = await store.save({...initial,trips:[{id:'private',title:'Private',longitude:0,latitude:0,published:false}]});

@@ -500,6 +500,8 @@
 }
 .carriage-map {
   position: relative;
+  aspect-ratio: 1;
+  align-self: start;
   width: 100%;
   max-width: 720px;
   background: #dce6df;
@@ -511,15 +513,17 @@
 }
 .carriage-map-point {
   position: absolute;
-  transform: translate(-50%, -50%);
-  height: 32px;
-  width: 32px;
+  margin: -22px 0 0 -22px;
+  height: 44px;
+  width: 44px;
   border: none;
   background: transparent;
   padding: 0;
-  z-index: 1;
 }
-.carriage-map-point > span {
+.carriage-map-dot {
+  /* Keep visible pins above neighboring transparent 44px activation areas. */
+  position: relative;
+  z-index: 1;
   display: block;
   width: 11px;
   height: 11px;
@@ -529,14 +533,33 @@
   margin: auto;
   box-shadow: 0 0 0 3px #994d3230;
 }
-.carriage-map-point[aria-pressed="true"] > span {
+.carriage-map-point[aria-pressed="true"] > .carriage-map-dot {
   background: #254b45;
   box-shadow: 0 0 0 5px #254b4530;
 }
-.carriage-map-point:hover,
-.carriage-map-point:focus-visible {
+.carriage-map-tooltip {
+  position: absolute;
   z-index: 3;
+  box-sizing: border-box;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(280px, 70vw);
+  padding: 8px 11px;
+  border: 1px solid #887454;
+  border-radius: 3px;
+  background: #f4e8cf;
+  box-shadow: 0 3px 10px #382b2433;
+  color: #493b29;
+  font: 13px/1.6 "Songti SC", "Noto Serif SC", serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  visibility: hidden;
 }
+.carriage-map-point:not(.tooltip-dismissed):hover .carriage-map-tooltip,
+.carriage-map-point:not(.tooltip-dismissed):focus-visible .carriage-map-tooltip { visibility: visible; }
 .carriage-map-legend {
   max-height: calc(100vh - 215px);
   overflow: auto;
@@ -708,11 +731,6 @@
   align-content: start;
   box-sizing: border-box;
 }
-.carriage-map-point {
-  width: 44px;
-  height: 44px;
-}
-
 .cartridge-sticker img {
   max-height: 140px;
 }
@@ -802,7 +820,7 @@
 .carriage-scene-status { text-align: center; font-size: 14px; color: #d1c2a7; }
 
 .carriage-wall-geography { filter: sepia(0.45) saturate(0.7); }
-.carriage-wall-pin { pointer-events: none; }
+.carriage-wall-pin { pointer-events: auto; }
 .carriage-visit { display: grid; gap: 5px; border-bottom: 1px solid #bdb19b; padding: 10px 0; }
 .carriage-visit small, .carriage-visit time { font: 12px system-ui, sans-serif; color: #746652; }
 

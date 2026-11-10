@@ -10,7 +10,6 @@ import type {
 import {
   cartridgeHref,
   groupPlacements,
-  mercatorPoint,
 } from "../../shared/carriage";
 import type { CarriagePlacement, CarriageTarget } from "../../shared/carriage";
 import { loadArticlePayload } from "../publicRouting";
@@ -24,6 +23,7 @@ import "./carriage.css";
 import { SceneObject } from "./SceneObject";
 import { WallMap } from "./WallMap";
 import { AntiqueAtlas } from "./AntiqueAtlas";
+import { MapPoint } from "./MapPoint";
 import { resolvePublicTravelPoints } from "../../shared/carriageTrips";
 import { resolveCarriageScene } from "../../shared/carriageScene";
 import type { CarriageScene, CarriageSceneObject } from "../../shared/carriageScene";
@@ -346,25 +346,18 @@ export default function Carriage({ data }: { data: SiteData }) {
           <div className="carriage-map-layer" hidden={Boolean(mapArticle)}>
             <div className="carriage-map">
               {view === "map" && <AntiqueAtlas />}
-              {placements.map((p) => {
-                const pos = mercatorPoint(p.longitude, p.latitude);
-                return (
-                  <button
-                    className="carriage-map-point"
-                    key={p.id}
-                    style={{ left: `${pos.x / 10}%`, top: `${pos.y / 10}%` }}
-                    aria-label={[...(p.visits?.map(v => [v.title,v.date].filter(Boolean).join(" · ")) || []), ...p.targets.map(targetTitle)].filter(Boolean).join("、")}
-                    aria-pressed={point?.id === p.id}
-                    onClick={(e) => {
+              {placements.map((p) => (
+                  <MapPoint
+                    key={p.id} point={p}
+                    contentTitle={[...(p.visits?.map(v => [v.title,v.date].filter(Boolean).join(" · ")) || []), ...p.targets.map(targetTitle)].filter(Boolean).join("、")}
+                    selected={point?.id === p.id}
+                    activate={(source) => {
                       setPoint(p);
                       if (p.targets.length === 1 && !p.visits?.length)
-                        openTarget(p.targets[0], e.currentTarget);
+                        openTarget(p.targets[0], source);
                     }}
-                  >
-                    <span />
-                  </button>
-                );
-              })}
+                  />
+              ))}
             </div>
             <aside className="carriage-map-legend">
               <p>从一个地方，重访一段记忆。</p>

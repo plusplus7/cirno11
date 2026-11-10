@@ -54,6 +54,7 @@ describe("carriage static generation", () => {
       expect(placements).toEqual([
         {
           id: "kailash",
+          label: "西藏·阿里·冈仁波齐",
           longitude: 81.3119,
           latitude: 31.0675,
           targets: [{ kind: "post", slug: "202609.kailash" }],

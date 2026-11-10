@@ -12,7 +12,8 @@
         "kind": "photo",
         "id": "1785487906315-0f1516d5-911"
       }
-    ]
+    ],
+    "label": "西藏·阿里·冈仁波齐"
   },
   {
     "id": "namnani",
@@ -27,7 +28,8 @@
         "kind": "photo",
         "id": "1785487874588-100c266d-9c0"
       }
-    ]
+    ],
+    "label": "西藏·阿里·纳木那尼峰"
   },
   {
     "id": "panyang",
@@ -38,7 +40,8 @@
         "kind": "photo",
         "id": "1785487817063-bef5dcc0-1d4"
       }
-    ]
+    ],
+    "label": "西藏·日喀则·帕羊镇"
   },
   {
     "id": "peikutso",
@@ -49,18 +52,20 @@
         "kind": "photo",
         "id": "1785487765069-d90792fe-7a6"
       }
-    ]
+    ],
+    "label": "西藏·日喀则·佩古措"
   },
   {
     "id": "meili",
-    "longitude": 98.68,
-    "latitude": 28.44,
+    "longitude": 98.87618,
+    "latitude": 28.4412,
     "targets": [
       {
         "kind": "photo",
         "id": "1778412675967-ad466534d717b"
       }
-    ]
+    ],
+    "label": "云南·德钦·飞来寺观景台"
   },
   {
     "id": "gardens",
@@ -71,7 +76,8 @@
         "kind": "photo",
         "id": "1778412721400-6d6fe6978bb6e"
       }
-    ]
+    ],
+    "label": "新加坡·滨海湾花园"
   },
   {
     "id": "bukit-timah",
@@ -82,7 +88,8 @@
         "kind": "photo",
         "id": "1778085459303-dfe5a24ec0eeb"
       }
-    ]
+    ],
+    "label": "新加坡·武吉知马火车站"
   },
   {
     "id": "aiguille-du-midi",
@@ -93,7 +100,8 @@
         "kind": "photo",
         "id": "1778087823724-bcc1bef78f39c"
       }
-    ]
+    ],
+    "label": "法国·霞慕尼·南针峰"
   },
   {
     "id": "turkey",
@@ -104,7 +112,8 @@
         "kind": "post",
         "slug": "2016.turkey.12days"
       }
-    ]
+    ],
+    "label": "土耳其·伊斯坦布尔"
   },
   {
     "id": "las-vegas",
@@ -114,7 +123,96 @@
       {
         "kind": "post",
         "slug": "2019.LasVegas"
+      },
+      {
+        "kind": "post",
+        "slug": "2018.27days.journal"
       }
-    ]
+    ],
+    "label": "美国·拉斯维加斯"
+  },
+  {
+    "id": "yubeng",
+    "longitude": 98.791,
+    "latitude": 28.401,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1778412619474-8bec4ba9a7c98"
+      }
+    ],
+    "label": "云南·德钦·雨崩村"
+  },
+  {
+    "id": "kangding",
+    "longitude": 101.957,
+    "latitude": 30.002,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1778412912658-da93140649751"
+      }
+    ],
+    "label": "四川·康定"
+  },
+  {
+    "id": "wacken",
+    "longitude": 9.376,
+    "latitude": 54.021,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "2018.27days.journal"
+      }
+    ],
+    "label": "德国·瓦肯"
+  },
+  {
+    "id": "seattle",
+    "longitude": -122.332,
+    "latitude": 47.606,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "2018.27days.journal"
+      }
+    ],
+    "label": "美国·西雅图"
+  },
+  {
+    "id": "hangzhou",
+    "longitude": 120.15,
+    "latitude": 30.3,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "2014.summary."
+      }
+    ],
+    "label": "浙江·杭州"
+  },
+  {
+    "id": "chengdu",
+    "longitude": 104.067,
+    "latitude": 30.667,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "2013.ACM.ICPC"
+      }
+    ],
+    "label": "四川·成都"
+  },
+  {
+    "id": "changsha",
+    "longitude": 112.971,
+    "latitude": 28.199,
+    "targets": [
+      {
+        "kind": "post",
+        "slug": "2013.ACM.ICPC"
+      }
+    ],
+    "label": "湖南·长沙"
   }
 ]

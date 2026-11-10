@@ -1,8 +1,8 @@
 import type { CarriagePlacement, CarriageTarget } from './carriage';
-import { resolvePlacements } from './carriage';
+import { optionalPlaceLabel, resolvePlacements } from './carriage';
 import { resolveTrips } from './carriageTrips';
 export interface CarriageTrip {
-  id: string; title: string; longitude: number; latitude: number;
+  id: string; title: string; label?: string; longitude: number; latitude: number;
   published: boolean; date?: string; targets?: CarriageTarget[];
 }
 export interface CarriageMap { placements: CarriagePlacement[]; trips: CarriageTrip[]; }
@@ -28,8 +28,12 @@ export function validateCarriageMap(input: unknown): CarriageMap {
       return t.kind === 'post' ? {kind:'post',slug:id} : {kind:'photo',id};
     });
   };
-  const placements = value.placements.map(p => ({id:p.id,longitude:p.longitude,latitude:p.latitude,targets:targets(p.targets)}));
-  const trips = value.trips.map(t => ({id:t.id,title:t.title,longitude:t.longitude,latitude:t.latitude,published:t.published,...(t.date === undefined ? {} : {date:t.date}),targets:targets(t.targets)}));
+  const labelFields = (p: {label?: string}) => {
+    const label = optionalPlaceLabel(p.label, 'map');
+    return label === undefined ? {} : {label};
+  };
+  const placements = value.placements.map(p => ({id:p.id,...labelFields(p),longitude:p.longitude,latitude:p.latitude,targets:targets(p.targets)}));
+  const trips = value.trips.map(t => ({id:t.id,title:t.title,...labelFields(t),longitude:t.longitude,latitude:t.latitude,published:t.published,...(t.date === undefined ? {} : {date:t.date}),targets:targets(t.targets)}));
   const ids = [...placements.map(p => p.id),...trips.map(t => `trip-${t.id}`)];
   if (new Set(ids).size !== ids.length) throw new Error('地点与出行记录的地图 ID 冲突');
   return {placements,trips};

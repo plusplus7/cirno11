@@ -1,4 +1,5 @@
 import type { CarriagePlacement, CarriageTarget } from './carriage';
+import { optionalPlaceLabel } from './carriage';
 import type { SiteData } from './types';
 
 function record(value: unknown, at: string): Record<string, unknown> {
@@ -34,6 +35,7 @@ export function resolveTrips(input: unknown, data: Pick<SiteData, 'posts' | 'pho
     if (ids.has(id)) throw new Error(`${at}.id is duplicate`);
     ids.add(id);
     const title = text(value.title, `${at}.title`);
+    const label = optionalPlaceLabel(value.label, at);
     const longitude = coordinate(value.longitude, 180, `${at}.longitude`);
     const latitude = coordinate(value.latitude, 90, `${at}.latitude`);
     const date = value.date === undefined ? undefined : canonicalDate(value.date, `${at}.date`);
@@ -53,7 +55,7 @@ export function resolveTrips(input: unknown, data: Pick<SiteData, 'posts' | 'pho
       throw new Error(`${targetAt} must reference a post or photo`);
     });
     if (!value.published) return [];
-    return [{ id: `trip-${id}`, longitude, latitude, targets, visits: [{ id, title, ...(date === undefined ? {} : { date }) }] }];
+    return [{ id: `trip-${id}`, ...(label === undefined ? {} : {label}), longitude, latitude, targets, visits: [{ id, title, ...(date === undefined ? {} : { date }) }] }];
   });
 }
 
@@ -71,6 +73,7 @@ export function resolvePublicTravelPoints(input: unknown, data: Pick<SiteData, '
     if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`${at}.id is invalid`);
     if (pointIds.has(id)) throw new Error(`${at}.id is duplicate`);
     pointIds.add(id);
+    const label = optionalPlaceLabel(value.label, at);
     const longitude = coordinate(value.longitude, 180, `${at}.longitude`);
     const latitude = coordinate(value.latitude, 90, `${at}.latitude`);
     if (!Array.isArray(value.targets)) throw new Error(`${at}.targets must be an array`);
@@ -100,6 +103,6 @@ export function resolvePublicTravelPoints(input: unknown, data: Pick<SiteData, '
       return { id: visitId, title, ...(date === undefined ? {} : { date }) };
     });
     if (!targets.length && !visits.length) return [];
-    return [{ id, longitude, latitude, targets, ...(visits.length ? { visits } : {}) }];
+    return [{ id, ...(label === undefined ? {} : {label}), longitude, latitude, targets, ...(visits.length ? { visits } : {}) }];
   });
 }

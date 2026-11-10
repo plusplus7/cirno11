@@ -62,6 +62,7 @@ export function CarriageMapManager({posts,photos}:{posts:BlogPost[];photos:Photo
    <button onClick={()=>add('trips')}>新增出行记录</button>
   </aside><div className="admin-map-editor">{point&&selected?<>
    <p>地点 ID：{point.id}</p>
+   <label>地理位置标签<input value={point.label||''} maxLength={160} placeholder="如：云南·德钦·雨崩村" onChange={e=>change({label:e.target.value||undefined})}/></label>
    {selected.kind==='trips'&&<><label>名称<input value={(point as CarriageTrip).title} onChange={e=>change({title:e.target.value})}/></label>
     <label>日期<input type="date" value={(point as CarriageTrip).date||''} onChange={e=>change({date:e.target.value||undefined})}/></label>
     <label className="admin-map-check"><input type="checkbox" checked={(point as CarriageTrip).published} onChange={e=>change({published:e.target.checked})}/>公开此出行记录</label></>}

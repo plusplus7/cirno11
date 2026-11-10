@@ -94,6 +94,18 @@ describe("carriage public data", () => {
     expect(groups).toHaveLength(2);
     expect(groups[0].targets).toContainEqual({ kind: "photo", id: "other" });
   });
+  it.each([
+    { name: "Meili in Yunnan and Kailash in Tibet", a: [81.3119, 31.0675], b: [98.68, 28.44] },
+    { name: "Chamonix and Istanbul", a: [6.887, 45.879], b: [28.978, 41.008] },
+    { name: "Paryang and Kailash", a: [81.3119, 31.0675], b: [83.47, 30.04] },
+    { name: "distant northern locations compressed by the world overview", a: [10, 70], b: [20, 70] },
+  ])("keeps $name at their own coordinates", ({ a, b }) => {
+    const separate: CarriagePlacement[] = [
+      { id: "first", longitude: a[0], latitude: a[1], targets: [{ kind: "post", slug: "journey" }] },
+      { id: "second", longitude: b[0], latitude: b[1], targets: [{ kind: "photo", id: "photo" }] },
+    ];
+    expect(carriage.groupPlacements(separate)).toEqual(separate);
+  });
   it("detects mobile access without treating every touch desktop as a phone", () => {
     expect(carriage.isMobileCarriage("iPhone", 1200, false)).toBe(true);
     expect(carriage.isMobileCarriage("Desktop", 390, true)).toBe(true);
