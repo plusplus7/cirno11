@@ -7,7 +7,9 @@ import { injectRouteDocument } from '../src/shared/routeDocuments';
 const root = process.cwd();
 const dist = path.join(root, 'dist');
 const shell = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
-const manifest = JSON.parse(await fs.readFile(path.join(root, 'src/client/generated/site-data.json'), 'utf8')) as SiteData;
+const manifest = JSON.parse(
+  await fs.readFile(path.join(root, 'src/client/generated/site-data.json'), 'utf8'),
+) as SiteData;
 const base = loadConfig().publicBaseUrl.replace(/\/$/, '');
 
 const publicRoutes: Array<[string, string, string]> = [
@@ -23,14 +25,50 @@ const publicRoutes: Array<[string, string, string]> = [
 
 for (const [route, title, description] of publicRoutes) await writeRoute(route, title, description);
 for (const post of manifest.posts) {
-  const payload = JSON.parse(await fs.readFile(path.join(dist, 'data', 'posts', `${encodeURIComponent(post.slug)}.json`), 'utf8')) as PublicArticlePayload;
-  await writeRoute(`blog/${encodeURIComponent(post.slug)}`, `${post.title} | +7`, post.summary || post.excerpt, post, payload);
+  const payload = JSON.parse(
+    await fs.readFile(
+      path.join(dist, 'data', 'posts', `${encodeURIComponent(post.slug)}.json`),
+      'utf8',
+    ),
+  ) as PublicArticlePayload;
+  await writeRoute(
+    `blog/${encodeURIComponent(post.slug)}`,
+    `${post.title} | +7`,
+    post.summary || post.excerpt,
+    post,
+    payload,
+  );
 }
-const notFound = injectRouteDocument(shell, { title: '页面未找到 | +7', description: '这个页面不存在。', canonical: `${base}/404`, baseUrl: base, route: '/404' });
+const notFound = injectRouteDocument(shell, {
+  title: '页面未找到 | +7',
+  description: '这个页面不存在。',
+  canonical: `${base}/404`,
+  baseUrl: base,
+  route: '/404',
+});
 await fs.writeFile(path.join(dist, '404.html'), notFound, 'utf8');
 
-async function writeRoute(route: string, title: string, description: string, post?: PublicPostSummary, article?: PublicArticlePayload) {
+async function writeRoute(
+  route: string,
+  title: string,
+  description: string,
+  post?: PublicPostSummary,
+  article?: PublicArticlePayload,
+) {
   const output = route ? path.join(dist, route, 'index.html') : path.join(dist, 'index.html');
   await fs.mkdir(path.dirname(output), { recursive: true });
-  await fs.writeFile(output, injectRouteDocument(shell, { title, description, canonical: `${base}/${route}`, post, article, baseUrl: base, route: `/${route}`, heroImage: manifest.home.heroImage }), 'utf8');
+  await fs.writeFile(
+    output,
+    injectRouteDocument(shell, {
+      title,
+      description,
+      canonical: `${base}/${route}`,
+      post,
+      article,
+      baseUrl: base,
+      route: `/${route}`,
+      heroImage: manifest.home.heroImage,
+    }),
+    'utf8',
+  );
 }

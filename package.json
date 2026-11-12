@@ -16,7 +16,15 @@
     "start:guestbook": "tsx src/guestbook/index.ts",
     "guestbook:backup": "tsx scripts/guestbook-backup.ts",
     "guestbook:restore": "tsx scripts/guestbook-restore.ts",
-    "qa:guestbook": "tsx scripts/qa-guestbook.ts"
+    "qa:guestbook": "tsx scripts/qa-guestbook.ts",
+    "format": "prettier --write \"src/client/**/*.{ts,tsx,css}\" \"scripts/*.{ts,mjs}\" \"scripts/lib/*.{ts,mjs}\" \"tests/**/*.{ts,tsx,mjs}\"",
+    "format:check": "prettier --check \"src/client/**/*.{ts,tsx,css}\" \"scripts/*.{ts,mjs}\" \"scripts/lib/*.{ts,mjs}\" \"tests/**/*.{ts,tsx,mjs}\"",
+    "qa:base": "node scripts/qa-group.mjs base",
+    "qa:static": "node scripts/qa-group.mjs static",
+    "qa:public": "node scripts/qa-group.mjs public",
+    "qa:experiments": "node scripts/qa-group.mjs experiments",
+    "qa:guestbook:all": "node scripts/qa-group.mjs guestbook",
+    "qa:ops": "node scripts/qa-group.mjs ops"
   },
   "dependencies": {
     "@rsbuild/core": "^1.6.6",
@@ -40,6 +48,7 @@
     "@types/node": "^25.6.0",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
+    "prettier": "3.6.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.2",
     "vitest": "^4.1.5"

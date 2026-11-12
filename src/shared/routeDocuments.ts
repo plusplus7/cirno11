@@ -32,8 +32,8 @@ export function injectRouteDocument(html: string, options: { title: string; desc
     `<meta property="og:type" content="${post ? 'article' : 'website'}">`,
     cover ? `<meta property="og:image" content="${escapeHtml(cover)}">` : '',
     `<script>window.__INITIAL_ROUTE__=${JSON.stringify(route).replace(/</g, '\\u003c')}</script>`,
-  ].filter(Boolean).join('\n');
-  const document = html.replace(/<title>.*?<\/title>/s, `<title>${escapeHtml(title)}</title>`).replace('</head>', `${metadata}\n</head>`);
+  ].filter(Boolean).join('');
+  const document = html.replace(/<title>.*?<\/title>/s, `<title>${escapeHtml(title)}</title>`).replace('</head>', `${metadata}</head>`);
   if (!article) return document;
   const prerendered = renderPrerenderedArticle(article);
   return document.includes('<div id="root"></div>')

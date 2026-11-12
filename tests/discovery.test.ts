@@ -1,13 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { buildArchives, buildDiscovery, buildEditorialHome, rankSearch } from '../src/shared/discovery';
-import { Home } from '../src/client/App';
+import {
+  buildArchives,
+  buildDiscovery,
+  buildEditorialHome,
+  rankSearch,
+} from '../src/shared/discovery';
+import { Home } from '../src/client/public/pages/Home';
 import type { BlogPost, PhotoEntry, PublicLabTool } from '../src/shared/types';
 
 const posts: BlogPost[] = [
-  { path: 'posts/new.md', frontmatter: { title: 'Security Notes', slug: 'security-notes', date: '2026-07-28', tags: ['Security'], summary: 'CT log research', published: true }, body: 'certificate transparency details' },
-  { path: 'posts/old.md', frontmatter: { title: 'Travel', slug: 'travel', date: '2025-03-02', tags: ['Life'], published: true }, body: 'mountain journal' },
+  {
+    path: 'posts/new.md',
+    frontmatter: {
+      title: 'Security Notes',
+      slug: 'security-notes',
+      date: '2026-07-28',
+      tags: ['Security'],
+      summary: 'CT log research',
+      published: true,
+    },
+    body: 'certificate transparency details',
+  },
+  {
+    path: 'posts/old.md',
+    frontmatter: {
+      title: 'Travel',
+      slug: 'travel',
+      date: '2025-03-02',
+      tags: ['Life'],
+      published: true,
+    },
+    body: 'mountain journal',
+  },
 ];
 
 describe('public discovery generation', () => {
@@ -23,13 +49,42 @@ describe('public discovery generation', () => {
 
   it('builds a deterministic public-only editorial home model', () => {
     const summaries = buildDiscovery(posts).summaries;
-    const photos: PhotoEntry[] = [{ id: 'photo', title: 'Photo', date: '2026-07-27', location: 'SG', imageUrl: '/photo.jpg', tags: [], published: true }];
-    const tools: PublicLabTool[] = [{ id: 'lab', name: 'Lab', description: '', imageUrl: '/lab.jpg', enabled: true, kind: 'internal', route: '/lab/demo' }];
+    const photos: PhotoEntry[] = [
+      {
+        id: 'photo',
+        title: 'Photo',
+        date: '2026-07-27',
+        location: 'SG',
+        imageUrl: '/photo.jpg',
+        tags: [],
+        published: true,
+      },
+    ];
+    const tools: PublicLabTool[] = [
+      {
+        id: 'lab',
+        name: 'Lab',
+        description: '',
+        imageUrl: '/lab.jpg',
+        enabled: true,
+        kind: 'internal',
+        route: '/lab/demo',
+      },
+    ];
     const home = buildEditorialHome(summaries, photos, tools, new Date('2026-07-29T00:00:00Z'));
-    expect(home).toMatchObject({ dateBasis: '2026-07-29', recentPostSlugs: ['security-notes', 'travel'], rediscoverySlug: 'travel' });
+    expect(home).toMatchObject({
+      dateBasis: '2026-07-29',
+      recentPostSlugs: ['security-notes', 'travel'],
+      rediscoverySlug: 'travel',
+    });
     expect(home.stats).toEqual({ posts: 2, photos: 1, labTools: 1, tags: 2 });
     expect(JSON.stringify(home)).not.toContain('certificate transparency details');
-    expect(buildEditorialHome([], [], [], new Date('2026-07-29T00:00:00Z'))).toMatchObject({ recentPostSlugs: [], photoIds: [], labToolIds: [], stats: { posts: 0, photos: 0, labTools: 0, tags: 0 } });
+    expect(buildEditorialHome([], [], [], new Date('2026-07-29T00:00:00Z'))).toMatchObject({
+      recentPostSlugs: [],
+      photoIds: [],
+      labToolIds: [],
+      stats: { posts: 0, photos: 0, labTools: 0, tags: 0 },
+    });
   });
 
   it('renders semantic editorial-home modules and keyboard-operable archive links', () => {

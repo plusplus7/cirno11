@@ -1,11 +1,27 @@
 import type { CarriageMapDocument } from '../shared/carriageMap';
 import type { TrafficDiagnostics } from '../shared/trafficDiagnostics';
-import type { AboutContent, ApiResult, BlogPost, FriendLink, LabTool, PhotoEntry, PreparedAzurePhotoReference, PublishJob, PublishOverview } from '../shared/types';
+import type {
+  AboutContent,
+  ApiResult,
+  BlogPost,
+  FriendLink,
+  LabTool,
+  PhotoEntry,
+  PreparedAzurePhotoReference,
+  PublishJob,
+  PublishOverview,
+} from '../shared/types';
 
 let csrfToken = '';
 
 export class ApiError extends Error {
-  constructor(public readonly code: string, message: string, public readonly fields: { path: string; message: string }[] = []) { super(message); }
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly fields: { path: string; message: string }[] = [],
+  ) {
+    super(message);
+  }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -14,7 +30,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
   const method = (init.method ?? 'GET').toUpperCase();
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken) headers.set('X-CSRF-Token', csrfToken);
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken)
+    headers.set('X-CSRF-Token', csrfToken);
 
   const response = await fetch(`/api${path}`, {
     ...init,
@@ -30,36 +47,78 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  guestbookAdmin: <T>(route: string, body?: unknown) => request<T>(`/guestbook-admin/${route}`, {cache:'no-store', ...(body === undefined ? {} : {method:'POST',body:JSON.stringify(body)})}),
-  trafficDiagnostics: () => request<TrafficDiagnostics>('/traffic-diagnostics', { cache: 'no-store' }),
+  guestbookAdmin: <T>(route: string, body?: unknown) =>
+    request<T>(`/guestbook-admin/${route}`, {
+      cache: 'no-store',
+      ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+    }),
+  trafficDiagnostics: () =>
+    request<TrafficDiagnostics>('/traffic-diagnostics', { cache: 'no-store' }),
   carriageMap: () => request<CarriageMapDocument>('/carriage-map'),
-  saveCarriageMap: (map: CarriageMapDocument) => request<CarriageMapDocument>('/carriage-map', {method:'PUT', body:JSON.stringify(map)}),
-  session: () => request<{ authenticated: boolean; csrfToken?: string }>('/session').then((result) => { csrfToken = result.csrfToken ?? ''; return result; }),
-  login: (password: string) => request<{ authenticated: boolean; csrfToken?: string }>('/login', { method: 'POST', body: JSON.stringify({ password }) }).then((result) => { csrfToken = result.csrfToken ?? ''; return result; }),
-  logout: () => request<{ authenticated: boolean }>('/logout', { method: 'POST' }).then((result) => { csrfToken = ''; return result; }),
+  saveCarriageMap: (map: CarriageMapDocument) =>
+    request<CarriageMapDocument>('/carriage-map', { method: 'PUT', body: JSON.stringify(map) }),
+  session: () =>
+    request<{ authenticated: boolean; csrfToken?: string }>('/session').then((result) => {
+      csrfToken = result.csrfToken ?? '';
+      return result;
+    }),
+  login: (password: string) =>
+    request<{ authenticated: boolean; csrfToken?: string }>('/login', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    }).then((result) => {
+      csrfToken = result.csrfToken ?? '';
+      return result;
+    }),
+  logout: () =>
+    request<{ authenticated: boolean }>('/logout', { method: 'POST' }).then((result) => {
+      csrfToken = '';
+      return result;
+    }),
   posts: () => request<BlogPost[]>('/posts'),
-  savePost: (post: BlogPost, originalSlug?: string) => request<BlogPost>(originalSlug ? `/posts/${encodeURIComponent(originalSlug)}` : '/posts', { method: originalSlug ? 'PUT' : 'POST', body: JSON.stringify(post) }),
-  deletePost: (slug: string) => request<{ deleted: boolean }>(`/posts/${slug}`, { method: 'DELETE' }),
-  preview: (markdown: string) => request<{ html: string }>('/preview/markdown', { method: 'POST', body: JSON.stringify({ markdown }) }),
+  savePost: (post: BlogPost, originalSlug?: string) =>
+    request<BlogPost>(originalSlug ? `/posts/${encodeURIComponent(originalSlug)}` : '/posts', {
+      method: originalSlug ? 'PUT' : 'POST',
+      body: JSON.stringify(post),
+    }),
+  deletePost: (slug: string) =>
+    request<{ deleted: boolean }>(`/posts/${slug}`, { method: 'DELETE' }),
+  preview: (markdown: string) =>
+    request<{ html: string }>('/preview/markdown', {
+      method: 'POST',
+      body: JSON.stringify({ markdown }),
+    }),
   photos: () => request<PhotoEntry[]>('/photos'),
   uploadPhoto: (file: File) => {
     const body = new FormData();
     body.append('photo', file);
-    return request<{ id: string; url: string; path: string; thumbnailUrl: string; thumbnailPath: string }>('/photos/upload', { method: 'POST', body });
+    return request<{
+      id: string;
+      url: string;
+      path: string;
+      thumbnailUrl: string;
+      thumbnailPath: string;
+    }>('/photos/upload', { method: 'POST', body });
   },
-  prepareAzurePhoto: (url: string, id?: string) => request<PreparedAzurePhotoReference>('/photos/azure', {
-    method: 'POST',
-    body: JSON.stringify({ url, id }),
-  }),
-  savePhotos: (photos: PhotoEntry[]) => request<PhotoEntry[]>('/photos', { method: 'PUT', body: JSON.stringify(photos) }),
+  prepareAzurePhoto: (url: string, id?: string) =>
+    request<PreparedAzurePhotoReference>('/photos/azure', {
+      method: 'POST',
+      body: JSON.stringify({ url, id }),
+    }),
+  savePhotos: (photos: PhotoEntry[]) =>
+    request<PhotoEntry[]>('/photos', { method: 'PUT', body: JSON.stringify(photos) }),
   lab: () => request<LabTool[]>('/lab'),
-  saveLab: (tools: LabTool[]) => request<LabTool[]>('/lab', { method: 'PUT', body: JSON.stringify(tools) }),
+  saveLab: (tools: LabTool[]) =>
+    request<LabTool[]>('/lab', { method: 'PUT', body: JSON.stringify(tools) }),
   friendLinks: () => request<FriendLink[]>('/friend-links'),
-  saveFriendLinks: (links: FriendLink[]) => request<FriendLink[]>('/friend-links', { method: 'PUT', body: JSON.stringify(links) }),
+  saveFriendLinks: (links: FriendLink[]) =>
+    request<FriendLink[]>('/friend-links', { method: 'PUT', body: JSON.stringify(links) }),
   about: () => request<AboutContent>('/about'),
-  saveAbout: (content: AboutContent) => request<AboutContent>('/about', { method: 'PUT', body: JSON.stringify(content) }),
+  saveAbout: (content: AboutContent) =>
+    request<AboutContent>('/about', { method: 'PUT', body: JSON.stringify(content) }),
   publish: () => request<PublishJob>('/publish', { method: 'POST' }),
   publishStatus: () => request<PublishJob>('/publish'),
   releases: () => request<PublishOverview>('/releases'),
-  rollback: (id: string) => request<PublishOverview>(`/releases/${encodeURIComponent(id)}/rollback`, { method: 'POST' }),
+  rollback: (id: string) =>
+    request<PublishOverview>(`/releases/${encodeURIComponent(id)}/rollback`, { method: 'POST' }),
 };

@@ -33,6 +33,7 @@ export type PublishBuildRunner = (onOutput: (chunk: string) => void | Promise<vo
 
 export class PublishService {
   private state = initialState();
+  private persistence: Promise<void> = Promise.resolve();
   private readonly stateDir: string;
   private readonly statePath: string;
   private readonly ready: Promise<void>;
@@ -156,11 +157,17 @@ export class PublishService {
     this.state.releases = [...retained, ...this.state.releases.slice(keep).filter((release) => protectedIds.has(release.id))];
   }
 
-  private async persist(): Promise<void> {
-    await fs.mkdir(this.stateDir, { recursive: true });
-    const tmp = `${this.statePath}.next`;
-    await fs.writeFile(tmp, `${JSON.stringify(this.state, null, 2)}\n`, 'utf8');
-    await fs.rename(tmp, this.statePath);
+  private persist(): Promise<void> {
+    const snapshot = `${JSON.stringify(this.state, null, 2)}\n`;
+    const writing = this.persistence.then(async () => {
+      await fs.mkdir(this.stateDir, { recursive: true });
+      const tmp = `${this.statePath}.next`;
+      await fs.writeFile(tmp, snapshot, 'utf8');
+      await fs.rename(tmp, this.statePath);
+    });
+    // Each caller still receives its own error; later writes can recover.
+    this.persistence = writing.catch(() => {});
+    return writing;
   }
 }
 

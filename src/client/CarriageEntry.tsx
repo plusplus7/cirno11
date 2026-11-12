@@ -1,21 +1,21 @@
-import {startRoom} from './carriage/loading';
-import { useEffect, useState } from "react";
-import type { ComponentType } from "react";
-import type { SiteData } from "../shared/types";
-import { isMobileCarriage } from "../shared/carriageMobile";
+import { startRoom } from './carriage/loading';
+import { useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
+import type { SiteData } from '../shared/types';
+import { isMobileCarriage } from '../shared/carriageMobile';
 
 export default function CarriageEntry({ data }: { data: SiteData }) {
   useEffect(() => {
-    document.documentElement.classList.add("carriage-mode");
+    document.documentElement.classList.add('carriage-mode');
     window.scrollTo(0, 0);
-    return () => document.documentElement.classList.remove("carriage-mode");
+    return () => document.documentElement.classList.remove('carriage-mode');
   }, []);
   const [continueDesktop, setContinueDesktop] = useState(
     () =>
       !isMobileCarriage(
         navigator.userAgent,
         window.innerWidth,
-        window.matchMedia("(pointer: coarse)").matches,
+        window.matchMedia('(pointer: coarse)').matches,
       ),
   );
   const [Scene, setScene] = useState<ComponentType<{ data: SiteData }>>();
@@ -38,14 +38,9 @@ export default function CarriageEntry({ data }: { data: SiteData }) {
   }, [continueDesktop, attempt]);
   if (!continueDesktop)
     return (
-      <section
-        style={{ padding: "24px", maxWidth: 480, margin: "24px auto" }}
-        role="status"
-      >
+      <section style={{ padding: '24px', maxWidth: 480, margin: '24px auto' }} role="status">
         <h1>旅行车厢 · 实验</h1>
-        <p>
-          这节车厢暂时更适合电脑浏览。手机上可以先去旧博客，舒服地读文章和看照片。
-        </p>
+        <p>这节车厢暂时更适合电脑浏览。手机上可以先去旧博客，舒服地读文章和看照片。</p>
         <p>
           <a href="/blog">前往旧博客</a>
         </p>
@@ -58,7 +53,7 @@ export default function CarriageEntry({ data }: { data: SiteData }) {
     return (
       <section role="alert" style={{ padding: 24 }}>
         <h1>车厢暂时未能打开</h1>
-        <button onClick={() => setAttempt((v) => v + 1)}>重试</button>{" "}
+        <button onClick={() => setAttempt((v) => v + 1)}>重试</button>{' '}
         <a href="/blog">前往旧博客</a>
       </section>
     );

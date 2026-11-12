@@ -1,43 +1,30 @@
-import { useEffect, useRef, useState } from "react";
-import { api, ApiError } from "../api";
-import type {
-  GuestPage,
-  GuestThread,
-  GuestMessage,
-} from "../../shared/guestbook";
-import { GuestMessageView } from "./Guestbook";
-export default function GuestbookAdmin({
-  onSessionExpired,
-}: {
-  onSessionExpired: () => void;
-}) {
-  const [page, setPage] = useState<
-      GuestPage<GuestThread> & { enabled?: boolean }
-    >({ items: [] }),
+import { useEffect, useRef, useState } from 'react';
+import { api, ApiError } from '../api';
+import type { GuestPage, GuestThread, GuestMessage } from '../../shared/guestbook';
+import { GuestMessageView } from './Guestbook';
+export default function GuestbookAdmin({ onSessionExpired }: { onSessionExpired: () => void }) {
+  const [page, setPage] = useState<GuestPage<GuestThread> & { enabled?: boolean }>({ items: [] }),
     [reports, setReports] = useState<
       Array<{ messageId: string; threadId: string; createdAt: number }>
     >([]),
-    [error, setError] = useState(""),
+    [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [reply, setReply] = useState<GuestMessage | null>(null),
-    [body, setBody] = useState("");
+    [body, setBody] = useState('');
   const replyKey = useRef(crypto.randomUUID());
   const fail = (e: unknown) => {
-    if (e instanceof ApiError && e.code === "UNAUTHENTICATED")
-      onSessionExpired();
-    setError(e instanceof Error ? e.message : "操作未完成。");
+    if (e instanceof ApiError && e.code === 'UNAUTHENTICATED') onSessionExpired();
+    setError(e instanceof Error ? e.message : '操作未完成。');
   };
   const reload = async (cursor?: string) => {
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      const data = await api.guestbookAdmin<
-        GuestPage<GuestThread> & { enabled: boolean }
-      >("threads" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""));
-      setPage((old) =>
-        cursor ? { ...data, items: [...old.items, ...data.items] } : data,
+      const data = await api.guestbookAdmin<GuestPage<GuestThread> & { enabled: boolean }>(
+        'threads' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''),
       );
-      setReports(await api.guestbookAdmin("reports"));
+      setPage((old) => (cursor ? { ...data, items: [...old.items, ...data.items] } : data));
+      setReports(await api.guestbookAdmin('reports'));
     } catch (e) {
       fail(e);
     } finally {
@@ -49,9 +36,9 @@ export default function GuestbookAdmin({
   }, []);
   const act = async (value: unknown) => {
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      await api.guestbookAdmin("manage", value);
+      await api.guestbookAdmin('manage', value);
       await reload();
     } catch (e) {
       fail(e);
@@ -65,7 +52,7 @@ export default function GuestbookAdmin({
         disabled={busy}
         onClick={() => {
           setReply(m);
-          setBody("");
+          setBody('');
           replyKey.current = crypto.randomUUID();
         }}
       >
@@ -76,8 +63,7 @@ export default function GuestbookAdmin({
           className="danger-action"
           disabled={busy}
           onClick={() => {
-            if (confirm("删除这条留言正文及署名？"))
-              void act({ action: "delete", id: m.id });
+            if (confirm('删除这条留言正文及署名？')) void act({ action: 'delete', id: m.id });
           }}
         >
           删除留言
@@ -88,8 +74,8 @@ export default function GuestbookAdmin({
           className="danger-action"
           disabled={busy}
           onClick={() => {
-            if (confirm("临时封禁此留言来源 7 天？共享网络用户也可能受影响。"))
-              void act({ action: "block", id: m.id });
+            if (confirm('临时封禁此留言来源 7 天？共享网络用户也可能受影响。'))
+              void act({ action: 'block', id: m.id });
           }}
         >
           临时封禁来源
@@ -106,13 +92,11 @@ export default function GuestbookAdmin({
           刷新
         </button>
         <button
-          className={page.enabled ? "danger-action" : undefined}
+          className={page.enabled ? 'danger-action' : undefined}
           disabled={busy || page.enabled === undefined}
-          onClick={() =>
-            void act({ action: "enabled", enabled: !page.enabled })
-          }
+          onClick={() => void act({ action: 'enabled', enabled: !page.enabled })}
         >
-          {page.enabled ? "关闭匿名提交" : "恢复匿名提交"}
+          {page.enabled ? '关闭匿名提交' : '恢复匿名提交'}
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
@@ -122,16 +106,16 @@ export default function GuestbookAdmin({
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
-            setError("");
+            setError('');
             try {
-              await api.guestbookAdmin("reply", {
+              await api.guestbookAdmin('reply', {
                 threadId: reply.threadId,
                 replyTo: reply.id,
                 body,
                 idempotencyKey: replyKey.current,
               });
               setReply(null);
-              setBody("");
+              setBody('');
               await reload();
             } catch (e) {
               fail(e);
@@ -140,7 +124,7 @@ export default function GuestbookAdmin({
             }
           }}
         >
-          <h3>站主回复 {reply.deleted ? "已删除留言" : reply.nickname}</h3>
+          <h3>站主回复 {reply.deleted ? '已删除留言' : reply.nickname}</h3>
           <label htmlFor="owner-reply">回复正文</label>
           <textarea
             id="owner-reply"
@@ -163,20 +147,18 @@ export default function GuestbookAdmin({
       {page.items.map((t) => (
         <article className="guest-thread" key={t.id}>
           <p>
-            {t.hidden ? "已隐藏 · " : ""}
-            {t.articleKey ? t.source?.title || "原文章已不可访问" : "全站留言"}
+            {t.hidden ? '已隐藏 · ' : ''}
+            {t.articleKey ? t.source?.title || '原文章已不可访问' : '全站留言'}
           </p>
           <GuestMessageView message={t.root} />
           {controls(t.root)}
           <AdminReplies thread={t} controls={controls} fail={fail} />
           <button
-            className={t.hidden ? undefined : "danger-action"}
+            className={t.hidden ? undefined : 'danger-action'}
             disabled={busy}
-            onClick={() =>
-              void act({ action: "hide", id: t.id, hidden: !t.hidden })
-            }
+            onClick={() => void act({ action: 'hide', id: t.id, hidden: !t.hidden })}
           >
-            {t.hidden ? "恢复讨论" : "隐藏整帖"}
+            {t.hidden ? '恢复讨论' : '隐藏整帖'}
           </button>
         </article>
       ))}
@@ -188,16 +170,13 @@ export default function GuestbookAdmin({
       <h3>近期举报</h3>
       {!reports.length && <p>暂无举报。</p>}
       {reports.map((r) => (
-        <p key={r.messageId + ":" + r.createdAt}>
-          <a href={`/guestbook?thread=${r.threadId}#message-${r.messageId}`}>
-            查看被举报留言
-          </a>
+        <p key={r.messageId + ':' + r.createdAt}>
+          <a href={`/guestbook?thread=${r.threadId}#message-${r.messageId}`}>查看被举报留言</a>
           <button
             className="danger-action"
             disabled={busy}
             onClick={() => {
-              if (confirm("删除被举报留言？"))
-                void act({ action: "delete", id: r.messageId });
+              if (confirm('删除被举报留言？')) void act({ action: 'delete', id: r.messageId });
             }}
           >
             删除
@@ -205,9 +184,7 @@ export default function GuestbookAdmin({
           <button
             className="danger-action"
             disabled={busy}
-            onClick={() =>
-              void act({ action: "hide", id: r.threadId, hidden: true })
-            }
+            onClick={() => void act({ action: 'hide', id: r.threadId, hidden: true })}
           >
             隐藏整帖
           </button>
@@ -246,7 +223,7 @@ function AdminReplies({
     setBusy(true);
     try {
       const data = await api.guestbookAdmin<GuestPage<GuestMessage>>(
-        "replies?" +
+        'replies?' +
           new URLSearchParams({
             threadId: thread.id,
             ...(loaded && cursor ? { cursor } : {}),
@@ -277,7 +254,7 @@ function AdminReplies({
       </div>
       {((!loaded && thread.replyCount > 3) || (loaded && cursor)) && (
         <button disabled={busy} onClick={() => void load()}>
-          {busy ? "读取中…" : "查看更多回复"}
+          {busy ? '读取中…' : '查看更多回复'}
         </button>
       )}
     </>

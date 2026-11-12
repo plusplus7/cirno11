@@ -1,13 +1,8 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type {
-  GuestConfig,
-  GuestMessage,
-  GuestPage,
-  GuestThread,
-} from "../../shared/guestbook";
-import { guestRequest } from "./api";
-import { loadTurnstile } from "./turnstile";
-import "./guestbook.css";
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import type { GuestConfig, GuestMessage, GuestPage, GuestThread } from '../../shared/guestbook';
+import { guestRequest } from './api';
+import { loadTurnstile } from './turnstile';
+
 export function GuestMessageView({
   message,
   onReply,
@@ -27,24 +22,19 @@ export function GuestMessageView({
             <strong>{message.nickname}</strong>
             {message.owner && <span className="guest-owner">站主 ✓</span>}
             <time dateTime={new Date(message.createdAt).toISOString()}>
-              {new Date(message.createdAt).toLocaleString("zh-CN")}
+              {new Date(message.createdAt).toLocaleString('zh-CN')}
             </time>
           </header>
           {message.replyTo && (
             <p className="guest-reply-to">
-              回复{" "}
-              {message.replyTo.deleted
-                ? "已删除的留言"
-                : message.replyTo.nickname}
+              回复 {message.replyTo.deleted ? '已删除的留言' : message.replyTo.nickname}
             </p>
           )}
           <p className="guest-text">{message.body}</p>
         </>
       )}
       <div className="guest-actions">
-        <a
-          href={`/guestbook?thread=${encodeURIComponent(message.threadId)}#message-${message.id}`}
-        >
+        <a href={`/guestbook?thread=${encodeURIComponent(message.threadId)}#message-${message.id}`}>
           定位讨论
         </a>
         {onReply && (
@@ -61,6 +51,7 @@ export function GuestMessageView({
     </div>
   );
 }
+
 function Composer({
   articleKey,
   reply,
@@ -77,21 +68,20 @@ function Composer({
   const uid = useId(),
     widget = useRef<HTMLDivElement>(null),
     textarea = useRef<HTMLTextAreaElement>(null);
-  const [nickname, setNickname] = useState(""),
-    [body, setBody] = useState(""),
+  const [nickname, setNickname] = useState(''),
+    [body, setBody] = useState(''),
     [touched, setTouched] = useState(false),
-    [token, setToken] = useState(""),
-    [error, setError] = useState(""),
+    [token, setToken] = useState(''),
+    [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [attempt, setAttempt] = useState(0);
   const key = useRef(crypto.randomUUID()),
     widgetId = useRef<string | undefined>(undefined);
-  const context = reply?.id || "";
+  const context = reply?.id || '';
   const previous = useRef(context);
   const reset = useCallback(() => {
-    setToken("");
-    if (widgetId.current && window.turnstile)
-      window.turnstile.reset(widgetId.current);
+    setToken('');
+    if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
   }, []);
   useEffect(() => {
     if (previous.current !== context) {
@@ -103,22 +93,22 @@ function Composer({
   useEffect(() => {
     if (!touched || !config?.enabled || !widget.current) return;
     let disposed = false;
-    setError("");
+    setError('');
     loadTurnstile()
       .then((api) => {
         if (disposed || !widget.current) return;
         widgetId.current = api.render(widget.current, {
           sitekey: config.sitekey,
-          action: "guestbook-submit",
-          appearance: "interaction-only",
+          action: 'guestbook-submit',
+          appearance: 'interaction-only',
           callback: (value: string) => setToken(value),
-          "expired-callback": () => {
-            setToken("");
-            setError("验证已过期，请重新验证。");
+          'expired-callback': () => {
+            setToken('');
+            setError('验证已过期，请重新验证。');
           },
-          "error-callback": () => {
-            setToken("");
-            setError("验证服务未能连接，请重试。");
+          'error-callback': () => {
+            setToken('');
+            setError('验证服务未能连接，请重试。');
           },
         });
       })
@@ -127,7 +117,7 @@ function Composer({
       });
     return () => {
       disposed = true;
-      setToken("");
+      setToken('');
       if (widgetId.current) {
         window.turnstile?.remove(widgetId.current);
         widgetId.current = undefined;
@@ -142,34 +132,27 @@ function Composer({
         e.preventDefault();
         if (busy || !token || !config?.enabled) return;
         setBusy(true);
-        setError("");
+        setError('');
         try {
-          await guestRequest(
-            reply ? `/threads/${reply.threadId}/replies` : "/threads",
-            {
-              nickname,
-              body,
-              token,
-              idempotencyKey: key.current,
-              ...(reply
-                ? { replyTo: reply.id }
-                : articleKey
-                  ? { articleKey }
-                  : {}),
-            },
-          );
-          setBody("");
+          await guestRequest(reply ? `/threads/${reply.threadId}/replies` : '/threads', {
+            nickname,
+            body,
+            token,
+            idempotencyKey: key.current,
+            ...(reply ? { replyTo: reply.id } : articleKey ? { articleKey } : {}),
+          });
+          setBody('');
           key.current = crypto.randomUUID();
           onSent();
         } catch (e) {
-          setError(e instanceof Error ? e.message : "提交失败，请重试。");
+          setError(e instanceof Error ? e.message : '提交失败，请重试。');
         } finally {
           setBusy(false);
           reset();
         }
       }}
     >
-      {reply && <h3>回复 {reply.deleted ? "已删除的留言" : reply.nickname}</h3>}
+      {reply && <h3>回复 {reply.deleted ? '已删除的留言' : reply.nickname}</h3>}
       <label className="sr-only" htmlFor={`${uid}-body`}>
         留言
       </label>
@@ -193,9 +176,7 @@ function Composer({
         {[...body].length} / 1000 字
       </p>
       <div ref={widget} />
-      {!config?.enabled && (
-        <p role="status">留言提交暂不可用，已有讨论仍可阅读。</p>
-      )}
+      {!config?.enabled && <p role="status">留言提交暂不可用，已有讨论仍可阅读。</p>}
       {error && <p role="alert">{error} 草稿已保留。</p>}
       <div className="guest-form-actions">
         <div className="guest-submit-row">
@@ -228,15 +209,11 @@ function Composer({
               [...nickname.trim()].length > 30
             }
           >
-            {busy ? "正在提交…" : "发表留言"}
+            {busy ? '正在提交…' : '发表留言'}
           </button>
         </div>
         {touched && config?.enabled && (!token || Boolean(error)) && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setAttempt((a) => a + 1)}
-          >
+          <button type="button" disabled={busy} onClick={() => setAttempt((a) => a + 1)}>
             重新验证
           </button>
         )}
@@ -248,12 +225,12 @@ function Composer({
       </div>
       <span role="status" className="guest-muted">
         {busy
-          ? "正在提交"
+          ? '正在提交'
           : token
-            ? "验证已完成，可以发表"
+            ? '验证已完成，可以发表'
             : touched && config?.enabled
-              ? "正在等待验证"
-              : ""}
+              ? '正在等待验证'
+              : ''}
       </span>
     </form>
   );
@@ -272,13 +249,13 @@ function Discussion({
   const [replies, setReplies] = useState(thread.replies),
     [cursor, setCursor] = useState<string>(),
     [loaded, setLoaded] = useState(false),
-    [error, setError] = useState(""),
+    [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   const generation = useRef(0);
   useEffect(() => {
     generation.current++;
     setBusy(false);
-    setError("");
+    setError('');
     setReplies(thread.replies);
     setLoaded(false);
     setCursor(undefined);
@@ -289,7 +266,7 @@ function Discussion({
   const load = async () => {
     const current = ++generation.current;
     setBusy(true);
-    setError("");
+    setError('');
     try {
       const p = await guestRequest<GuestPage<GuestMessage>>(
         `/threads/${thread.id}/replies?${new URLSearchParams({ ...(loaded && cursor ? { cursor } : {}), ...(focusMessage && !loaded ? { around: focusMessage } : {}) })}`,
@@ -312,9 +289,7 @@ function Discussion({
   }, [focusMessage, thread]);
   useEffect(() => {
     if (focusMessage)
-      document
-        .getElementById(`message-${focusMessage}`)
-        ?.scrollIntoView({ block: "center" });
+      document.getElementById(`message-${focusMessage}`)?.scrollIntoView({ block: 'center' });
   }, [replies, focusMessage]);
   return (
     <article className="guest-thread" id={`discussion-${thread.id}`}>
@@ -323,39 +298,21 @@ function Discussion({
           {thread.source ? (
             <a href={thread.source.href}>来自《{thread.source.title}》</a>
           ) : (
-            "原文章已不可访问"
+            '原文章已不可访问'
           )}
         </p>
       )}
-      <GuestMessageView
-        message={thread.root}
-        onReply={onReply}
-        onReport={onReport}
-      />
+      <GuestMessageView message={thread.root} onReply={onReply} onReport={onReport} />
       {replies.length > 0 && (
         <div className="guest-replies">
           {replies.map((m) => (
-            <GuestMessageView
-              key={m.id}
-              message={m}
-              onReply={onReply}
-              onReport={onReport}
-            />
+            <GuestMessageView key={m.id} message={m} onReply={onReply} onReport={onReport} />
           ))}
         </div>
       )}
       {((!loaded && thread.replyCount > 3) || (loaded && cursor)) && (
-        <button
-          className="guest-more"
-          type="button"
-          disabled={busy}
-          onClick={() => void load()}
-        >
-          {busy
-            ? "正在读取…"
-            : loaded
-              ? "更多回复"
-              : `展开 ${thread.replyCount} 条回复`}
+        <button className="guest-more" type="button" disabled={busy} onClick={() => void load()}>
+          {busy ? '正在读取…' : loaded ? '更多回复' : `展开 ${thread.replyCount} 条回复`}
         </button>
       )}
       {error && (
@@ -371,35 +328,33 @@ export default function Guestbook({ articleKey }: { articleKey?: string }) {
   const [page, setPage] = useState<GuestPage<GuestThread>>({ items: [] }),
     [config, setConfig] = useState<GuestConfig | null>(null),
     [reply, setReply] = useState<GuestMessage | null>(null),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
     [attempt, setAttempt] = useState(0);
   const form = useRef<HTMLDivElement>(null);
   const request = useRef(0);
   const params =
-      typeof window === "undefined"
+      typeof window === 'undefined'
         ? new URLSearchParams()
         : new URLSearchParams(window.location.search),
-    threadId = articleKey ? null : params.get("thread");
+    threadId = articleKey ? null : params.get('thread');
   const focusMessage =
-    typeof window === "undefined"
+    typeof window === 'undefined'
       ? undefined
       : window.location.hash.match(/^#message-([a-f0-9-]{36})$/)?.[1];
   const reload = useCallback(
     async (more = false) => {
       const generation = ++request.current;
       setBusy(true);
-      setError("");
+      setError('');
       try {
         const suffix = threadId
           ? `/threads/${encodeURIComponent(threadId)}`
           : `/threads?${new URLSearchParams({ ...(articleKey ? { article: articleKey } : {}), ...(more && page.nextCursor ? { cursor: page.nextCursor } : {}) })}`;
         const next = await guestRequest<GuestPage<GuestThread>>(suffix);
         if (generation !== request.current) return;
-        setPage((old) =>
-          more ? { ...next, items: [...old.items, ...next.items] } : next,
-        );
+        setPage((old) => (more ? { ...next, items: [...old.items, ...next.items] } : next));
       } catch (e) {
         if (generation === request.current) {
           setPage({ items: [] });
@@ -413,7 +368,7 @@ export default function Guestbook({ articleKey }: { articleKey?: string }) {
   );
   useEffect(() => {
     void reload();
-    guestRequest<GuestConfig>("/config")
+    guestRequest<GuestConfig>('/config')
       .then(setConfig)
       .catch(() => setConfig(null));
     return () => {
@@ -426,26 +381,26 @@ export default function Guestbook({ articleKey }: { articleKey?: string }) {
       if (Date.now() - last < 30000) return;
       last = Date.now();
       void reload();
-      guestRequest<GuestConfig>("/config")
+      guestRequest<GuestConfig>('/config')
         .then(setConfig)
         .catch(() => {});
     };
-    window.addEventListener("focus", focus);
-    return () => window.removeEventListener("focus", focus);
+    window.addEventListener('focus', focus);
+    return () => window.removeEventListener('focus', focus);
   }, [reload]);
   const report = async (m: GuestMessage) => {
-    if (!window.confirm("确认举报这条留言？")) return;
+    if (!window.confirm('确认举报这条留言？')) return;
     try {
-      await guestRequest("/reports", { messageId: m.id });
-      setNotice("举报已收到，将由站主处理。");
+      await guestRequest('/reports', { messageId: m.id });
+      setNotice('举报已收到，将由站主处理。');
     } catch (e) {
       setNotice((e as Error).message);
     }
   };
   return (
     <section
-      className={`guestbook ${articleKey ? "guestbook-article" : "page"}`}
-      aria-label={articleKey ? "文章留言" : "全站留言板"}
+      className={`guestbook ${articleKey ? 'guestbook-article' : 'page'}`}
+      aria-label={articleKey ? '文章留言' : '全站留言板'}
     >
       <header className="guest-heading">
         {articleKey ? (
@@ -457,11 +412,7 @@ export default function Guestbook({ articleKey }: { articleKey?: string }) {
             <p>读到这里，留一句话吧。</p>
           </>
         )}
-        {!articleKey && (
-          <p className="guest-muted">
-            关于文章的讨论与路过的问候，都留在这里。
-          </p>
-        )}
+        {!articleKey && <p className="guest-muted">关于文章的讨论与路过的问候，都留在这里。</p>}
         {articleKey ? (
           <a href="/guestbook">看看全站留言 →</a>
         ) : (
@@ -476,7 +427,7 @@ export default function Guestbook({ articleKey }: { articleKey?: string }) {
           onCancel={() => setReply(null)}
           onSent={() => {
             setReply(null);
-            setNotice("留言已发表。");
+            setNotice('留言已发表。');
             void reload();
           }}
         />
@@ -500,7 +451,7 @@ export default function Guestbook({ articleKey }: { articleKey?: string }) {
             focusMessage={focusMessage}
             onReply={(m) => {
               setReply(m);
-              form.current?.scrollIntoView({ block: "center" });
+              form.current?.scrollIntoView({ block: 'center' });
             }}
             onReport={(m) => void report(m)}
           />

@@ -31,10 +31,18 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', updateProgress);
 
-    const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]?.target.id) setActiveId(visible[0].target.id);
-    }, { rootMargin: '-18% 0px -68% 0px' });
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? undefined
+        : new IntersectionObserver(
+            (entries) => {
+              const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+              if (visible[0]?.target.id) setActiveId(visible[0].target.id);
+            },
+            { rootMargin: '-18% 0px -68% 0px' },
+          );
     post.headings.forEach((heading) => {
       const element = root.querySelector<HTMLElement>(`#${CSS.escape(heading.id)}`);
       if (element) observer?.observe(element);
@@ -86,7 +94,10 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     });
 
     const hashId = decodeURIComponent(window.location.hash.slice(1));
-    if (hashId) requestAnimationFrame(() => root.querySelector<HTMLElement>(`#${CSS.escape(hashId)}`)?.focus({ preventScroll: false }));
+    if (hashId)
+      requestAnimationFrame(() =>
+        root.querySelector<HTMLElement>(`#${CSS.escape(hashId)}`)?.focus({ preventScroll: false }),
+      );
 
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -108,12 +119,19 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setFocusedImage(undefined);
       if (event.key === 'Tab') {
-        const controls = dialogRef.current?.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])');
+        const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button, [href], [tabindex]:not([tabindex="-1"])',
+        );
         if (!controls?.length) return;
         const first = controls[0];
         const last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', keydown);
@@ -127,8 +145,15 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
   const navigateHeading = (id: string) => {
     const heading = bodyRef.current?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
     if (!heading) return;
-    window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}#${encodeURIComponent(id)}`);
-    heading.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    window.history.replaceState(
+      {},
+      '',
+      `${window.location.pathname}${window.location.search}#${encodeURIComponent(id)}`,
+    );
+    heading.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
     heading.focus({ preventScroll: true });
     setActiveId(id);
   };
@@ -143,24 +168,98 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     }
   };
 
-  const outline = <ol>{post.headings.map((heading) => <li className={`outline-level-${heading.level} ${activeId === heading.id ? 'active' : ''}`} key={heading.id}><button onClick={() => navigateHeading(heading.id)}>{heading.text}</button><button className="copy-heading-link" aria-label={`复制章节链接：${heading.text}`} onClick={() => void copyHeading(heading.id)}>#</button></li>)}</ol>;
+  const outline = (
+    <ol>
+      {post.headings.map((heading) => (
+        <li
+          className={`outline-level-${heading.level} ${activeId === heading.id ? 'active' : ''}`}
+          key={heading.id}
+        >
+          <button onClick={() => navigateHeading(heading.id)}>{heading.text}</button>
+          <button
+            className="copy-heading-link"
+            aria-label={`复制章节链接：${heading.text}`}
+            onClick={() => void copyHeading(heading.id)}
+          >
+            #
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
 
-  return <>
-    <div className="reading-progress" role="progressbar" aria-label="文章阅读进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><span style={{ width: `${progress}%` }} /></div>
-    <p className="article-reading-meta">约 {post.readingMinutes} 分钟 · {post.wordCount.toLocaleString()} 字</p>
-    {post.headings.length > 0 && <details className="article-outline-mobile"><summary>文章目录</summary>{outline}</details>}
-    <div className={`article-reading-layout ${post.headings.length ? '' : 'without-outline'}`}>
-      {post.headings.length > 0 && <div className={`article-outline-edge ${outlineOpen ? 'is-open' : ''}`}
-        onMouseEnter={() => setOutlineOpen(true)} onMouseMove={() => setOutlineOpen(true)} onMouseLeave={() => setOutlineOpen(false)}>
-        <button className="article-outline-toggle" type="button" aria-label="展开文章目录" aria-expanded={outlineOpen} aria-controls="article-desktop-outline" onClick={() => setOutlineOpen(true)}>目录</button>
-        <nav id="article-desktop-outline" className="article-outline" aria-label="文章目录"><p>文章目录</p>{outline}</nav>
-      </div>}
-      <div ref={bodyRef} className="article-body" dangerouslySetInnerHTML={bodyMarkup} />
-    </div>
-    <p className="sr-status" aria-live="polite">{message}</p>
-    {focusedImage && <div className="article-image-dialog" role="dialog" aria-modal="true" aria-label={focusedImage.alt} ref={dialogRef} tabIndex={-1} onMouseDown={(event) => { if (event.target === event.currentTarget) setFocusedImage(undefined); }}>
-      <button className="image-dialog-close" type="button" onClick={() => setFocusedImage(undefined)}>关闭</button>
-      <img src={focusedImage.src} alt={focusedImage.alt} />
-    </div>}
-  </>;
+  return (
+    <>
+      <div
+        className="reading-progress"
+        role="progressbar"
+        aria-label="文章阅读进度"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress)}
+      >
+        <span style={{ width: `${progress}%` }} />
+      </div>
+      <p className="article-reading-meta">
+        约 {post.readingMinutes} 分钟 · {post.wordCount.toLocaleString()} 字
+      </p>
+      {post.headings.length > 0 && (
+        <details className="article-outline-mobile">
+          <summary>文章目录</summary>
+          {outline}
+        </details>
+      )}
+      <div className={`article-reading-layout ${post.headings.length ? '' : 'without-outline'}`}>
+        {post.headings.length > 0 && (
+          <div
+            className={`article-outline-edge ${outlineOpen ? 'is-open' : ''}`}
+            onMouseEnter={() => setOutlineOpen(true)}
+            onMouseMove={() => setOutlineOpen(true)}
+            onMouseLeave={() => setOutlineOpen(false)}
+          >
+            <button
+              className="article-outline-toggle"
+              type="button"
+              aria-label="展开文章目录"
+              aria-expanded={outlineOpen}
+              aria-controls="article-desktop-outline"
+              onClick={() => setOutlineOpen(true)}
+            >
+              目录
+            </button>
+            <nav id="article-desktop-outline" className="article-outline" aria-label="文章目录">
+              <p>文章目录</p>
+              {outline}
+            </nav>
+          </div>
+        )}
+        <div ref={bodyRef} className="article-body" dangerouslySetInnerHTML={bodyMarkup} />
+      </div>
+      <p className="sr-status" aria-live="polite">
+        {message}
+      </p>
+      {focusedImage && (
+        <div
+          className="article-image-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-label={focusedImage.alt}
+          ref={dialogRef}
+          tabIndex={-1}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setFocusedImage(undefined);
+          }}
+        >
+          <button
+            className="image-dialog-close"
+            type="button"
+            onClick={() => setFocusedImage(undefined)}
+          >
+            关闭
+          </button>
+          <img src={focusedImage.src} alt={focusedImage.alt} />
+        </div>
+      )}
+    </>
+  );
 }

@@ -53,7 +53,9 @@ const rootMarkdownFiles = tree.tree.filter(
   (entry) => entry.type === 'blob' && entry.path.endsWith('.md') && !entry.path.includes('/'),
 );
 const existingPostPaths = new Set(
-  tree.tree.filter((entry) => entry.type === 'blob' && entry.path.startsWith('posts/')).map((entry) => entry.path),
+  tree.tree
+    .filter((entry) => entry.type === 'blob' && entry.path.startsWith('posts/'))
+    .map((entry) => entry.path),
 );
 
 if (rootMarkdownFiles.length === 0) {
@@ -61,28 +63,33 @@ if (rootMarkdownFiles.length === 0) {
   process.exit(0);
 }
 
-const changes = await Promise.all(rootMarkdownFiles.map(async (entry) => {
-  const targetPath = `posts/${entry.path}`;
-  if (existingPostPaths.has(targetPath) && !overwrite) {
-    throw new Error(`${targetPath} already exists. Re-run with --overwrite if that is intended.`);
-  }
+const changes = await Promise.all(
+  rootMarkdownFiles.map(async (entry) => {
+    const targetPath = `posts/${entry.path}`;
+    if (existingPostPaths.has(targetPath) && !overwrite) {
+      throw new Error(`${targetPath} already exists. Re-run with --overwrite if that is intended.`);
+    }
 
-  const source = await readBlob(entry.sha);
-  const { content, addedFields } = normalizePost(entry.path, source);
-  return {
-    sourcePath: entry.path,
-    targetPath,
-    sourceSha: entry.sha,
-    content,
-    addedFields,
-  };
-}));
+    const source = await readBlob(entry.sha);
+    const { content, addedFields } = normalizePost(entry.path, source);
+    return {
+      sourcePath: entry.path,
+      targetPath,
+      sourceSha: entry.sha,
+      content,
+      addedFields,
+    };
+  }),
+);
 
 console.log(`Repository: ${owner}/${repo}#${branch}`);
 console.log(`Mode: ${apply ? 'apply' : 'dry-run'}`);
 console.log(`Root Markdown files: ${changes.length}`);
 for (const change of changes) {
-  const fields = change.addedFields.length > 0 ? ` add ${change.addedFields.join(',')}` : ' no frontmatter additions';
+  const fields =
+    change.addedFields.length > 0
+      ? ` add ${change.addedFields.join(',')}`
+      : ' no frontmatter additions';
   console.log(`- ${change.sourcePath} -> ${change.targetPath};${fields}`);
 }
 
@@ -130,7 +137,10 @@ await request(`/git/refs/heads/${branch}`, {
 
 console.log(`Migration commit created: ${newCommit.sha}`);
 
-function normalizePost(filePath: string, source: string): { content: string; addedFields: string[] } {
+function normalizePost(
+  filePath: string,
+  source: string,
+): { content: string; addedFields: string[] } {
   const parsed = matter(source);
   const data = { ...parsed.data } as Record<string, unknown>;
   const addedFields: string[] = [];
@@ -198,7 +208,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
 
   if (!response.ok) {
-    throw new Error(`GitHub API ${init.method ?? 'GET'} ${path} failed with ${response.status}: ${await response.text()}`);
+    throw new Error(
+      `GitHub API ${init.method ?? 'GET'} ${path} failed with ${response.status}: ${await response.text()}`,
+    );
   }
 
   return (await response.json()) as T;

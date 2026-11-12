@@ -105,3 +105,15 @@ Reading-radio experimental route, test boundaries and local startup: [READING_RA
 ## Guestbook
 
 See [GUESTBOOK.md](GUESTBOOK.md) for Node22/native ABI, tests, real API/SQLite browser harness and Postman simulation commands. Run `npm run qa:guestbook` against its isolated full-content build; screenshots/results use `output/guestbook/`. CAPTCHA UI/Siteverify stand-ins establish local caller behavior only; real token success/replay, hostname, phone/domestic network acceptance remain a separate gate. Kernel/ingress verification: [GUESTBOOK_OPERATIONS.md](GUESTBOOK_OPERATIONS.md).
+
+## Refactor verification groups
+
+Use the supported Node22 runtime. `npm run qa:base` checks formatting, types and unit tests; `npm run qa:static` builds static output and exercises isolated preview publish/rollback. Run static and public-preview builds sequentially because they share output. `npm run qa:ops` runs local Python tests; platform skips remain explicit and do not establish production behavior.
+
+`npm run qa:public` and `npm run qa:experiments` require a ready full-content `QA_BASE_URL`. For private, reproducible replay set `QA_FROZEN_BUILD=<frozen-lossless-build>` and optionally `QA_FIXTURE_CACHE=<private-original-media-cache>`; the runner creates a loopback proxy and closes it afterward. Missing media fails the group. Existing script arguments/assertions remain applicable. A missing prerequisite exits2 with NOT RUN; a failed child stops the group and propagates failure. Reports are private under `output/qa-groups/`.
+
+`GUESTBOOK_SIMULATION_URL=<local-turnstile-simulation> npm run qa:guestbook:all` requires full dist output and the existing `postman/simulations/guestbook` simulation documented in GUESTBOOK.md. It uses isolated real HTTP/SQLite state; it does not validate production credentials or live Turnstile.
+
+`node scripts/qa-client-refactor.mjs --build=<candidate> --baseline=<baseline> --out=<new-private-directory>` compares computed styles at1440/768/390px and CSS layout zoom1/2, then exercises public navigation/static-body fallback and owner form/state interactions. Layout zoom is recorded separately from native browser-toolbar zoom.
+
+For deterministic local browser replay, `QA_BROWSER_CHANNEL=chromium` explicitly selects the bundled Chromium even for legacy scripts whose default is Chrome. Defaults remain unchanged when the variable is absent. Overlapping map points are tested with an actual pointer hit on a visible target-owned pixel; focus tooltip dismissal and map close are separate Escape actions. Loading-recovery validates all identities from the actual frozen map instead of a historical fixed count.

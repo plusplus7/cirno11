@@ -14,7 +14,9 @@ function sas(blob = 'photo.jpg', signature = 'fake-signature') {
 async function image(background = '#6aa6a0') {
   return await sharp({
     create: { width: 1200, height: 900, channels: 3, background },
-  }).jpeg().toBuffer();
+  })
+    .jpeg()
+    .toBuffer();
 }
 
 function imageResponse(data: Buffer, status = 200) {
@@ -27,7 +29,10 @@ function imageResponse(data: Buffer, status = 200) {
   });
 }
 
-function photo(imageUrl: string, thumbnailUrl = '/media/photos/thumbnails/azure-photo.webp'): PhotoEntry {
+function photo(
+  imageUrl: string,
+  thumbnailUrl = '/media/photos/thumbnails/azure-photo.webp',
+): PhotoEntry {
   return {
     id: 'azure-photo',
     title: 'Azure',
@@ -79,16 +84,23 @@ describe('AzurePhotoService', () => {
       },
     });
 
-    const rotated = await service.prepare({ url: sas('photo.jpg', 'rotated'), existing: photo(sas()) });
+    const rotated = await service.prepare({
+      url: sas('photo.jpg', 'rotated'),
+      existing: photo(sas()),
+    });
     expect(rotated.id).toBe('azure-photo');
     expect(rotated.reusedThumbnail).toBe(true);
     expect(methods).toEqual(['HEAD']);
-    expect(await fs.readFile(path.join(root, storage.thumbnailPath('azure-photo')))).toEqual(before);
+    expect(await fs.readFile(path.join(root, storage.thumbnailPath('azure-photo')))).toEqual(
+      before,
+    );
 
     const replaced = await service.prepare({ url: sas('replacement.jpg'), existing: photo(sas()) });
     expect(replaced.reusedThumbnail).toBe(false);
     expect(methods).toEqual(['HEAD', 'GET']);
-    expect(await fs.readFile(path.join(root, storage.thumbnailPath('azure-photo')))).not.toEqual(before);
+    expect(await fs.readFile(path.join(root, storage.thumbnailPath('azure-photo')))).not.toEqual(
+      before,
+    );
   });
 
   it('enforces streamed byte limits and redacts failures', async () => {
@@ -97,13 +109,17 @@ describe('AzurePhotoService', () => {
     const secret = 'must-not-leak';
     const service = new AzurePhotoService(storage, {
       maxBytes: 10,
-      fetcher: async () => new Response(new Uint8Array(20), {
-        status: 200,
-        headers: { 'content-type': 'image/jpeg' },
-      }),
+      fetcher: async () =>
+        new Response(new Uint8Array(20), {
+          status: 200,
+          headers: { 'content-type': 'image/jpeg' },
+        }),
     });
 
-    await expect(service.prepare({ url: sas('large.jpg', secret) })).rejects.toMatchObject({ code: 'AZURE_PHOTO_TOO_LARGE', status: 413 });
+    await expect(service.prepare({ url: sas('large.jpg', secret) })).rejects.toMatchObject({
+      code: 'AZURE_PHOTO_TOO_LARGE',
+      status: 413,
+    });
     try {
       await service.prepare({ url: sas('large.jpg', secret) });
     } catch (error) {
@@ -117,16 +133,20 @@ describe('AzurePhotoService', () => {
     const storage = new LocalMediaStorage(root, '/media');
     const service = new AzurePhotoService(storage, {
       timeoutMs: 5,
-      fetcher: async (_input, init) => new Response(new ReadableStream<Uint8Array>({
-        start(controller) {
-          init?.signal?.addEventListener('abort', () => {
-            controller.error(new DOMException('Aborted', 'AbortError'));
-          });
-        },
-      }), {
-        status: 200,
-        headers: { 'content-type': 'image/jpeg' },
-      }),
+      fetcher: async (_input, init) =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              init?.signal?.addEventListener('abort', () => {
+                controller.error(new DOMException('Aborted', 'AbortError'));
+              });
+            },
+          }),
+          {
+            status: 200,
+            headers: { 'content-type': 'image/jpeg' },
+          },
+        ),
     });
 
     await expect(service.prepare({ url: sas('slow.jpg') })).rejects.toMatchObject({
@@ -149,7 +169,11 @@ describe('AzurePhotoService', () => {
     });
     const entries = [
       { ...photo(sas('existing.jpg'), '/media/photos/thumbnails/existing.webp'), id: 'existing' },
-      { ...photo(sas('missing.jpg')), id: 'missing', thumbnailUrl: '/media/photos/thumbnails/missing.webp' },
+      {
+        ...photo(sas('missing.jpg')),
+        id: 'missing',
+        thumbnailUrl: '/media/photos/thumbnails/missing.webp',
+      },
     ];
 
     const ensured = await service.ensurePublished(entries, 2);

@@ -24,8 +24,12 @@ if (!matches.length) {
   console.log(`Migrate Lab entry ${matches[0].id} to ${target}`);
   if (process.argv.includes('--apply')) {
     const backupPath = process.env.LAB_MIGRATION_BACKUP;
-    if (!backupPath) throw new Error('Set LAB_MIGRATION_BACKUP to a new backup file before applying');
-    await fs.writeFile(backupPath, `${JSON.stringify(tools, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+    if (!backupPath)
+      throw new Error('Set LAB_MIGRATION_BACKUP to a new backup file before applying');
+    await fs.writeFile(backupPath, `${JSON.stringify(tools, null, 2)}\n`, {
+      flag: 'wx',
+      mode: 0o600,
+    });
     await store.saveLabTools(migrated);
     console.log('Saved migrated Lab entry; original metadata backed up');
   } else {

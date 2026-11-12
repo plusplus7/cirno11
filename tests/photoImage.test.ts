@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { PhotoEntry } from '../src/shared/types';
-import { focusedPhotoUrl, initialPhotoImageStage, nextPhotoImageStage, photoImageSource } from '../src/client/photoImage';
+import {
+  focusedPhotoUrl,
+  initialPhotoImageStage,
+  nextPhotoImageStage,
+  photoImageSource,
+} from '../src/client/photoImage';
 
 function photo(overrides: Partial<PhotoEntry> = {}): PhotoEntry {
   return {

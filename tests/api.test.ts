@@ -10,7 +10,11 @@ import type { MediaStorage } from '../src/server/media/mediaStorage';
 import { LocalMediaStorage } from '../src/server/media/localMediaStorage';
 import { AzurePhotoService } from '../src/server/media/azurePhotoService';
 import { FileContentStore } from '../src/server/content/fileContentStore';
-import { prepareAzurePhotoReference, PhotoUploadError, storeUploadedPhoto } from '../src/server/routes/adminRoutes';
+import {
+  prepareAzurePhotoReference,
+  PhotoUploadError,
+  storeUploadedPhoto,
+} from '../src/server/routes/adminRoutes';
 import { isFriendLinkArray, isLabToolArray, normalizeLabTools } from '../src/shared/types';
 
 const config: AppConfig = {
@@ -59,7 +63,9 @@ describe('admin API authentication', () => {
 
   it('accepts valid owner session cookies', () => {
     const token = createSessionToken(config);
-    const request = { headers: { cookie: `cirno11_session=${encodeURIComponent(token)}` } } as Request;
+    const request = {
+      headers: { cookie: `cirno11_session=${encodeURIComponent(token)}` },
+    } as Request;
 
     expect(hasOwnerSession(request, config)).toBe(true);
   });
@@ -67,39 +73,43 @@ describe('admin API authentication', () => {
 
 describe('lab metadata validation', () => {
   it('accepts valid lab tool arrays', () => {
-    expect(isLabToolArray([
-      {
-        id: 'tool',
-        name: 'Tool',
-        description: 'Useful tool',
-        imageUrl: '/tool.png',
-        kind: 'external',
-        url: 'https://example.com',
-        enabled: true,
-      },
-      {
-        id: 'page',
-        name: 'Page',
-        description: 'Markdown page',
-        imageUrl: '/page.png',
-        kind: 'page',
-        body: '# Hello',
-        enabled: true,
-      },
-    ])).toBe(true);
+    expect(
+      isLabToolArray([
+        {
+          id: 'tool',
+          name: 'Tool',
+          description: 'Useful tool',
+          imageUrl: '/tool.png',
+          kind: 'external',
+          url: 'https://example.com',
+          enabled: true,
+        },
+        {
+          id: 'page',
+          name: 'Page',
+          description: 'Markdown page',
+          imageUrl: '/page.png',
+          kind: 'page',
+          body: '# Hello',
+          enabled: true,
+        },
+      ]),
+    ).toBe(true);
   });
 
   it('normalizes legacy lab metadata without descriptions', () => {
-    expect(normalizeLabTools([
-      {
-        id: 'legacy',
-        name: 'Legacy Tool',
-        imageUrl: '/legacy.png',
-        kind: 'internal',
-        route: '/tools/legacy',
-        enabled: true,
-      },
-    ])).toEqual([
+    expect(
+      normalizeLabTools([
+        {
+          id: 'legacy',
+          name: 'Legacy Tool',
+          imageUrl: '/legacy.png',
+          kind: 'internal',
+          route: '/tools/legacy',
+          enabled: true,
+        },
+      ]),
+    ).toEqual([
       {
         id: 'legacy',
         name: 'Legacy Tool',
@@ -119,26 +129,30 @@ describe('lab metadata validation', () => {
 
 describe('friend link metadata validation', () => {
   it('accepts valid friend link arrays', () => {
-    expect(isFriendLinkArray([
-      {
-        id: 'friend',
-        name: 'Friend Site',
-        url: 'https://example.com',
-        avatarUrl: 'https://example.com/avatar.png',
-        enabled: true,
-      },
-    ])).toBe(true);
+    expect(
+      isFriendLinkArray([
+        {
+          id: 'friend',
+          name: 'Friend Site',
+          url: 'https://example.com',
+          avatarUrl: 'https://example.com/avatar.png',
+          enabled: true,
+        },
+      ]),
+    ).toBe(true);
   });
 
   it('rejects invalid friend link metadata', () => {
-    expect(isFriendLinkArray([
-      {
-        id: 'friend',
-        name: 'Friend Site',
-        url: 'https://example.com',
-        enabled: true,
-      },
-    ])).toBe(false);
+    expect(
+      isFriendLinkArray([
+        {
+          id: 'friend',
+          name: 'Friend Site',
+          url: 'https://example.com',
+          enabled: true,
+        },
+      ]),
+    ).toBe(false);
   });
 });
 
@@ -159,23 +173,29 @@ describe('photo upload API', () => {
       thumbnailPath: (id) => `photos/thumbnails/${id}.webp`,
       thumbnailUrl: (id) => `/media/photos/thumbnails/${id}.webp`,
       hasThumbnail: async () => false,
-      storeThumbnail: async (id) => ({ thumbnailPath: `photos/thumbnails/${id}.webp`, thumbnailUrl: `/media/photos/thumbnails/${id}.webp` }),
+      storeThumbnail: async (id) => ({
+        thumbnailPath: `photos/thumbnails/${id}.webp`,
+        thumbnailUrl: `/media/photos/thumbnails/${id}.webp`,
+      }),
       resolveUrl: (idOrPath) => `/media/${idOrPath}`,
       delete: async () => undefined,
     };
 
-    const result = await storeUploadedPhoto({
-      fieldname: 'photo',
-      originalname: 'sample.jpg',
-      encoding: '7bit',
-      mimetype: 'image/jpeg',
-      size: Buffer.byteLength('image-bytes'),
-      buffer: Buffer.from('image-bytes'),
-      destination: '',
-      filename: '',
-      path: '',
-      stream: undefined as never,
-    }, mediaStorage);
+    const result = await storeUploadedPhoto(
+      {
+        fieldname: 'photo',
+        originalname: 'sample.jpg',
+        encoding: '7bit',
+        mimetype: 'image/jpeg',
+        size: Buffer.byteLength('image-bytes'),
+        buffer: Buffer.from('image-bytes'),
+        destination: '',
+        filename: '',
+        path: '',
+        stream: undefined as never,
+      },
+      mediaStorage,
+    );
 
     expect(result).toEqual({
       id: 'photo-id',
@@ -197,7 +217,10 @@ describe('photo upload API', () => {
       thumbnailPath: (id) => `photos/thumbnails/${id}.webp`,
       thumbnailUrl: (id) => `/media/photos/thumbnails/${id}.webp`,
       hasThumbnail: async () => false,
-      storeThumbnail: async (id) => ({ thumbnailPath: `photos/thumbnails/${id}.webp`, thumbnailUrl: `/media/photos/thumbnails/${id}.webp` }),
+      storeThumbnail: async (id) => ({
+        thumbnailPath: `photos/thumbnails/${id}.webp`,
+        thumbnailUrl: `/media/photos/thumbnails/${id}.webp`,
+      }),
       resolveUrl: (idOrPath) => `/media/${idOrPath}`,
       delete: async () => undefined,
     };
@@ -215,16 +238,24 @@ describe('photo upload API', () => {
     const mediaStorage = new LocalMediaStorage(path.join(root, 'media'), '/media');
     const data = await sharp({
       create: { width: 16, height: 16, channels: 3, background: '#abcdef' },
-    }).jpeg().toBuffer();
+    })
+      .jpeg()
+      .toBuffer();
     const azurePhotos = new AzurePhotoService(mediaStorage, {
-      fetcher: async () => new globalThis.Response(new Uint8Array(data), {
-        status: 200,
-        headers: { 'content-type': 'image/jpeg', 'content-length': String(data.length) },
-      }),
+      fetcher: async () =>
+        new globalThis.Response(new Uint8Array(data), {
+          status: 200,
+          headers: { 'content-type': 'image/jpeg', 'content-length': String(data.length) },
+        }),
     });
-    const signedUrl = 'https://photos123.blob.core.windows.net/gallery/photo.jpg?sv=2026-01-01&sr=b&sp=r&spr=https&se=2099-07-31T00%3A00%3A00Z&sig=fake%2Bsignature%3D';
+    const signedUrl =
+      'https://photos123.blob.core.windows.net/gallery/photo.jpg?sv=2026-01-01&sr=b&sp=r&spr=https&se=2099-07-31T00%3A00%3A00Z&sig=fake%2Bsignature%3D';
 
-    const prepared = await prepareAzurePhotoReference({ url: signedUrl }, contentStore, azurePhotos);
+    const prepared = await prepareAzurePhotoReference(
+      { url: signedUrl },
+      contentStore,
+      azurePhotos,
+    );
     expect(prepared.imageUrl).toBe(signedUrl);
 
     const entry = {
@@ -241,15 +272,19 @@ describe('photo upload API', () => {
     expect((await contentStore.listPhotos())[0].imageUrl).toBe(signedUrl);
 
     const rotatedUrl = signedUrl.replace('fake%2Bsignature%3D', 'rotated');
-    const rotated = await prepareAzurePhotoReference({ url: rotatedUrl, id: entry.id }, contentStore, new AzurePhotoService(mediaStorage, {
-      fetcher: async (_input, init) => {
-        expect(init?.method).toBe('HEAD');
-        return new globalThis.Response(null, {
-          status: 200,
-          headers: { 'content-type': 'image/jpeg' },
-        });
-      },
-    }));
+    const rotated = await prepareAzurePhotoReference(
+      { url: rotatedUrl, id: entry.id },
+      contentStore,
+      new AzurePhotoService(mediaStorage, {
+        fetcher: async (_input, init) => {
+          expect(init?.method).toBe('HEAD');
+          return new globalThis.Response(null, {
+            status: 200,
+            headers: { 'content-type': 'image/jpeg' },
+          });
+        },
+      }),
+    );
     expect(rotated).toMatchObject({
       id: entry.id,
       imageUrl: rotatedUrl,
@@ -262,7 +297,10 @@ describe('photo upload API', () => {
       fetcher: async (_input, init) => {
         saveCheckMethod = init?.method ?? '';
         expect(init?.method).toBe('GET');
-        return new globalThis.Response(new Uint8Array(data), { status: 200, headers: { 'content-type': 'image/jpeg', 'content-length': String(data.length) } });
+        return new globalThis.Response(new Uint8Array(data), {
+          status: 200,
+          headers: { 'content-type': 'image/jpeg', 'content-length': String(data.length) },
+        });
       },
     }).prepareForSave([{ ...entry, imageUrl: changedBlobUrl }], [entry]);
     expect(checkedForSave[0]).toMatchObject({
@@ -272,7 +310,9 @@ describe('photo upload API', () => {
     });
     expect(saveCheckMethod).toBe('GET');
 
-    const unsafeUrl = signedUrl.replace('sp=r', 'sp=rw').replace('fake%2Bsignature%3D', 'must-not-leak');
+    const unsafeUrl = signedUrl
+      .replace('sp=r', 'sp=rw')
+      .replace('fake%2Bsignature%3D', 'must-not-leak');
     try {
       await prepareAzurePhotoReference({ url: unsafeUrl }, contentStore, azurePhotos);
       throw new Error('unsafe Azure URL should have failed');

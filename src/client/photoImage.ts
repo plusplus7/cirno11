@@ -2,7 +2,9 @@ import type { PhotoEntry } from '../shared/types';
 
 export type PhotoImageStage = 'thumbnail' | 'original' | 'unavailable';
 
-export function initialPhotoImageStage(photo: Pick<PhotoEntry, 'imageUrl' | 'thumbnailUrl'>): PhotoImageStage {
+export function initialPhotoImageStage(
+  photo: Pick<PhotoEntry, 'imageUrl' | 'thumbnailUrl'>,
+): PhotoImageStage {
   return photo.thumbnailUrl && photo.thumbnailUrl !== photo.imageUrl ? 'thumbnail' : 'original';
 }
 

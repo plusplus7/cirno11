@@ -1,0 +1,16 @@
+/node_modules/
+/dist/
+/output/
+/releases/
+/public/
+/content/
+/config/
+/.cache/
+/.codex/
+/.guestbook-private/
+/src/client/generated/
+/scripts/ops/
+/resources/
+/openspec/
+/docs/
+/package-lock.json

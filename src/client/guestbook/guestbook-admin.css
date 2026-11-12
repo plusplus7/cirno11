@@ -1,0 +1,73 @@
+.guest-admin {
+  color: var(--admin-text);
+}
+.guest-admin .guest-muted,
+.guest-admin time,
+.guest-admin .guest-actions a {
+  color: var(--admin-muted);
+}
+.guest-admin .guest-thread {
+  border-color: var(--admin-line);
+}
+.guest-admin-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
+.guest-admin textarea {
+  width: 100%;
+  min-height: 6rem;
+}
+.guest-admin button {
+  min-height: 44px;
+  padding: 0.58rem 0.85rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--admin-text);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast);
+}
+.guest-admin button:not(:disabled):hover {
+  border-color: var(--admin-line-strong);
+  background: var(--admin-panel-soft);
+}
+.guest-admin button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.guest-admin button.primary-action {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: white;
+}
+.guest-admin button.primary-action:not(:disabled):hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.guest-admin button.danger-action {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: transparent;
+}
+.guest-admin button.danger-action:not(:disabled):hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: white;
+}
+.guest-admin button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest-admin button {
+    transition: none;
+  }
+}
+.guest-admin .guest-text {
+  overflow-wrap: anywhere;
+}

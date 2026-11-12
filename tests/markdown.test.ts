@@ -1,13 +1,25 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { calculateReadingStats, parsePostMarkdown, publishedPosts, renderMarkdown, renderMarkdownWithOutline, serializePostMarkdown } from '../src/server/content/markdown';
+import {
+  calculateReadingStats,
+  parsePostMarkdown,
+  publishedPosts,
+  renderMarkdown,
+  renderMarkdownWithOutline,
+  serializePostMarkdown,
+} from '../src/server/content/markdown';
 import { articleProgress } from '../src/client/ArticleReadingExperience';
 
-const readingFixture = fs.readFileSync(new URL('./fixtures/reading-article.md', import.meta.url), 'utf8');
+const readingFixture = fs.readFileSync(
+  new URL('./fixtures/reading-article.md', import.meta.url),
+  'utf8',
+);
 
 describe('markdown posts', () => {
   it('parses and serializes frontmatter', () => {
-    const post = parsePostMarkdown('posts/2026-05-05-hello.md', `---
+    const post = parsePostMarkdown(
+      'posts/2026-05-05-hello.md',
+      `---
 title: Hello
 slug: hello
 date: "2026-05-05"
@@ -17,7 +29,8 @@ published: true
 ---
 
 # Body
-`);
+`,
+    );
 
     expect(post.frontmatter.slug).toBe('hello');
     expect(post.frontmatter.tags).toEqual(['react']);
@@ -25,8 +38,14 @@ published: true
   });
 
   it('filters drafts from published posts', () => {
-    const published = parsePostMarkdown('posts/a.md', '---\ntitle: A\nslug: a\ndate: "2026-01-02"\npublished: true\n---\nA');
-    const draft = parsePostMarkdown('posts/b.md', '---\ntitle: B\nslug: b\ndate: "2026-01-03"\npublished: false\n---\nB');
+    const published = parsePostMarkdown(
+      'posts/a.md',
+      '---\ntitle: A\nslug: a\ndate: "2026-01-02"\npublished: true\n---\nA',
+    );
+    const draft = parsePostMarkdown(
+      'posts/b.md',
+      '---\ntitle: B\nslug: b\ndate: "2026-01-03"\npublished: false\n---\nB',
+    );
 
     expect(publishedPosts([draft, published])).toEqual([published]);
   });
@@ -65,21 +84,34 @@ published: true
   });
 
   it('generates stable unique outlines for Chinese, bilingual, duplicate, and punctuation headings', () => {
-    const { html, headings } = renderMarkdownWithOutline(parsePostMarkdown('fixture.md', readingFixture).body);
-    expect(headings.map((heading) => heading.id)).toEqual(['中文标题', '中文标题-2', 'hello-世界', 'section']);
+    const { html, headings } = renderMarkdownWithOutline(
+      parsePostMarkdown('fixture.md', readingFixture).body,
+    );
+    expect(headings.map((heading) => heading.id)).toEqual([
+      '中文标题',
+      '中文标题-2',
+      'hello-世界',
+      'section',
+    ]);
     for (const heading of headings) expect(html).toContain(`id="${heading.id}"`);
-    expect(renderMarkdownWithOutline(parsePostMarkdown('fixture.md', readingFixture).body).headings).toEqual(headings);
+    expect(
+      renderMarkdownWithOutline(parsePostMarkdown('fixture.md', readingFixture).body).headings,
+    ).toEqual(headings);
   });
 
   it('calculates deterministic reading statistics without counting fenced code', () => {
     const stats = calculateReadingStats(parsePostMarkdown('fixture.md', readingFixture).body);
     expect(stats.wordCount).toBeGreaterThan(10);
     expect(stats.readingMinutes).toBe(1);
-    expect(calculateReadingStats('```ts\nconst hiddenWords = true;\n```')).toEqual({ wordCount: 0, readingMinutes: 1 });
+    expect(calculateReadingStats('```ts\nconst hiddenWords = true;\n```')).toEqual({
+      wordCount: 0,
+      readingMinutes: 1,
+    });
   });
 
   it('clamps reading progress at both ends of an article', () => {
-    const article = (top: number) => ({ scrollHeight: 1000, getBoundingClientRect: () => ({ top }) }) as HTMLElement;
+    const article = (top: number) =>
+      ({ scrollHeight: 1000, getBoundingClientRect: () => ({ top }) }) as HTMLElement;
     expect(articleProgress(article(200), 600)).toBe(0);
     expect(articleProgress(article(-2_000), 600)).toBe(100);
     expect(articleProgress(article(-300), 600)).toBeGreaterThan(0);

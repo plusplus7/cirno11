@@ -1,8 +1,12 @@
+import { launchQaBrowser } from './lib/browserQa.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: process.env.QA_REDUCED_MOTION || 'reduce' });
+const browser = await launchQaBrowser(chromium, undefined);
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 1000 },
+  reducedMotion: process.env.QA_REDUCED_MOTION || 'reduce',
+});
 const base = process.env.QA_BASE_URL || 'http://localhost:3000';
 await mkdir('output/article-outline', { recursive: true });
 try {
@@ -19,7 +23,9 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.mouse.move(900, 500);
   await page.evaluate(() => window.scrollTo(0, 900));
-  await expect.poll(async () => (await outline.boundingBox()).x + (await outline.boundingBox()).width).toBeLessThanOrEqual(1);
+  await expect
+    .poll(async () => (await outline.boundingBox()).x + (await outline.boundingBox()).width)
+    .toBeLessThanOrEqual(1);
   await page.screenshot({ path: 'output/article-outline/reading.png' });
   await page.mouse.move(4, 300);
   await expect.poll(async () => (await outline.boundingBox()).x).toBeGreaterThanOrEqual(0);
@@ -27,12 +33,14 @@ try {
   await expect(outline).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
   await page.screenshot({ path: 'output/article-outline/outline.png' });
   await page.mouse.move(900, 500);
-  await expect.poll(async () => (await outline.boundingBox()).x + (await outline.boundingBox()).width).toBeLessThanOrEqual(1);
+  await expect
+    .poll(async () => (await outline.boundingBox()).x + (await outline.boundingBox()).width)
+    .toBeLessThanOrEqual(1);
   await page.getByRole('button', { name: '展开文章目录', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await outline.boundingBox()).x).toBeGreaterThanOrEqual(0);
   await page.keyboard.press('Tab');
-  expect(await outline.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  expect(await outline.evaluate((el) => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Enter');
   await expect(page.locator('.article-body :focus')).toHaveCount(1);
   await page.setViewportSize({ width: 390, height: 844 });
