@@ -1,5 +1,5 @@
 {
-  "sourceRevision": "sha256:444e57793c60e93ff9bfd35fe81a0010b0b7bfdad8b14eff9ce938b4a41da44e",
+  "sourceRevision": "sha256:33db1081a43f6aef3dddc5f6857d940425e299c6e5e582142de6674d32a7c8e9",
   "articles": [
     {
       "slug": "202609.kailash",
@@ -522,44 +522,28 @@
   ],
   "photos": [
     {
-      "id": "1785487765069-d90792fe-7a6",
-      "title": "佩古措",
-      "date": "2026-07-31",
-      "location": "西藏·日喀则",
-      "observation": "云层下的雪山和湖面倒影",
-      "objectId": "photo-1785487765069-d90792fe-7a6",
-      "sha256": "5db016c4bede4242ca3301934e6284c099c70cbe1d1457dac868c4ebca8a6eab",
-      "viewed": true
+      "id": "1794325964341-3b42672d-af0",
+      "title": "库克山 日照金山",
+      "date": "2026-10-31",
+      "location": "新西兰·南岛 Aoraki/Mt Cook",
+      "observation": "暮色湖面之上，金色阳光照亮山顶，近山处于阴影中",
+      "objectId": "photo-1794325964341-3b42672d-af0",
+      "tier": "table",
+      "sha256": "febc2c4c357ea3a66fb6ce2b1ec20ba7d0b545b30fae6598013cb3f75e09daed",
+      "viewed": true,
+      "placementReason": "最新日期，同日ID升序首项，桌面独立真实照片"
     },
     {
-      "id": "1785487817063-bef5dcc0-1d4",
-      "title": "帕羊镇",
-      "date": "2026-07-31",
-      "location": "西藏·日喀则",
-      "observation": "草原上横跨远山的彩虹",
-      "objectId": "photo-1785487817063-bef5dcc0-1d4",
-      "sha256": "c241a02f92b85d56fc78a80fe1f1a31fd9c4298be91de738ae1ebe3779c7b3c7",
-      "viewed": true
-    },
-    {
-      "id": "1785487874588-100c266d-9c0",
-      "title": "纳木那尼峰",
-      "date": "2026-07-31",
-      "location": "西藏·阿里",
-      "observation": "暮光中的雪峰与深蓝湖面",
-      "objectId": "photo-1785487874588-100c266d-9c0",
-      "sha256": "1fffa430bb3a918501dfb9d1bac068c2000e63c6a31aebef10c693a63b4fbb95",
-      "viewed": true
-    },
-    {
-      "id": "1785487906315-0f1516d5-911",
-      "title": "冈仁波齐",
-      "date": "2026-07-31",
-      "location": "西藏·阿里",
-      "observation": "白云之下的冈仁波齐与开阔草原",
-      "objectId": "photo-1785487906315-0f1516d5-911",
-      "sha256": "3554f78728f3079fa241ebc35fc6a85b270f420cbde35342588dee241ba9ee6e",
-      "viewed": true
+      "id": "1794326066250-a4be427d-380",
+      "title": "The Footstool 脚凳峰",
+      "date": "2026-10-31",
+      "location": "新西兰·南岛 Aoraki/Mt Cook",
+      "observation": "深蓝天空下的灰白雪峰，云雾掠过山脊",
+      "objectId": "photo-1794326066250-a4be427d-380",
+      "tier": "wall",
+      "sha256": "a6a3b914efd46230854c0fcb7f20d3109f0aa66067c0a3445626f3df58e74e41",
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
     },
     {
       "id": "1785488133451-2dd3635c-20e",
@@ -568,8 +552,46 @@
       "location": "西藏·阿里",
       "observation": "湖畔夜空中的银河",
       "objectId": "photo-1785488133451-2dd3635c-20e",
+      "tier": "wall",
       "sha256": "de5773a30f69fb360ed98030120951fe61a58a6542db5495b345c9ffca748d3f",
-      "viewed": true
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
+    },
+    {
+      "id": "1785487765069-d90792fe-7a6",
+      "title": "佩古措",
+      "date": "2026-07-30",
+      "location": "西藏·日喀则",
+      "observation": "云层下的雪山和湖面倒影",
+      "objectId": "photo-1785487765069-d90792fe-7a6",
+      "tier": "wall",
+      "sha256": "5db016c4bede4242ca3301934e6284c099c70cbe1d1457dac868c4ebca8a6eab",
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
+    },
+    {
+      "id": "1785487817063-bef5dcc0-1d4",
+      "title": "帕羊镇",
+      "date": "2026-07-30",
+      "location": "西藏·日喀则",
+      "observation": "草原上横跨远山的彩虹",
+      "objectId": "photo-1785487817063-bef5dcc0-1d4",
+      "tier": "wall",
+      "sha256": "c241a02f92b85d56fc78a80fe1f1a31fd9c4298be91de738ae1ebe3779c7b3c7",
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
+    },
+    {
+      "id": "1785487874588-100c266d-9c0",
+      "title": "纳木那尼峰",
+      "date": "2026-07-29",
+      "location": "西藏·阿里",
+      "observation": "暮光中的雪峰与深蓝湖面",
+      "objectId": "photo-1785487874588-100c266d-9c0",
+      "tier": "wall",
+      "sha256": "1fffa430bb3a918501dfb9d1bac068c2000e63c6a31aebef10c693a63b4fbb95",
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
     },
     {
       "id": "1778412619474-8bec4ba9a7c98",
@@ -578,8 +600,10 @@
       "location": "云南·雨崩村",
       "observation": "日照雪峰与林间暗部的对比",
       "objectId": "photo-1778412619474-8bec4ba9a7c98",
+      "tier": "wall",
       "sha256": "9cd66d3dfc568ae1ca98a9e49a5d8b770e90072df2c0860a5ac852c64504fdf5",
-      "viewed": true
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
     },
     {
       "id": "1778412675967-ad466534d717b",
@@ -588,8 +612,10 @@
       "location": "云南·飞来寺观景台",
       "observation": "云层笼罩的梅里群峰",
       "objectId": "photo-1778412675967-ad466534d717b",
+      "tier": "wall",
       "sha256": "c9b5f1813805c1da4a75e9d4e0d75bb1da94dcc2a67e2563979842bfada8a59c",
-      "viewed": true
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
     },
     {
       "id": "1778412721400-6d6fe6978bb6e",
@@ -598,8 +624,10 @@
       "location": "新加坡",
       "observation": "近处粉色小花与林荫步道",
       "objectId": "photo-1778412721400-6d6fe6978bb6e",
+      "tier": "wall",
       "sha256": "e8043edec8e2b150aac4c98740b5d0ab16f8bb14adbc0817e2176b4b44150063",
-      "viewed": true
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
     },
     {
       "id": "1778087823724-bcc1bef78f39c",
@@ -608,8 +636,10 @@
       "location": "法国·霞慕尼",
       "observation": "竖幅的高海拔山脊和雪原",
       "objectId": "photo-1778087823724-bcc1bef78f39c",
+      "tier": "wall",
       "sha256": "a159339280b5a00b0a5d8f39ea0a41aa6ab386ea8eba032c37056736429f5f26",
-      "viewed": true
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
     },
     {
       "id": "1778085459303-dfe5a24ec0eeb",
@@ -618,8 +648,10 @@
       "location": "新加坡",
       "observation": "站台、铁轨和黄色木质车厢",
       "objectId": "photo-1778085459303-dfe5a24ec0eeb",
+      "tier": "wall",
       "sha256": "61b1b8e856169341255e5d3e4f9fd46a651e400c7069fdbb6c64f61649d5d874",
-      "viewed": true
+      "viewed": true,
+      "placementReason": "后续十张近照，在既有固定错落相框直接展示"
     },
     {
       "id": "1778412912658-da93140649751",
@@ -627,9 +659,11 @@
       "date": "2024-09-14",
       "location": "四川·康定",
       "observation": "山口道路边的警示标志与岩峰",
-      "objectId": "photo-1778412912658-da93140649751",
+      "objectId": "photo-album",
+      "tier": "archive",
       "sha256": "59fbe1d71aabd05fa36f8fb49de47f3cd88522bc847575b549189331d3e6f3ff",
-      "viewed": true
+      "viewed": true,
+      "placementReason": "更早摄影通过实体摄影册的完整列表进入原查看器"
     }
   ]
 }
