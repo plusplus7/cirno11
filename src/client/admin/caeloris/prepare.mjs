@@ -1,5 +1,5 @@
-import { parseFile } from './parser/routes.mjs';
-import { makeTrail, confirmCoordinates } from './parser/trail.mjs';
+import { parseFile } from '../../../../public/lab/caeloris/parser/routes.js';
+import { makeTrail, confirmCoordinates } from '../../../../public/lab/caeloris/parser/trail.js';
 
 export async function prepare(file, crs, category, tags) {
   const { routes } = await parseFile(file);

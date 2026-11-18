@@ -13,3 +13,10 @@ The site SHALL provide a read-only Caeloris viewer in Lab and authorize track mu
 #### Scenario: Empty public collection
 - **WHEN** no owner-uploaded tracks are available
 - **THEN** the viewer shows an empty collection
+
+### Requirement: Browse private local files
+Visitors SHALL be able to open supported track files in their browser and view the route, elevation and sky without transmitting private file content or coordinates.
+
+#### Scenario: Open a local track
+- **WHEN** a visitor chooses a supported file and its source coordinate system
+- **THEN** the viewer marks the track as local, renders it without online tiles, and discards it when the page reloads

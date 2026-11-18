@@ -167,7 +167,7 @@ function loadStyle(active, preserveView) {
       "circle-stroke-color": "#fffef8",
     },
   });
-  addHillshade(active);
+  if (mode !== "local") addHillshade(active);
   active.addSource("earth-contours", { type: "geojson", data: contours });
   active.addLayer({
     id: "earth-contours",
@@ -175,7 +175,7 @@ function loadStyle(active, preserveView) {
     source: "earth-contours",
     paint: { "line-color": "#694e3f", "line-width": 1.15, "line-opacity": 0.73 },
   }, "hike-outline");
-  if (mode !== "map") {
+  if (mode === "terrain" || mode === "experimental") {
     active.addSource("elevation", dem[mode]);
     active.setTerrain({ source: "elevation", exaggeration: 1.5 });
   }
@@ -192,12 +192,13 @@ export function fit(animate = true) {
     padding: 57,
     maxZoom: 15,
     duration: animate ? 400 : 0,
-    pitch: mode === "map" ? 0 : 54,
-    bearing: mode === "map" ? 0 : -19,
+    pitch: (mode === "map" || mode === "local") ? 0 : 54,
+    bearing: (mode === "map" || mode === "local") ? 0 : -19,
   });
 }
 
 export function updateMap(next, nextMode) {
+  if (next?.local) nextMode = "local";
   resetFlight();
   fraction = 0;
   scrub.value = 0;
@@ -219,10 +220,10 @@ export function updateMap(next, nextMode) {
   requestedRoute = next;
   route = nextPreview;
   if (route) setBounds();
-  label.textContent = { map: "2D 地图 · OpenStreetMap", terrain: "标准地形 · Mapzen",
+  label.textContent = { local: "本地轨迹图", map: "2D 地图 · OpenStreetMap", terrain: "标准地形 · Mapzen",
     experimental: "实验地形 · OpenFreeMap + Mapterhorn" }[nextMode];
   if (pending && nextMode === "map") label.textContent += " · 轨迹坐标待确认";
-  flight.hidden = nextMode === "map" || !route || route.stats.distance === 0;
+  flight.hidden = nextMode === "local" || nextMode === "map" || !route || route.stats.distance === 0;
 
   if (map && mode === nextMode) {
     if (loaded) {
@@ -244,12 +245,12 @@ export function updateMap(next, nextMode) {
       style:
         mode === "experimental"
           ? "https://tiles.openfreemap.org/styles/liberty"
-          : osmStyle,
+          : mode === "local" ? { version:8, sources:{}, layers:[{id:"paper", type:"background", paint:{"background-color":"#e8efea"}}]} : osmStyle,
       center: viewport?.center ?? (route ? paths[0][0] : [0, 20]),
       zoom: viewport?.zoom ?? (route ? 12 : 2),
-      pitch: mode === "map" ? 0 : 54,
-      bearing: viewport?.bearing ?? (mode === "map" ? 0 : -19),
-      maxPitch: mode === "map" ? 0 : 80,
+      pitch: (mode === "map" || mode === "local") ? 0 : 54,
+      bearing: viewport?.bearing ?? ((mode === "map" || mode === "local") ? 0 : -19),
+      maxPitch: (mode === "map" || mode === "local") ? 0 : 80,
       dragRotate: true,
       pitchWithRotate: mode !== "map",
       attributionControl: { compact: true },
@@ -303,7 +304,7 @@ export function updateMap(next, nextMode) {
     active.on("idle", () => {
       if (
         map === active && loaded &&
-        mode !== "map" &&
+        (mode === "terrain" || mode === "experimental") &&
         active.isSourceLoaded("elevation") &&
         Number.isFinite(active.queryTerrainElevation(active.getCenter()))
       ) {

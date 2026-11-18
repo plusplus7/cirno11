@@ -147,7 +147,7 @@ function renderList() {
       create("strong", route.name),
       create(
         "small",
-        `${route.date}  ·  ${km(route.stats.distance).join(" ")}`,
+        `${route.local ? "本地 · " : ""}${route.date}  ·  ${km(route.stats.distance).join(" ")}`,
       ),
     );
     button.append(thumbnail, title);
@@ -171,9 +171,12 @@ function metric(name, amount, format, coverage) {
 }
 
 let detailRequest = 0;
+const localRoutes = new Map();
+let publicRoutes = [];
 async function loadRoute(summary) {
   const request = ++detailRequest;
   if (!summary) return openRoute(null);
+  if (localRoutes.has(summary.id)) return openRoute(localRoutes.get(summary.id));
   try {
     const response = await fetch('/api/caeloris/routes/' + encodeURIComponent(summary.id), {cache:'no-store'});
     if (!response.ok) throw new Error('轨迹暂不可用，请刷新路线库');
@@ -190,7 +193,7 @@ function openRoute(route) {
   $("route-title").textContent = route?.name ?? "浏览地图";
   $("route-meta").textContent = route
     ? [
-        route.format,
+        route.local ? "本地 · " + route.format : route.format,
         route.date,
         ...route.tags,
       ].join("  ·  ")
@@ -223,6 +226,7 @@ function openRoute(route) {
     metric("最高海拔", stats.max, elevation),
     metric("移动用时", stats.moving, duration),
   );
+  $("mode").hidden = Boolean(route?.local);
   updateMap(route, $("mode").value);
   selectObservation(samples[0] ?? null);
   renderList();
@@ -321,7 +325,13 @@ async function refresh(routeId = selected?.id) {
   const response = await fetch("/api/caeloris/routes", {cache: "no-store"});
   if (!response.ok) throw new Error("无法读取公开轨迹");
   const {data} = await response.json();
-  routes = data.sort(
+  publicRoutes = data;
+  rebuildLibrary();
+  if (routes.length && !selected?.local) await loadRoute(routes.find(route=>route.id === routeId) ?? routes[0] ?? null);
+}
+
+function rebuildLibrary() {
+  routes = [...localRoutes.values(), ...publicRoutes].sort(
     (a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name),
   );
   const category = $("category-filter");
@@ -331,7 +341,7 @@ async function refresh(routeId = selected?.id) {
   category.value = categories.includes(previous) ? previous : "";
   $("empty-library").hidden = routes.length > 0;
   $("workspace").hidden = !routes.length;
-  await loadRoute(routes.find((route) => route.id === routeId) ?? routes[0] ?? null);
+  renderList();
 }
 
 $("mode").addEventListener("change", () => {
@@ -360,7 +370,7 @@ $("open-summary").addEventListener("click", () => {
     ["移动用时", "moving", duration],
   ];
   $("summary-metrics").replaceChildren(
-    metric("公开路线", total.count, (count) => [count, "条"]),
+    metric("路线数量", total.count, (count) => [count, "条"]),
     ...totals.map(([title, key, formatter]) =>
       metric(
         title,
@@ -384,7 +394,54 @@ for (const button of viewButtons) button.addEventListener("click", () => {
 $("explore-map").addEventListener("click", () => {
   $("empty-library").hidden = true;
   $("workspace").hidden = false;
+  openRoute(null);
   viewButtons[0].focus();
+});
+
+const localDialog = $("local-dialog");
+const localForm = $("local-form");
+$("open-local").addEventListener("click", () => {
+  $("local-status").textContent = "";
+  localDialog.showModal();
+});
+$("local-cancel").addEventListener("click", () => localDialog.close());
+localForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const files = Array.from($("local-files").files);
+  const crs = $("local-crs").value;
+  const errors = [];
+  let first;
+  for (const field of localForm.elements) field.disabled = true;
+  const lock = event => event.preventDefault();
+  localDialog.addEventListener("cancel", lock);
+  try {
+    const {parseFile} = await import("./parser/routes.js");
+    const {makeTrail, confirmCoordinates} = await import("./parser/trail.js");
+    for (const file of files) {
+      $("local-status").textContent = "正在解析 " + file.name;
+      try {
+        const {routes:parsed} = await parseFile(file);
+        const batch = parsed.map(item => {
+          const route = confirmCoordinates(makeTrail(item), crs);
+          return {...route, local:true, id:"local-" + crypto.randomUUID(), format:route.origin.format};
+        });
+        for (const route of batch) localRoutes.set(route.id, route);
+        first ??= batch[0];
+      } catch(error) { errors.push(file.name + "：" + error.message); }
+    }
+    if (first) {
+      for (const id of ["search","tag-filter","category-filter","month-filter"]) $(id).value = "";
+      rebuildLibrary();
+      await loadRoute(first);
+      localForm.reset();
+    }
+    if (!errors.length) localDialog.close();
+  } catch(error) { errors.push(error.message); }
+  finally {
+    localDialog.removeEventListener("cancel",lock);
+    for (const field of localForm.elements) field.disabled = false;
+    $("local-status").textContent = errors.join("\n");
+  }
 });
 
 try {
@@ -392,5 +449,5 @@ try {
 } catch (error) {
   $("local-state").textContent = "服务器路线库不可用";
   notice(error.message || "无法打开路线库");
-  openRoute(null);
+  if (!selected?.local) openRoute(null);
 }

@@ -1,5 +1,5 @@
-import gcoord from "./vendor/gcoord.mjs";
-import { computeStats, distanceBetween } from "../../../../../public/lab/caeloris/stats.js";
+import gcoord from "./vendor/gcoord.js";
+import { computeStats, distanceBetween } from "../stats.js";
 
 export const maxTrailWaypoints = 10000;
 

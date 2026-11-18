@@ -16,9 +16,18 @@
   <body>
     <header class="mast">
       <div class="identity"><strong>Caeloris</strong><span>轨迹与星空</span></div>
-      <a href="/lab">返回杂物间</a>
+      <div class="mast-actions"><button id="open-local" type="button">打开本地轨迹</button><a href="/lab">返回杂物间</a></div>
     </header>
 
+    <dialog id="local-dialog" aria-labelledby="local-title"><form id="local-form">
+      <h2 id="local-title">打开本地轨迹</h2>
+      <p>文件只在当前标签页中解析，刷新或关闭后清除。轨迹图、海拔和星图均在本机绘制。</p>
+      <label>轨迹文件<input id="local-files" type="file" accept=".gpx,.kml,.kmz,.fit,.tcx,.geojson,.json" multiple required></label>
+      <small>GPX、KML、KMZ、FIT、TCX、GeoJSON，每个最多 16 MiB。</small>
+      <label>源坐标系<select id="local-crs" required><option value="">选择本批文件的坐标系</option><option>WGS84</option><option>GCJ-02</option></select></label>
+      <div><button type="button" id="local-cancel">取消</button> <button type="submit">在本机打开</button></div>
+      <output id="local-status" role="status"></output>
+    </form></dialog>
     <main>
       <section id="empty-library" hidden aria-labelledby="empty-title">
         <div><h1 id="empty-title">轨迹与星空</h1><p>暂无公开轨迹</p><button id="explore-map" type="button">浏览地图</button></div>
@@ -27,7 +36,7 @@
       <div class="workspace" id="workspace">
       <aside class="sidebar" aria-label="路线库">
         <div class="library-heading">
-          <h1>公开路线</h1>
+          <h1>路线库</h1>
           <span id="route-count"></span>
         </div>
         <label class="search"
@@ -122,7 +131,7 @@
             ×
           </button>
         </header>
-        <p class="dialog-caption">汇总当前筛选范围内的公开路线。</p>
+        <p class="dialog-caption">汇总当前筛选范围内的路线。</p>
         <div id="summary-metrics" class="summary-grid"></div>
       </div>
     </dialog>

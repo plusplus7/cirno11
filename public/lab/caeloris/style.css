@@ -545,3 +545,12 @@ dialog::backdrop {
     font-size: 9px;
   }
 }
+.mast-actions { display:flex; align-items:center; gap:clamp(8px,2vw,24px); }
+#open-local { font-size:14px; }
+#local-form { display:grid; gap:12px; }
+#local-form h2,#local-form p { margin:0; }
+#local-form label { display:grid; gap:5px; }
+#local-form input { min-width:0; width:100%; }
+#local-form small { color:var(--muted); }
+#local-status { white-space:pre-line; overflow-wrap:anywhere; }
+@media(max-width:430px){.identity span{display:none}}

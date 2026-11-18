@@ -1,5 +1,5 @@
-import { computeStats } from "../../../../../public/lab/caeloris/stats.js";
-import { maxTrailWaypoints } from "./trail.mjs";
+import { computeStats } from "../stats.js";
+import { maxTrailWaypoints } from "./trail.js";
 
 const maxBytes = 16 * 1024 * 1024;
 const child = (element, name) =>
@@ -214,7 +214,7 @@ function parseGeoJson(bytes, fallback, point) {
 }
 
 async function parseFit(bytes, fallback, point) {
-  const { default: FitParser } = await import("./vendor/fit-parser.mjs");
+  const { default: FitParser } = await import("./vendor/fit-parser.js");
   let data;
   try {
     data = await new FitParser({ force: false, strict: true, mode: "list" }).parseAsync(bytes);
