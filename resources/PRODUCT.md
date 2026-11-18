@@ -4,7 +4,7 @@
 - Public areas: home, blog archive, photo archive, lab links, and about page.
 - 摄影页原图弹层在标题下方以较小文字按顺序显示相机型号、焦距、光圈、快门、ISO。EXIF 在发布时由服务端提取并持久化，前端直接使用已发布照片数据；刷新、切换和重新打开无需额外请求或解析原图。缺失字段跳过；无数据或提取失败隐藏整行，保留地点和日期；列表、缩略图、首页和其他查看器不增加 EXIF。
 - 摄影页按拍摄日倒序编排作品。共用地点写入组头，异地作品各自注明地点。桌面单张横图独占一行，同日双图并排，手机单列保留完整构图。首页与相册缩略图都可通过 `/photos?photo=<编码后的作品 ID>` 打开对应原图。返回列表时恢复作品焦点，列表打开的弹层支持浏览器前进、后退。
-- 杂物间用实景缩略图展示沿途阅读电台与旅行车厢，手机先展示电台并标明车厢适合电脑。已启用项目随后按配置展示，独立工具使用原目的地址。
+- 杂物间以同级大图卡片依次展示旅行车厢、Caeloris、按配置排序的已启用项目和沿途阅读电台。桌面双列、手机单列；车厢在手机上提示适合电脑。独立工具保留原目的地址。
 - 手机首页将站主简介、完整车窗插画和最近文章连续展示，归档统计靠近归档入口。桌面统计位于简介下方。
 - 首页与文章列表使用已清理历史分隔符的预览，作者摘要优先。文章静态页与客户端共用导语判定。摘要全文重复开头连续完整段落时，读者在正文中阅读这段文字，页面描述与订阅仍可使用作者摘要。
 - The header brand includes the owner's supplied red-wolf avatar (`src/client/assets/fox-header-avatar.webp`, derived from `~/Downloads/icon.jpeg`) at 28px to the left of `plusplus7`, preserving the existing 61px header height. Narrow screens tighten brand/navigation spacing to avoid overflow.

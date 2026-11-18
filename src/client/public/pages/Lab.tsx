@@ -9,19 +9,49 @@ import { SiteLink, type Navigate } from '../navigation';
 
 const enabledLabTools = data.labTools.filter((tool) => tool.enabled);
 
-const experiments = [
-  {
-    href: '/lab/reading-radio',
-    name: '沿途阅读电台',
-    description: '选个主题，调出一段有文章和照片的阅读旅程。',
-    image: new URL('../../assets/lab-radio-preview.webp', import.meta.url).href,
-  },
+interface LabCardEntry {
+  href: string;
+  name: string;
+  image: string;
+  description?: string;
+  action?: string;
+  experiment?: boolean;
+  hint?: string;
+  clientRoute: boolean;
+}
+
+const projects: LabCardEntry[] = [
   {
     href: '/lab/carriage',
     name: '旅行车厢',
     description: '点开车厢里的书和相片，翻看沿途的记忆。',
     image: new URL('../../assets/lab-carriage-preview.webp', import.meta.url).href,
     hint: '更适合在电脑上体验',
+    experiment: true,
+    clientRoute: true,
+  },
+  {
+    href: '/lab/caeloris/',
+    name: 'Caeloris',
+    description: '沿着公开轨迹浏览地形、海拔与沿途星空。',
+    image: new URL('../../assets/lab-caeloris-preview.webp', import.meta.url).href,
+    clientRoute: false,
+  },
+  ...enabledLabTools.map((tool) => ({
+    href: labToolHref(tool),
+    name: tool.name,
+    image: tool.imageUrl,
+    description: tool.description,
+    action: labToolAction(tool),
+    clientRoute: tool.kind === 'page',
+  })),
+  {
+    href: '/lab/reading-radio',
+    name: '沿途阅读电台',
+    description: '选个主题，调出一段有文章和照片的阅读旅程。',
+    image: new URL('../../assets/lab-radio-preview.webp', import.meta.url).href,
+    experiment: true,
+    clientRoute: true,
   },
 ];
 
@@ -41,74 +71,52 @@ export default function LabRoute({ id, navigate }: { id?: string; navigate: Navi
   return (
     <section className="page lab-page">
       <PageHeader eyebrow="Lab" title="杂物间" description="小工具、外部项目和临时实验的入口。" />
-      <section className="lab-experiments" aria-label="互动实验">
-        {experiments.map((experiment) => (
-          <SiteLink
-            className="lab-experiment"
-            href={experiment.href}
-            key={experiment.href}
+      <section className="lab-experiments" aria-label="杂物间项目">
+        {projects.map((project, index) => (
+          <LabCard
+            key={project.href + project.name}
+            project={project}
             navigate={open}
-          >
-            <img src={experiment.image} width={576} height={324} alt="" />
-            <h2>
-              <span>
-                {experiment.name} <small>· 实验</small>
-              </span>{' '}
-              <span className="lab-direction" aria-hidden="true">
-                →
-              </span>
-            </h2>
-            <p>{experiment.description}</p>
-            {experiment.hint && <small className="lab-device-hint">{experiment.hint}</small>}
-          </SiteLink>
-        ))}
-        <a className="lab-experiment" href="/lab/caeloris/">
-          <img
-            src={new URL('../../assets/lab-caeloris-preview.webp', import.meta.url).href}
-            alt=""
-            width={576}
-            height={324}
+            lazy={index >= 2}
           />
-          <h2>
-            Caeloris <span aria-hidden="true">→</span>
-          </h2>
-          <p>沿着公开轨迹浏览地形、海拔与沿途星空。</p>
-        </a>
-      </section>
-      <section className="lab-projects" aria-labelledby="lab-projects-heading">
-        <h2 id="lab-projects-heading">其他项目</h2>
-        {enabledLabTools.length > 0 ? (
-          <div className="tool-grid">
-            {enabledLabTools.map((tool) => (
-              <LabProject key={tool.id} tool={tool} navigate={open} />
-            ))}
-          </div>
-        ) : (
-          <p>还没有其他项目。</p>
-        )}
+        ))}
       </section>
     </section>
   );
 }
 
-function LabProject({ tool, navigate }: { tool: PublicLabTool; navigate: Navigate }) {
-  const href = labToolHref(tool);
+function LabCard({
+  project,
+  navigate,
+  lazy,
+}: {
+  project: LabCardEntry;
+  navigate: Navigate;
+  lazy: boolean;
+}) {
   const content = (
     <>
-      <img src={tool.imageUrl} alt="" loading="lazy" />
-      <strong>{tool.name}</strong>
-      {tool.description && <p>{tool.description}</p>}
-      <small className="lab-project-action">
-        {labToolAction(tool)} <span aria-hidden="true">→</span>
-      </small>
+      <img src={project.image} alt="" width={576} height={324} loading={lazy ? 'lazy' : 'eager'} />
+      <h2>
+        <span>
+          {project.name}
+          {project.experiment && <small> · 实验</small>}
+        </span>
+        <span className="lab-direction" aria-hidden="true">
+          →
+        </span>
+      </h2>
+      {project.description && <p>{project.description}</p>}
+      {project.action && <small className="lab-project-action">{project.action}</small>}
+      {project.hint && <small className="lab-device-hint">{project.hint}</small>}
     </>
   );
-  return tool.kind === 'page' ? (
-    <SiteLink className="tool-card" href={href} navigate={navigate}>
+  return project.clientRoute ? (
+    <SiteLink className="lab-experiment" href={project.href} navigate={navigate}>
       {content}
     </SiteLink>
   ) : (
-    <a className="tool-card" href={href}>
+    <a className="lab-experiment" href={project.href}>
       {content}
     </a>
   );
