@@ -1,0 +1,36 @@
+# Caeloris Sky 计算与参考数据
+
+## 坐标和时间口径
+
+日月方位由真北顺时针量起，高度采用无折射的站心视位置。升落采用理想地平线、天体上缘和标准折射，观察者离地高度按 0 米处理。天文暮光使用太阳中心的几何高度 −18°。缺少站点海拔时按 0 米计算，并在界面标注。实际近地平线折射、山体、树木、建筑和 DEM 基准可能改变可见时刻。[USNO 升落与暮光定义](https://aa.usno.navy.mil/faq/RST_defs)
+
+时刻以 UTC 毫秒计算，界面使用 IANA 时区。使用浏览器的 `Intl.DateTimeFormat` 和所携带的时区数据库。Node 验证环境为 ICU 78.3 和 tzdata 2026e。历史和未来的民用时区规则以本机运行时为准。跳过时刻要求修改输入，重复时刻要求选择 UTC 偏移。[IANA 时区数据库](https://www.iana.org/time-zones)
+
+银河核心使用人马座 A* 的 ICRS J2000 方向。银河带是银道面的示意，线条间宽度为银纬 ±10°。恒星含 J2000 位置、自行和赤道岁差变换。星轨按开始和结束 UTC 采样，长时段最多采样 361 次。天体位置和星轨用几何视野表示，银河窗口的采样可能错过短于采样间隔的遮挡间隙。地形缺失或覆盖不完整显示为未知。[SIMBAD Sagittarius A*](https://simbad.u-strasbg.fr/simbad/sim-id?Ident=Sagittarius+A%2A&protocol=html)
+
+## 随应用分发的数据
+
+| 数据或库 | 版本和许可证 | 分发 |
+| --- | --- | --- |
+| Astronomy Engine | 2.1.19，MIT | vendored 原版 ESM，文件含版权和许可证。体积约 402 KB。[源码、测试设计和维护历史](https://github.com/cosinekitty/astronomy) |
+| HYG Database | v4.0，David Nash，CC BY-SA 4.0 | 星等 ≤4.5 的恒星和星座连线所需恒星，共 1,014 条，依星等重排。派生星表继续采用 CC BY-SA 4.0。[源数据](https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT) · [许可](https://creativecommons.org/licenses/by-sa/4.0/) |
+| ConstellationLines | v1.3，Marc van der Sluys，CC BY 4.0 | 转换为无向边并去重。合并巨蛇座的两段，保留 88 组连线。HYG v4.0 缺少的七个 HR 编号对应边未绘制。连线数据继续采用 CC BY 4.0。[数据集](https://doi.org/10.5281/zenodo.10401591) · [许可](https://creativecommons.org/licenses/by/4.0/) |
+| IANA tzdata | 由运行环境提供 | 浏览器和 Node 自带的时区规则，应用没有再分发 tzdata。 |
+
+来源文件 SHA-256 为 `hygdata_v40.csv.gz` 的 `8e3ff9e67445e558a759b117910850cff1b1d4d492f45f715c2ee2db3d869bac` 和 `ConstellationLines.csv` 的 `4a723a979c2fe9ea2984a7515b4caab85ff2160adebfe25ac9694e2a928a301d`。无 HYG 对应项的 HR 编号为 596、888、898、1190、3206、4058、5506。
+
+Astronomy Engine 是浏览器可直接加载的 JS/TS 实现，运行时无需星历文件或第三方 API。项目公开跨语言实现与测试，升级应固定版本并复跑参考夹具。可替换方案为 Skyfield 与 JPL DE421 星历，适合参考生成、离线预处理或服务端计算，交互页面需要额外运行时或星历文件。Skyfield 采用 MIT 许可证。[Skyfield](https://github.com/skyfielders/python-skyfield) · [JPL DE421](https://ssd.jpl.nasa.gov/planets/eph_export.html)
+
+## 独立复测
+
+从 `web` 的上级目录运行 `node --test web/sky*.test.mjs`。参考请求和精确数值保存在 `web/sky-reference.json`，测试回放时不联网。
+
+| 参考 | 对比口径 | 固定样例结果 |
+| --- | --- | --- |
+| JPL Horizons | 观测表 QUANTITIES=4、地球 WGS84 站点、AIRLESS，天体中心高度超过 5°，按球面角距比较 | 杭州、圣地亚哥、特罗姆瑟，六组时刻、十个有效太阳/月亮样本，含 2000 和 2050 年边界。最大角距 0.173 角分，低于 2 角分目标。 |
+| USNO One Day | 各站点固定 UTC 偏移与当地日期，理想地平线、标准折射及上缘。官方事件精度为分钟 | 杭州、圣地亚哥、特罗姆瑟，十个事件相差 4.3–29.3 秒。特罗姆瑟持续极昼，无当天日出和日落。当地正午月面照明比例差小于 1 个百分点。 |
+| Skyfield 1.55 + DE421 | 杭州 2026-06-21，太阳中心几何高度 −18° | 天文晨光与暮光边界分别相差 0.1 秒、0.2 秒。 |
+
+参考样本覆盖计划的时间范围和地区，结果是样本精度。贴近地平线、极区相切和未来时区变化需要单独解释。[JPL Horizons 请求参数](https://ssd-api.jpl.nasa.gov/doc/horizons.html) · [USNO One Day API](https://aa.usno.navy.mil/data/api)
+
+在 Apple M5 Pro、macOS 26.6.2、Node v27.0.0-alpha.0.0.0 上，预热后日月单次计算约 0.019 ms，星图场景数据约 0.15 ms，六小时星轨约 5 ms，24 小时的银河窗口约 11 ms。Chrome 验证阻止全部外网请求后能打开 Sky 并改变时间和曝光，同时覆盖跨午夜、春季跳时和秋季重复时刻。

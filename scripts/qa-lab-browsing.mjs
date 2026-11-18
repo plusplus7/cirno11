@@ -165,6 +165,7 @@ try {
       [
         radioPath,
         carriagePath,
+        '/lab/caeloris/',
         '/lab/' + encodeURIComponent(tools[0].id),
         tools[1].url,
         tools[2].route,
@@ -193,17 +194,17 @@ try {
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await content.focus();
-    for (const link of [radio, carriage, links.nth(2)]) {
+    for (const link of [radio, carriage, links.nth(2), links.nth(3)]) {
       await page.keyboard.press('Tab');
       await expect(link).toBeFocused();
     }
     for (const [index, action] of ['了解项目', '查看题库', '玩游戏'].entries()) {
-      const link = links.nth(index + 2);
+      const link = links.nth(index + 3);
       await expect(link).toContainText(tools[index].description);
       await expect(link).toContainText(action);
       await expect(link).not.toContainText(/https?:\/\/|\/lab\/|External|Internal/);
     }
-    await links.nth(2).blur();
+    await links.nth(3).blur();
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: screenshot(width) });
     assert.ok(
@@ -223,7 +224,7 @@ try {
     const mobileNavigation = [];
     if (width === 390) {
       for (const [link, title] of [
-        [links.nth(2), '小小冒险'],
+        [links.nth(3), '小小冒险'],
         [carriage, '旅行车厢 · 实验'],
         [radio, '沿途阅读电台'],
       ]) {
@@ -255,7 +256,7 @@ try {
       const originalDocument = await page.evaluate(() => performance.timeOrigin);
       const [newTab] = await Promise.all([
         context.waitForEvent('page'),
-        links.nth(2).click({ modifiers: ['ControlOrMeta'] }),
+        links.nth(3).click({ modifiers: ['ControlOrMeta'] }),
       ]);
       await expect(newTab.getByText('小小冒险的制作笔记')).toBeVisible();
       await expect(page).toHaveURL(indexUrl);
@@ -275,20 +276,20 @@ try {
         );
         await page.goBack();
       }
-      await links.nth(2).click();
+      await links.nth(3).click();
       await expect(page.getByText('小小冒险的制作笔记')).toBeVisible();
       assert.equal(await page.evaluate(() => performance.timeOrigin), originalDocument);
       await page.goBack();
-      await links.nth(3).click();
+      await links.nth(4).click();
       await expect(page).toHaveURL(tools[1].url);
       await expect(page.getByRole('heading', { name: '题库目录' })).toBeVisible();
       await page.goBack();
-      await links.nth(4).click();
+      await links.nth(5).click();
       await expect(page).toHaveTitle('Mysterious Space');
       await expect(page.locator('#root')).toHaveCount(0);
     }
     await page.goto(preview.origin + '/lab?empty');
-    await expect(links).toHaveCount(2);
+    await expect(links).toHaveCount(3);
     await expect(radio).toBeVisible();
     await expect(carriage).toBeVisible();
     await expect(content.getByRole('region', { name: '其他项目' })).toContainText(/还没有/);

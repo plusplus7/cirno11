@@ -1,3 +1,4 @@
+import CaelorisManager from './caeloris/CaelorisManager';
 import { useMarkdownPreview } from './posts/useMarkdownPreview';
 import '../styles/admin.css';
 import { useState, useCallback, useEffect } from 'react';
@@ -26,6 +27,7 @@ import { publishStateLabel } from './publish/model';
 const data = siteData as unknown as SiteData;
 
 type AdminTab =
+  | 'caeloris'
   | 'posts'
   | 'photos'
   | 'about'
@@ -42,6 +44,7 @@ const adminTabs: { id: AdminTab; label: string }[] = [
   { id: 'posts', label: '文章' },
   { id: 'photos', label: '摄影' },
   { id: 'about', label: '关于我' },
+  { id: 'caeloris', label: 'Caeloris' },
   { id: 'lab', label: '杂物间' },
   { id: 'friends', label: '友情链接' },
   { id: 'map', label: '旅行地图' },
@@ -310,6 +313,7 @@ export function Admin() {
         ))}
       </nav>
 
+      {activeTab === 'caeloris' && <CaelorisManager />}
       {activeTab === 'posts' && <PostsWorkspace editor={editor} posts={posts} />}
 
       {activeTab === 'photos' && (

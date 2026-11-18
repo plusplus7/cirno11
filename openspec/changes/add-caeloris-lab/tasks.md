@@ -1,0 +1,3 @@
+- [x] Port the read-only viewer and retain upstream assets and attribution.
+- [x] Integrate the public Lab entry and owner upload/withdrawal workspace.
+- [x] Validate owner permissions, storage, public reading and browser interactions.

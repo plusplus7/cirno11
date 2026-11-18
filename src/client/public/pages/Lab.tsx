@@ -62,6 +62,13 @@ export default function LabRoute({ id, navigate }: { id?: string; navigate: Navi
             {experiment.hint && <small className="lab-device-hint">{experiment.hint}</small>}
           </SiteLink>
         ))}
+        <a className="lab-experiment" href="/lab/caeloris/">
+          <img src="/lab/caeloris/vendor/milky-way-galactic.jpg" alt="" width={576} height={324} />
+          <h2>
+            Caeloris <span aria-hidden="true">→</span>
+          </h2>
+          <p>沿着公开轨迹浏览地形、海拔与沿途星空。</p>
+        </a>
       </section>
       <section className="lab-projects" aria-labelledby="lab-projects-heading">
         <h2 id="lab-projects-heading">其他项目</h2>

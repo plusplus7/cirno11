@@ -37,3 +37,6 @@ config/carriage-map.json.*.tmp
 
 # Private development guestbook datastore
 /.guestbook-private/
+
+# Originals and normalized tracks managed by the owner API
+/caeloris-private/

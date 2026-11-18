@@ -33,6 +33,8 @@ SRE、生产部署、回滚、nginx 或线上进程管理任务，优先启动�
 - 博客访问诊断、资源限制和运维：[resources/TRAFFIC_DIAGNOSTICS.md](resources/TRAFFIC_DIAGNOSTICS.md)
 - agent 需求开发流程和交付记录规则：[resources/AGENT_DEVELOPMENT.md](resources/AGENT_DEVELOPMENT.md)
 
+- Caeloris 只读轨迹、星图与后台上传：[resources/CAELORIS.md](resources/CAELORIS.md)
+
 - 沿途阅读电台实验、运行与验证：[resources/READING_RADIO.md](resources/READING_RADIO.md)
 
 - 全站与文章留言、运行及验收：[resources/GUESTBOOK.md](resources/GUESTBOOK.md)

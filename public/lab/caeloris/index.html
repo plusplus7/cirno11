@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="浏览加七公开的徒步轨迹，查看地形、海拔剖面和徒步统计。"
+    />
+    <title>Caeloris · 轨迹与星空</title>
+    <link rel="stylesheet" href="vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="planner.css" />
+    <script defer src="vendor/maplibre-gl.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="identity">
+        <span class="peak" aria-hidden="true">⌁</span>
+        <div><strong>Caeloris</strong><span>轨迹与星空</span></div>
+      </div>
+      <div class="mast-actions">
+        <button class="summary-button" id="open-summary" type="button">
+          徒步统计
+        </button>
+        <a href="/lab">返回杂物间</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="路线库">
+        <div class="library-heading">
+          <h1>公开路线</h1>
+          <span id="route-count"></span>
+        </div>
+        <label class="search"
+          ><span aria-hidden="true">⌕</span
+          ><input
+            id="search"
+            type="search"
+            placeholder="搜索路线"
+            aria-label="搜索路线"
+        /></label>
+        <div class="filters" aria-label="完成状态">
+          <button type="button" data-filter="all" aria-pressed="true">
+            全部
+          </button>
+          <button type="button" data-filter="recorded" aria-pressed="false">
+            已完成
+          </button>
+          <button type="button" data-filter="planned" aria-pressed="false">
+            规划
+          </button>
+        </div>
+        <div class="more-filters">
+          <select id="tag-filter" aria-label="标签">
+            <option value="">全部标签</option></select
+          ><input id="month-filter" type="month" aria-label="按月份筛选" />
+        </div>
+        <select id="category-filter" aria-label="分类"><option value="">全部分类</option></select>
+        <div id="routes" class="route-list"></div>
+        <div class="sidebar-foot" id="local-state"><a href="sky-credits.txt">星历与数据署名</a></div>
+      </aside>
+
+      <section class="viewer" aria-label="地理和天文工作台">
+        <details id="track-section" class="review-section workspace-map" open>
+          <summary>轨迹</summary>
+          <header class="route-heading">
+            <div>
+              <p class="route-meta" id="route-meta"></p>
+              <h2 id="route-title">打开一条路线</h2>
+            </div>
+            <div class="view-actions">
+              <button
+                class="icon-button"
+                id="route-menu"
+                type="button"
+                aria-expanded="false"
+                aria-label="地图和路线操作"
+              >
+                ···
+              </button>
+              <div class="popover" id="route-actions" hidden>
+                <label for="mode">地图模式</label>
+                <select id="mode">
+                  <option value="map">2D 地图</option>
+                  <option value="terrain">3D 地形（标准）</option>
+                  <option value="experimental">MapLibre 实验</option>
+                </select>
+              </div>
+            </div>
+          </header>
+          <div id="metrics" class="metrics"></div>
+          <div class="map-panel">
+            <div id="map" aria-label="轨迹地图"></div>
+            <canvas id="map-fallback" hidden aria-label="本地轨迹图"></canvas>
+            <div class="map-toolbar">
+              <span id="map-label" role="status"></span
+              ><button id="fit" type="button" title="回到全览">全览</button>
+            </div>
+            <div class="flight" id="flight" hidden>
+              <button id="play" type="button" aria-label="沿路线飞行">▶</button>
+              <input
+                id="scrub"
+                type="range"
+                min="0"
+                max="1000"
+                value="0"
+                aria-label="飞行进度"
+              />
+              <select id="speed" aria-label="飞行速度">
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select>
+            </div>
+          </div>
+          <section class="profile" aria-labelledby="profile-title">
+            <div class="profile-head">
+              <h3 id="profile-title">海拔剖面</h3>
+              <span id="profile-value"></span>
+            </div>
+            <canvas id="profile" tabindex="0" aria-label="海拔剖面，点击或按方向键选择轨迹位置"></canvas>
+          </section>
+          <details class="workspace-details" id="route-details">
+            <summary>路线详情</summary>
+            <p id="route-notes" class="notes" hidden></p>
+            <section id="trail-details" aria-label="轨迹数据"></section>
+          </details>
+        </details>
+        <details class="review-section workspace-sky" id="sky-section" open>
+          <summary>星图</summary>
+          <div class="sky-timeline">
+            <label for="sky-time">观测时间 <span>UTC+8</span></label>
+            <output id="sky-time-value" for="sky-time">请选择轨迹位置</output>
+            <button type="button" id="sky-reset-time" disabled>回到初始时间</button>
+            <input id="sky-time" type="range" min="0" max="86399" value="0" step="1" disabled>
+            <span class="sky-start">00:00</span><span class="sky-end">23:59</span>
+          </div>
+          <div id="sky-workspace"></div>
+        </details>
+      </section>
+    </main>
+    <dialog id="summary">
+      <div class="dialog-body">
+        <header>
+          <h2>徒步统计</h2>
+          <button type="button" data-close="summary" aria-label="关闭">
+            ×
+          </button>
+        </header>
+        <p class="dialog-caption">按当前筛选范围汇总已完成的导入路线。</p>
+        <div id="summary-metrics" class="summary-grid"></div>
+      </div>
+    </dialog>
+    <div id="notification" role="status" hidden></div>
+  </body>
+</html>

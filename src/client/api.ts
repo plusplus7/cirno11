@@ -47,6 +47,18 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  caelorisUploads: () =>
+    request<{ hash: string; filename: string; count: number }[]>('/caeloris/uploads', {
+      cache: 'no-store',
+    }),
+  uploadCaeloris: (file: File, routes: unknown[]) => {
+    const body = new FormData();
+    body.append('file', file, encodeURIComponent(file.name));
+    body.append('routes', JSON.stringify(routes));
+    return request<{ added: number }>('/caeloris/uploads', { method: 'POST', body });
+  },
+  removeCaeloris: (hash: string) =>
+    request('/caeloris/uploads/' + encodeURIComponent(hash), { method: 'DELETE' }),
   guestbookAdmin: <T>(route: string, body?: unknown) =>
     request<T>(`/guestbook-admin/${route}`, {
       cache: 'no-store',

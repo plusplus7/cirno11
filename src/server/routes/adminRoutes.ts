@@ -1,4 +1,5 @@
 import express from 'express';
+import { caelorisRoutes } from './caeloris';
 import { CarriageMapStore, CarriageMapError } from '../content/carriageMapStore';
 import multer from 'multer';
 import type { AppConfig } from '../config/env';
@@ -102,6 +103,9 @@ export function createAdminRouter(
   carriageMapStore = new CarriageMapStore(),
 ): express.Router {
   const router = express.Router();
+  const caeloris = caelorisRoutes(config.localMediaRoot);
+  router.get('/caeloris/routes', caeloris.list);
+  router.get('/caeloris/routes/:id', caeloris.detail);
   const ownerOnly = requireOwner(config);
   const loginThrottle = new LoginThrottle();
 
@@ -144,6 +148,7 @@ export function createAdminRouter(
   router.use('/guestbook-admin', (_req,res,next) => { res.set('Cache-Control','private, no-store'); next(); });
   router.use(ownerOnly);
   router.use(requireOwnerMutation(config));
+  router.use('/caeloris', caeloris.owner);
   for (const route of ['threads','reports','replies'] as const) router.get(`/guestbook-admin/${route}`, asyncHandler((req,res) => proxyGuestbook(config,route,req,res)));
   for (const route of ['manage','reply'] as const) router.post(`/guestbook-admin/${route}`, guestbookJson, asyncHandler((req,res) => proxyGuestbook(config,route,req,res)));
 
