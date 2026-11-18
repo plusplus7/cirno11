@@ -15,12 +15,15 @@ const osmStyle = {
       type: "raster",
       tileSize: 256,
       maxzoom: 19,
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tiles: ["https://tile.openstreetmap.de/{z}/{x}/{y}.png"],
       attribution:
         '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
     },
   },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
+  layers: [
+    { id: "paper", type: "background", paint: { "background-color": "#e8efea" } },
+    { id: "osm", type: "raster", source: "osm" },
+  ],
 };
 const dem = {
   terrain: {
@@ -240,6 +243,7 @@ export function updateMap(next, nextMode) {
   fallback.hidden = true;
   mapNode.hidden = false;
   try {
+    globalThis.maplibregl.setWorkerUrl(new URL("./vendor/maplibre-gl-csp-worker.js", import.meta.url).href);
     const active = new globalThis.maplibregl.Map({
       container: mapNode,
       style:
@@ -284,6 +288,8 @@ export function updateMap(next, nextMode) {
         active.remove();
         map = null;
         drawFallback();
+      } else if (event.sourceId === "osm") {
+        label.textContent = "部分底图未加载";
       } else if (event.sourceId === "elevation") {
         label.textContent = "高程暂不可用";
       }

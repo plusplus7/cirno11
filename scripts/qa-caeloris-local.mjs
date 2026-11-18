@@ -5,6 +5,10 @@ import { chromium, expect } from '@playwright/test';
 
 const app = express();
 app.get('/api/caeloris/routes', (_req, res) => res.json({ data: [] }));
+app.use((_req, res, next) => {
+  res.setHeader('Content-Security-Policy', "script-src 'self'");
+  next();
+});
 app.use(express.static('public'));
 const server = app.listen(0, '127.0.0.1');
 await once(server, 'listening');
@@ -16,6 +20,13 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(origin + '/lab/caeloris/');
   await expect(page.locator('#empty-library')).toBeVisible();
+  await page.evaluate(() => {
+    const addControl = maplibregl.Map.prototype.addControl;
+    maplibregl.Map.prototype.addControl = function (...args) {
+      window.qaMap = this;
+      return addControl.apply(this, args);
+    };
+  });
   const forbidden = [];
   await page.route('**/*', (route) => {
     const req = route.request(),
@@ -43,6 +54,11 @@ try {
   await page.locator('#local-crs').selectOption('WGS84');
   await page.getByRole('button', { name: '在本机打开' }).click();
   await expect(page.locator('#route-title')).toHaveText('Private test hike');
+  await expect.poll(() => page.evaluate(() => {
+    const map = window.qaMap;
+    return !!map?.getLayer('hike-line') &&
+      map.queryRenderedFeatures({ layers: ['hike-line'] }).length > 0;
+  }), { timeout: 12000 }).toBe(true);
   await page.locator('#routes button').click();
   await page.locator('#profile').focus();
   await page.keyboard.press('ArrowRight');
