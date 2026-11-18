@@ -63,7 +63,12 @@ export default function LabRoute({ id, navigate }: { id?: string; navigate: Navi
           </SiteLink>
         ))}
         <a className="lab-experiment" href="/lab/caeloris/">
-          <img src="/lab/caeloris/vendor/milky-way-galactic.jpg" alt="" width={576} height={324} />
+          <img
+            src={new URL('../../assets/lab-caeloris-preview.webp', import.meta.url).href}
+            alt=""
+            width={576}
+            height={324}
+          />
           <h2>
             Caeloris <span aria-hidden="true">→</span>
           </h2>
