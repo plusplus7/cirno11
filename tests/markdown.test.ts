@@ -117,3 +117,23 @@ published: true
     expect(articleProgress(article(-300), 600)).toBeGreaterThan(0);
   });
 });
+
+it('accepts implicit YAML or no metadata and rejects other declarations as a content error', () => {
+  expect(parsePostMarkdown('posts/plain.md', '# Plain').body).toBe('# Plain');
+  expect(
+    parsePostMarkdown('posts/yaml.md', '---yaml\ntitle: YAML\n---\nText').frontmatter.title,
+  ).toBe('YAML');
+  expect(() =>
+    parsePostMarkdown('posts/json.md', '\uFEFF---json\n{"title":"JSON"}\n---\nText'),
+  ).toThrow('Unsupported frontmatter language in posts/json.md');
+});
+
+it('renders image punctuation as data and leaves image examples as code', () => {
+  const punctuation = '中文 & "$&"';
+  const html = renderMarkdown(
+    `<img src="/a.png" alt='${punctuation}'>\n\n\`<img src="/example.png">\``,
+  );
+  expect(html).toContain('alt="中文 &amp; &quot;$&amp;&quot;"');
+  expect(html).toContain('<code>&lt;img src=&quot;/example.png&quot;&gt;</code>');
+  expect(html).not.toContain('<img src="/example.png"');
+});

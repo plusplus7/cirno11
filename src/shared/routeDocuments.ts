@@ -24,6 +24,7 @@ export function injectRouteDocument(html: string, options: { title: string; desc
   const hint=hero&&candidate?`<link rel="preload" as="image" type="image/${candidate.format}" imagesrcset="${escapeHtml(candidate.srcSet)}" imagesizes="${escapeHtml(hero.sizes)}" fetchpriority="high">`: '';
   const metadata = [
     hint,
+    `<link rel="alternate" type="application/atom+xml" title="+7 | 加七 · 文章订阅" href="${escapeHtml(`${baseUrl.replace(/\/$/, '')}/atom.xml`)}">`,
     `<meta name="description" content="${escapeHtml(description)}">`,
     `<link rel="canonical" href="${escapeHtml(canonical)}">`,
     `<meta property="og:title" content="${escapeHtml(title)}">`,
@@ -33,7 +34,9 @@ export function injectRouteDocument(html: string, options: { title: string; desc
     cover ? `<meta property="og:image" content="${escapeHtml(cover)}">` : '',
     `<script>window.__INITIAL_ROUTE__=${JSON.stringify(route).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean).join('');
-  const document = html.replace(/<title>.*?<\/title>/s, `<title>${escapeHtml(title)}</title>`).replace('</head>', `${metadata}</head>`);
+  const withoutFeed = html.replace(/<link\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi, tag =>
+    /\btype\s*=\s*["']application\/atom\+xml["']/i.test(tag) && /\brel\s*=\s*["']alternate["']/i.test(tag) ? '' : tag);
+  const document = withoutFeed.replace(/<title>.*?<\/title>/s, `<title>${escapeHtml(title)}</title>`).replace('</head>', `${metadata}</head>`);
   if (!article) return document;
   const prerendered = renderPrerenderedArticle(article);
   return document.includes('<div id="root"></div>')

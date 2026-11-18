@@ -122,6 +122,7 @@ export interface PhotoEntry {
   location: string;
   imageUrl: string;
   thumbnailUrl?: string;
+  exif?: string;
   tags: string[];
   published: boolean;
 }

@@ -5,6 +5,7 @@ import https from 'node:https';
 import net from 'node:net';
 import path from 'node:path';
 import sharp from 'sharp';
+import { verifyRasterPhoto } from '../../src/server/media/photoThumbnail';
 import { isAzureBlobUrl, validateAzureBlobSas } from '../../src/shared/azurePhoto';
 import type { ResponsiveImage } from '../../src/shared/types';
 
@@ -76,12 +77,14 @@ export interface CoverOptions {
   timeoutMs?: number;
   warn?: (warning: string) => void;
 }
+type CoverInput = { data: Buffer; contentType?: string };
+
 async function download(
   source: string,
   maxBytes: number,
   deadline: number,
   redirects = 0,
-): Promise<Buffer> {
+): Promise<CoverInput> {
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error('Cover timeout');
   // The deadline also covers DNS; pin its vetted address in the TLS connection's lookup.
@@ -126,9 +129,11 @@ async function download(
           download(target, maxBytes, deadline, redirects + 1).then(resolve, reject);
           return;
         }
+        const contentType = response.headers['content-type']?.toLowerCase();
         if (
           status !== 200 ||
-          !response.headers['content-type']?.startsWith('image/') ||
+          !contentType?.startsWith('image/') ||
+          contentType.startsWith('image/svg+xml') ||
           Number(response.headers['content-length']) > maxBytes
         ) {
           response.on('error', () => {});
@@ -145,7 +150,7 @@ async function download(
           } else chunks.push(chunk);
         });
         response.on('error', reject);
-        response.on('end', () => resolve(Buffer.concat(chunks)));
+        response.on('end', () => resolve({ data: Buffer.concat(chunks, size), contentType }));
       },
     );
     const timer = setTimeout(
@@ -156,7 +161,7 @@ async function download(
     req.on('error', reject);
   });
 }
-async function readInput(source: string, options: CoverOptions): Promise<Buffer> {
+async function readInput(source: string, options: CoverOptions): Promise<CoverInput> {
   const maxBytes = options.maxBytes ?? 40 * 1024 * 1024;
   if (options.sourceOrigin && source.startsWith('/'))
     source = new URL(source, options.sourceOrigin).href;
@@ -174,7 +179,7 @@ async function readInput(source: string, options: CoverOptions): Promise<Buffer>
     const filename = await fs.realpath(path.join(root, raw.slice(base.length + 1)));
     if (!filename.startsWith(`${root}${path.sep}`)) throw unsafe();
     if ((await fs.stat(filename)).size > maxBytes) throw new Error('Cover size limit');
-    return fs.readFile(filename);
+    return { data: await fs.readFile(filename) };
   }
   // Covers predate the owner photography SAS contract; anonymous/legacy HTTPS blobs
   // still use the same safe public download boundary, without relaxed photo validation.
@@ -192,10 +197,13 @@ async function readInput(source: string, options: CoverOptions): Promise<Buffer>
     try {
       const prior = JSON.parse(await fs.readFile(cache, 'utf8'));
       if (prior.source !== hash(source))
-        return await fs.readFile(path.join(options.cacheRoot!, `${prior.bytes}.input`));
+        return {
+          data: await fs.readFile(path.join(options.cacheRoot!, `${prior.bytes}.input`)),
+          contentType: prior.contentType,
+        };
     } catch {}
   }
-  let input: Buffer;
+  let input: CoverInput;
   try {
     input = await download(source, maxBytes, Date.now() + (options.timeoutMs ?? 30000));
   } catch (error) {
@@ -212,15 +220,20 @@ async function readInput(source: string, options: CoverOptions): Promise<Buffer>
       (options.warn ?? console.warn)(
         'Optional article cover refresh unavailable [TRANSIENT_CACHE_REUSE] (source redacted)',
       );
-      return cached;
+      return { data: cached, contentType: prior.contentType };
     } catch {
       throw error;
     }
   }
-  await fs.writeFile(path.join(options.cacheRoot!, `${hash(input)}.input`), input, { mode: 0o600 });
-  await fs.writeFile(cache, JSON.stringify({ source: hash(source), bytes: hash(input) }), {
-    mode: 0o600,
-  });
+  const bytes = hash(input.data);
+  await fs.writeFile(path.join(options.cacheRoot!, `${bytes}.input`), input.data, { mode: 0o600 });
+  await fs.writeFile(
+    cache,
+    JSON.stringify({ source: hash(source), bytes, contentType: input.contentType }),
+    {
+      mode: 0o600,
+    },
+  );
   return input;
 }
 /** Presentation-only pipeline: original cover fields and article HTML are never rewritten. */
@@ -246,12 +259,13 @@ export async function prepareArticleCovers(
         post.coverImage = prior;
         continue;
       }
-      const input = await readInput(post.cover, options);
+      const { data: input, contentType } = await readInput(post.cover, options);
       if (input.length > (options.maxBytes ?? 40 * 1024 * 1024))
         throw new Error('Cover size limit');
       const pipeline = () =>
         sharp(input, { limitInputPixels: options.maxPixels ?? 100_000_000 }).rotate();
       const metadata = await pipeline().metadata();
+      verifyRasterPhoto(metadata, contentType);
       if (
         !metadata.width ||
         !metadata.height ||

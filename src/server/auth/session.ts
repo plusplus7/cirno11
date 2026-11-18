@@ -9,34 +9,41 @@ function sign(value: string, secret: string): string {
   return crypto.createHmac('sha256', secret).update(value).digest('hex');
 }
 
-function parseCookies(header: string | undefined): Record<string, string> {
-  if (!header) return {};
-  return Object.fromEntries(
-    header.split(';').map((cookie) => {
-      const [key, ...value] = cookie.trim().split('=');
-      return [key, decodeURIComponent(value.join('='))];
-    }),
-  );
-}
+const maxActiveSessions = 256;
+const sessionsByConfig = new WeakMap<AppConfig, Map<string, number>>();
 
 export function createSessionToken(config: AppConfig, now = Date.now()): string {
-  const payload = Buffer.from(JSON.stringify({ owner: true, issuedAt: now, expiresAt: now + (config.sessionTtlMs ?? defaultSessionTtlMs) }), 'utf8').toString('base64url');
-  return `${payload}.${sign(payload, config.sessionSecret)}`;
+  let sessions = sessionsByConfig.get(config);
+  if (!sessions) {
+    sessions = new Map();
+    sessionsByConfig.set(config, sessions);
+  }
+  for (const [token, expiry] of sessions) {
+    if (expiry <= now) sessions.delete(token);
+  }
+  if (sessions.size >= maxActiveSessions) {
+    const oldest = sessions.keys().next();
+    if (!oldest.done) sessions.delete(oldest.value);
+  }
+
+  const id = crypto.randomBytes(32).toString('base64url');
+  const token = `v2.${id}.${sign(id, config.sessionSecret)}`;
+  sessions.set(token, now + (config.sessionTtlMs ?? defaultSessionTtlMs));
+  return token;
 }
 
 export function isValidSessionToken(token: string | undefined, config: AppConfig, now = Date.now()): boolean {
   if (!token) return false;
-  const [payload, signature] = token.split('.');
-  if (!payload || !signature) return false;
-  const expected = Buffer.from(sign(payload, config.sessionSecret));
-  const received = Buffer.from(signature);
-  if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) return false;
-  try {
-    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<string, unknown>;
-    return decoded.owner === true && typeof decoded.expiresAt === 'number' && decoded.expiresAt > now;
-  } catch {
-    return false;
-  }
+  const sessions = sessionsByConfig.get(config);
+  const expiry = sessions?.get(token);
+  if (expiry === undefined) return false;
+  if (expiry > now) return true;
+  sessions?.delete(token);
+  return false;
+}
+
+export function revokeSessionToken(token: string | undefined, config: AppConfig): void {
+  if (token) sessionsByConfig.get(config)?.delete(token);
 }
 
 export function setSessionCookie(response: Response, token: string, config?: AppConfig): void {
@@ -55,7 +62,7 @@ export function clearSessionCookie(response: Response): void {
 
 export function requireOwner(config: AppConfig) {
   return (request: Request, response: Response, next: NextFunction) => {
-    const token = parseCookies(request.headers.cookie)[cookieName];
+    const token = ownerSessionToken(request);
     if (!isValidSessionToken(token, config)) {
       response.status(401).json({ ok: false, error: { code: 'UNAUTHENTICATED', message: 'Authentication required' } });
       return;
@@ -66,11 +73,17 @@ export function requireOwner(config: AppConfig) {
 }
 
 export function hasOwnerSession(request: Request, config: AppConfig): boolean {
-  return isValidSessionToken(parseCookies(request.headers.cookie)[cookieName], config);
+  return isValidSessionToken(ownerSessionToken(request), config);
 }
 
 export function ownerSessionToken(request: Request): string | undefined {
-  return parseCookies(request.headers.cookie)[cookieName];
+  for (const part of request.headers.cookie?.split(';') ?? []) {
+    const cookie = part.trim();
+    if (cookie.startsWith(`${cookieName}=`)) {
+      return cookie.slice(cookieName.length + 1);
+    }
+  }
+  return undefined;
 }
 
 export function csrfTokenFor(sessionToken: string, config: AppConfig): string {

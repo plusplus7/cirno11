@@ -56,6 +56,7 @@ export function PublicShell({
               </SiteLink>
             );
           })}
+          <a href="/atom.xml">RSS 订阅</a>
         </nav>
       </header>
       <div
@@ -125,6 +126,9 @@ export function SiteFooter() {
       <span>© Copyright 2014 - 2026 plusplus7.com</span>
       <span>Designer & Author: plusplus7</span>
       <span>ECS & Azure</span>
+      <span className="feed-subscription">
+        <a href="/atom.xml">RSS 订阅</a>
+      </span>
     </footer>
   );
 }

@@ -40,7 +40,14 @@ beforeEach(async () => {
   server = app.listen(0);
   await new Promise<void>((resolve) => server.once('listening', resolve));
   url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/traffic-diagnostics`;
-  cookie = `cirno11_session=${createSessionToken(config)}`;
+  const login = await fetch(new URL('/api/login', url), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ password: config.adminPassword }),
+  });
+  expect(login.status).toBe(200);
+  cookie = login.headers.get('set-cookie')!.split(';')[0]!;
+  await login.json();
 });
 afterEach(async () => {
   await new Promise<void>((r) => server.close(() => r()));

@@ -2,18 +2,25 @@ import express from 'express';
 import { CarriageMapStore, CarriageMapError } from '../content/carriageMapStore';
 import multer from 'multer';
 import type { AppConfig } from '../config/env';
-import { clearSessionCookie, createSessionToken, csrfTokenFor, hasOwnerSession, ownerSessionToken, requireOwner, requireOwnerMutation, setSessionCookie } from '../auth/session';
+import { clearSessionCookie, createSessionToken, csrfTokenFor, hasOwnerSession, ownerSessionToken, requireOwner, requireOwnerMutation, revokeSessionToken, setSessionCookie } from '../auth/session';
 import type { ContentStore } from '../content/store';
 import { renderMarkdown } from '../content/markdown';
 import type { AboutContent, FriendLink, PhotoEntry } from '../../shared/types';
 import { isFriendLinkArray, normalizeLabTools } from '../../shared/types';
+import { InvalidPhotoFormatError } from '../media/photoThumbnail';
 import type { MediaStorage } from '../media/mediaStorage';
 import { AzurePhotoError, AzurePhotoService } from '../media/azurePhotoService';
 import type { PublishService } from '../publish/publishService';
 import { asyncHandler, fail, ok } from './http';
+import { jsonRequest } from './jsonRequest';
 import { validatePhotosForWrite } from '../../shared/validation';
 import { proxyGuestbook } from './guestbookProxy';
 import { readTrafficDiagnostics } from '../traffic/readTrafficDiagnostics';
+
+const loginJson = jsonRequest('4kb');
+const guestbookJson = jsonRequest('16kb');
+const smallAdminJson = jsonRequest('64kb');
+const contentJson = jsonRequest('25mb');
 
 const photoUploadMaxBytes = 100 * 1024 * 1024;
 const photoUpload = multer({
@@ -21,6 +28,7 @@ const photoUpload = multer({
   limits: {
     fileSize: photoUploadMaxBytes,
     files: 1,
+    fields: 0,
   },
 });
 
@@ -103,7 +111,7 @@ export function createAdminRouter(
     ok(response, { authenticated, csrfToken: authenticated && token ? csrfTokenFor(token, config) : undefined });
   });
 
-  router.post('/login', (request, response) => {
+  const requireLoginBudget: express.RequestHandler = (request, response, next) => {
     const key = request.ip || request.socket.remoteAddress || 'unknown';
     const retryAfterSeconds = loginThrottle.retryAfterSeconds(key);
     if (retryAfterSeconds > 0) {
@@ -111,6 +119,11 @@ export function createAdminRouter(
       fail(response, 429, 'LOGIN_THROTTLED', 'Too many failed login attempts', undefined, retryAfterSeconds);
       return;
     }
+    next();
+  };
+
+  router.post('/login', requireLoginBudget, loginJson, requireLoginBudget, (request, response) => {
+    const key = request.ip || request.socket.remoteAddress || 'unknown';
     if (request.body?.password !== config.adminPassword) {
       loginThrottle.fail(key);
       fail(response, 401, 'INVALID_CREDENTIALS', 'Invalid admin password');
@@ -132,14 +145,15 @@ export function createAdminRouter(
   router.use(ownerOnly);
   router.use(requireOwnerMutation(config));
   for (const route of ['threads','reports','replies'] as const) router.get(`/guestbook-admin/${route}`, asyncHandler((req,res) => proxyGuestbook(config,route,req,res)));
-  for (const route of ['manage','reply'] as const) router.post(`/guestbook-admin/${route}`, asyncHandler((req,res) => proxyGuestbook(config,route,req,res)));
+  for (const route of ['manage','reply'] as const) router.post(`/guestbook-admin/${route}`, guestbookJson, asyncHandler((req,res) => proxyGuestbook(config,route,req,res)));
 
   router.get('/traffic-diagnostics', asyncHandler(async (_request, response) => {
     const publicRoots = [config.localMediaRoot, config.distRoot, config.currentReleasePath, config.releasesRoot].filter((root): root is string => typeof root === 'string');
     ok(response, await readTrafficDiagnostics(config.trafficDiagnosticsRoot, Date.now(), publicRoots));
   }));
 
-  router.post('/logout', (_request, response) => {
+  router.post('/logout', (request, response) => {
+    revokeSessionToken(ownerSessionToken(request), config);
     clearSessionCookie(response);
     ok(response, { authenticated: false });
   });
@@ -147,7 +161,7 @@ export function createAdminRouter(
   router.get('/carriage-map', asyncHandler(async (_request, response) => {
     ok(response, await carriageMapStore.read());
   }));
-  router.put('/carriage-map', asyncHandler(async (request, response) => {
+  router.put('/carriage-map', contentJson, asyncHandler(async (request, response) => {
     try { ok(response, await carriageMapStore.save(request.body)); }
     catch (error) {
       if (error instanceof CarriageMapError) { fail(response,error.status,'CARRIAGE_MAP_INVALID',error.message); return; }
@@ -169,11 +183,11 @@ export function createAdminRouter(
     ok(response, post);
   }));
 
-  router.post('/posts', asyncHandler(async (request, response) => {
+  router.post('/posts', contentJson, asyncHandler(async (request, response) => {
     ok(response, await contentStore.savePost(request.body));
   }));
 
-  router.put('/posts/:slug', asyncHandler(async (request, response) => {
+  router.put('/posts/:slug', contentJson, asyncHandler(async (request, response) => {
     ok(response, await contentStore.updatePost(param(request.params.slug), request.body));
   }));
 
@@ -182,7 +196,7 @@ export function createAdminRouter(
     ok(response, { deleted: true });
   }));
 
-  router.post('/preview/markdown', (request, response) => {
+  router.post('/preview/markdown', contentJson, (request, response) => {
     ok(response, { html: renderMarkdown(String(request.body?.markdown ?? '')) });
   });
 
@@ -194,6 +208,10 @@ export function createAdminRouter(
     try {
       ok(response, await storeUploadedPhoto(request.file, mediaStorage));
     } catch (error) {
+      if (error instanceof InvalidPhotoFormatError) {
+        fail(response, 415, 'INVALID_PHOTO_TYPE', '照片格式不受支持，或文件内容与媒体类型不一致。');
+        return;
+      }
       if (error instanceof PhotoUploadError) {
         fail(response, error.status, error.code, error.message);
         return;
@@ -202,7 +220,7 @@ export function createAdminRouter(
     }
   }));
 
-  router.post('/photos/azure', asyncHandler(async (request, response) => {
+  router.post('/photos/azure', smallAdminJson, asyncHandler(async (request, response) => {
     try {
       ok(response, await prepareAzurePhotoReference(request.body, contentStore, azurePhotoService));
     } catch (error) {
@@ -214,7 +232,7 @@ export function createAdminRouter(
     }
   }));
 
-  router.put('/photos', asyncHandler(async (request, response) => {
+  router.put('/photos', contentJson, asyncHandler(async (request, response) => {
     const photos = validatePhotosForWrite(request.body);
     try {
       const existingPhotos = await contentStore.listPhotos();
@@ -232,7 +250,7 @@ export function createAdminRouter(
     ok(response, await contentStore.listLabTools());
   }));
 
-  router.put('/lab', asyncHandler(async (request, response) => {
+  router.put('/lab', contentJson, asyncHandler(async (request, response) => {
     const tools = normalizeLabTools(request.body);
     if (!tools) {
       fail(response, 400, 'INVALID_LAB_TOOLS', '杂物间入口必须是数组，并且每一项都需要 id、name、imageUrl、kind、enabled，以及对应的 url、route 或 Markdown body。');
@@ -246,7 +264,7 @@ export function createAdminRouter(
     ok(response, await contentStore.listFriendLinks());
   }));
 
-  router.put('/friend-links', asyncHandler(async (request, response) => {
+  router.put('/friend-links', contentJson, asyncHandler(async (request, response) => {
     if (!isFriendLinkArray(request.body)) {
       fail(response, 400, 'INVALID_FRIEND_LINKS', '友情链接必须是数组，并且每一项都需要 id、name、url、avatarUrl 和 enabled。');
       return;
@@ -259,7 +277,7 @@ export function createAdminRouter(
     ok(response, await contentStore.getAbout());
   }));
 
-  router.put('/about', asyncHandler(async (request, response) => {
+  router.put('/about', contentJson, asyncHandler(async (request, response) => {
     ok(response, await contentStore.saveAbout(request.body as AboutContent));
   }));
 

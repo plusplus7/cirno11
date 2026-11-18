@@ -27,13 +27,15 @@ it('maps exactly the six owner-approved articles, including every approved stop'
   });
 });
 
-it('includes all eleven approved photographs without duplicate or missing mappings', () => {
+it('includes all approved photographs, including the New Zealand additions without duplicate or missing mappings', () => {
   const photos: Record<string, string[]> = {};
   for (const point of placements)
     for (const target of point.targets) {
       if (target.kind === 'photo') (photos[target.id] ??= []).push(point.id);
     }
   expect(photos).toEqual({
+    '1794325964341-3b42672d-af0': ['aoraki-mount-cook'],
+    '1794326066250-a4be427d-380': ['aoraki-mount-cook'],
     '1785487906315-0f1516d5-911': ['kailash'],
     '1785488133451-2dd3635c-20e': ['namnani'],
     '1785487874588-100c266d-9c0': ['namnani'],

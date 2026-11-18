@@ -214,5 +214,21 @@
       }
     ],
     "label": "湖南·长沙"
+  },
+  {
+    "id": "aoraki-mount-cook",
+    "longitude": 170.142,
+    "latitude": -43.595,
+    "targets": [
+      {
+        "kind": "photo",
+        "id": "1794325964341-3b42672d-af0"
+      },
+      {
+        "kind": "photo",
+        "id": "1794326066250-a4be427d-380"
+      }
+    ],
+    "label": "新西兰·南岛·库克山地区"
   }
 ]

@@ -47,3 +47,12 @@
 主人随后明确要求部署。SRE 在生产当前应用的隔离副本上仅叠加 3 个车厢配置与 2 张新照片，通过真实内容构建和 release verifier；生产文章/摄影元数据及地图保持一致，公开 scene 与本地接受版本完全相同。实际切换时间为 `2026-11-12T03:52:03.685Z`，active release 为 `20261112-carriage-refresh-dirty`，上一版为 `20261112-030628`。API 重启后健康，留言服务保持运行，未修改 nginx 或旅行地图源。
 
 主 agent 于 `2026-11-12T03:52:41.333Z` 独立通过公网 Chromium 验收：完整初始就绪为 true、25 个物件、11 张真实摄影均解码、17 个红点 ID 与实际地图响应一致，桌面为《库克山 日照金山》，无 pageerror。证据：`output/deploy/20261112-carriage-refresh-dirty/public-browser.json` 和 `public-carriage.png`。本轮没有进行生产五轮性能测量；原 refactor 相对时序门槛失败的记录不变。
+
+
+## 2026-11-13 New Zealand map correction deployment
+
+After the owner authorized “上线”, dedicated SRE re-read the production effective source/revision and saved the merged `aoraki-mount-cook` association through the authenticated revision-checked API. Standard Publish activated `20261113-065020` at `2026-11-13T06:50:55.762Z`; the persistent owner override has 18 placements and no trips, preserving all previous data. Production source/seeds were not replaced; no service restart or nginx operation occurred.
+
+Local Node22 tests passed 54 files / 462 tests. Production current/rollback release verification and API/guestbook health passed. All 36 article payloads and scene data remain unchanged. Independent public Chromium acceptance at `2026-11-13T06:51:17.414Z` confirmed 18 wall pins, all 17 old points preserved, both New Zealand viewers and both actual Azure originals decoded, with no page errors. Public HTTP/auth checks passed. Normal generated timestamps and homepage date basis advanced with the build.
+
+Commands, source revisions, retention backups, guarded rollback and verification retries: [deployment record](../../../resources/DEPLOY_2026-11-13_NEW_ZEALAND_MAP.md). Evidence: `output/deploy/20261113-new-zealand-map-dirty/`. Rollback target: `20261112-carriage-refresh-dirty`; private server backup: `/var/www/cirno11/owner/deploy-backups/20261113-new-zealand-map/`.

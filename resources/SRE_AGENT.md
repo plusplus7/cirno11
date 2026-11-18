@@ -243,3 +243,8 @@ PATH=/var/www/cirno11/node-v22.12.0-linux-x64/bin:$PATH \
 - `https://plusplus7.com/static/js/<current-hash>.js` 返回 200。
 - `https://plusplus7.com/api/session` 返回 Express JSON。
 - `/media/` 空目录返回 404 是可接受的；具体媒体文件需要按实际文件验证。
+
+
+### 后台发布保留清理与手工 release 所有者
+
+手工静态 release 的目录所有者须与后台发布用户兼容，并检查后续 retention 能否处理；只检查公网读取不能证明可清理。2026-11-18发现 root/0755 目录使 admin 发布在切换后清理失败。受控修复脚本与当前操作员执行/验收状态见 [PUBLISH_REPAIR_2026-11-18.md](PUBLISH_REPAIR_2026-11-18.md)；以该文档的当前验收状态为准，不得把准备包或只读检查当作真实发布验收。

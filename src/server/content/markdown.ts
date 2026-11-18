@@ -1,5 +1,6 @@
 import matter from 'gray-matter';
 import MarkdownIt from 'markdown-it';
+import { ContentStoreError } from './store';
 import type { ArticleHeading, BlogPost, PostFrontmatter, PublicBlogPost, ReadingStats } from '../../shared/types';
 
 const markdown = new MarkdownIt({
@@ -57,8 +58,6 @@ interface SafeImage {
   height?: string;
 }
 
-const imagePlaceholderPrefix = 'CIRNO11_SAFE_IMAGE';
-
 function escapeAttribute(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -94,11 +93,10 @@ function parseImageAttributes(input: string): SafeImage | undefined {
 }
 
 function isSafeImageSource(value: string): boolean {
-  if (value.startsWith('/') && !value.startsWith('//')) return true;
-  if (/^\.{1,2}\//.test(value)) return true;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith('//')) return true;
+  const normalized = value.replace(/[\t\r\n]/g, '');
+  if (/^[\\/]{2}/.test(normalized)) return false;
   try {
-    const url = new URL(value);
+    const url = new URL(normalized, 'https://example.invalid');
     return url.protocol === 'http:' || url.protocol === 'https:';
   } catch {
     return false;
@@ -116,20 +114,30 @@ function renderImage(image: SafeImage): string {
   return `<img ${attributes.join(' ')}>`;
 }
 
-function normalizeImageHtml(source: string): { source: string; images: SafeImage[] } {
-  const images: SafeImage[] = [];
-  const normalized = source.replace(/<img\b([^<>]*)\/?>/gi, (tag, attributes: string) => {
-    const image = parseImageAttributes(attributes);
-    if (!image) {
-      return tag;
+const rawImageTag = /<img\b([^<>]*)\/?>/iy;
+markdown.inline.ruler.before('html_inline', 'safe_image_html', (state, silent) => {
+  if (state.src[state.pos] !== '<') return false;
+  rawImageTag.lastIndex = state.pos;
+  const match = rawImageTag.exec(state.src);
+  if (!match || rawImageTag.lastIndex > state.posMax) return false;
+  const image = parseImageAttributes(match[1]);
+  if (!image) return false;
+  state.pos = rawImageTag.lastIndex;
+  if (!silent) state.push('safe_image_html', 'img', 0).content = renderImage(image);
+  return true;
+});
+markdown.renderer.rules.safe_image_html = (tokens, index) => tokens[index].content;
+
+markdown.core.ruler.after('inline', 'standalone_safe_image', ({ tokens }) => {
+  for (let i = 1; i + 1 < tokens.length; i++) {
+    const children = tokens[i].children;
+    if (tokens[i - 1].type === 'paragraph_open' && tokens[i + 1].type === 'paragraph_close'
+      && children?.length === 1 && children[0].type === 'safe_image_html') {
+      tokens[i - 1].hidden = true;
+      tokens[i + 1].hidden = true;
     }
-
-    const index = images.push(image) - 1;
-    return `${imagePlaceholderPrefix}_${index}`;
-  });
-
-  return { source: normalized, images };
-}
+  }
+});
 
 function stringArray(value: unknown): string[] {
   if (!Array.isArray(value)) {
@@ -160,7 +168,24 @@ function normalizeLegacyDate(value: string): string {
 }
 
 export function parsePostMarkdown(path: string, markdownSource: string): BlogPost {
-  const parsed = matter(markdownSource);
+  const source = markdownSource.replace(/^\uFEFF+/, '');
+  if (matter.test(source) && !source.startsWith('----')) {
+    const { name } = matter.language(source);
+    if (name && name !== 'yaml') {
+      throw new ContentStoreError(`Unsupported frontmatter language in ${path}`, 'INVALID_FRONTMATTER');
+    }
+  }
+  let parsed: ReturnType<typeof matter<string, { language: string }>>;
+  try {
+    parsed = matter(source, {
+      language: 'yaml',
+      engines: {
+        javascript: () => { throw new Error('Executable frontmatter is disabled'); },
+      },
+    });
+  } catch {
+    throw new ContentStoreError(`Invalid YAML frontmatter in ${path}`, 'INVALID_FRONTMATTER');
+  }
   const frontmatter = normalizeFrontmatter(parsed.data);
 
   if (!frontmatter.slug) {
@@ -196,17 +221,8 @@ export function serializePostMarkdown(post: BlogPost): string {
 }
 
 export function renderMarkdownWithOutline(source: string): { html: string; headings: ArticleHeading[] } {
-  const normalized = normalizeImageHtml(source);
   const headings: ArticleHeading[] = [];
-  let rendered = markdown.render(normalized.source, { headings, slugger: createHeadingSlugger() } satisfies RenderEnvironment);
-
-  normalized.images.forEach((image, index) => {
-    const placeholder = `${imagePlaceholderPrefix}_${index}`;
-    rendered = rendered
-      .replace(new RegExp(`<p>${placeholder}</p>`, 'g'), renderImage(image))
-      .replace(new RegExp(placeholder, 'g'), renderImage(image));
-  });
-
+  const rendered = markdown.render(source, { headings, slugger: createHeadingSlugger() } satisfies RenderEnvironment);
   return { html: rendered, headings };
 }
 

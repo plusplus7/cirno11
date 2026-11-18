@@ -16,7 +16,7 @@ export interface MediaStorage {
   thumbnailPath(id: string): string;
   thumbnailUrl(id: string): string;
   hasThumbnail(id: string): Promise<boolean>;
-  storeThumbnail(id: string, data: Buffer): Promise<StoredThumbnail>;
+  storeThumbnail(id: string, data: Buffer, contentType?: string): Promise<StoredThumbnail>;
   resolveUrl(idOrPath: string): string;
   delete(idOrPath: string): Promise<void>;
 }

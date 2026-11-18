@@ -77,7 +77,7 @@ export class AzurePhotoService {
         await this.assertReachable(source);
       } else {
         const original = await this.download(source);
-        await this.mediaStorage.storeThumbnail(id, original);
+        await this.mediaStorage.storeThumbnail(id, original.data, original.contentType);
       }
 
       return {
@@ -145,7 +145,7 @@ export class AzurePhotoService {
     try {
       if (!await this.mediaStorage.hasThumbnail(photo.id)) {
         const original = await this.download(source);
-        await this.mediaStorage.storeThumbnail(photo.id, original);
+        await this.mediaStorage.storeThumbnail(photo.id, original.data, original.contentType);
       }
       return { ...photo, thumbnailUrl: this.mediaStorage.thumbnailUrl(photo.id) };
     } catch (error) {
@@ -166,9 +166,9 @@ export class AzurePhotoService {
     });
   }
 
-  private async download(source: AzureBlobSasInfo): Promise<Buffer> {
+  private async download(source: AzureBlobSasInfo) {
     return this.withResponse(source, 'GET', async (response) => {
-      this.assertImageResponse(response, source);
+      const contentType = this.assertImageResponse(response, source);
 
       const declaredLength = Number(response.headers.get('content-length'));
       if (Number.isFinite(declaredLength) && declaredLength > this.maxBytes) {
@@ -195,7 +195,7 @@ export class AzurePhotoService {
       if (!total) {
         throw new AzurePhotoError(422, 'AZURE_PHOTO_EMPTY', `Azure 照片没有可读取的内容：${source.sourceLabel}`);
       }
-      return Buffer.concat(chunks, total);
+      return { data: Buffer.concat(chunks, total), contentType };
     });
   }
 
@@ -235,10 +235,11 @@ export class AzurePhotoService {
     }
   }
 
-  private assertImageResponse(response: Response, source: AzureBlobSasInfo): void {
+  private assertImageResponse(response: Response, source: AzureBlobSasInfo): string {
     const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
-    if (!contentType.startsWith('image/')) {
+    if (!contentType.startsWith('image/') || contentType.startsWith('image/svg+xml')) {
       throw new AzurePhotoError(415, 'AZURE_PHOTO_TYPE_INVALID', `Azure Blob 不是图片：${source.sourceLabel}`);
     }
+    return contentType;
   }
 }

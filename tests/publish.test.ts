@@ -5,6 +5,107 @@ import { describe, expect, it, vi } from 'vitest';
 import { PublishService, verifyRelease } from '../src/server/publish/publishService';
 import type { AppConfig } from '../src/server/config/env';
 
+async function retentionFixture() {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'publish-retention-failure-'));
+  const cfg = { ...config(root), releaseRetention: 2 };
+  const ids = ['old-current', 'old-locked', 'old-removable'];
+  for (const id of ids) await validRelease(cfg.releasesRoot, id);
+  await validRelease(root, 'dist');
+  await fs.symlink(path.join(cfg.releasesRoot, ids[0]), cfg.currentReleasePath);
+  await fs.mkdir(path.join(cfg.releasesRoot, '.publish'), { recursive: true });
+  const statePath = path.join(cfg.releasesRoot, '.publish/state.json');
+  await fs.writeFile(
+    statePath,
+    JSON.stringify({
+      version: 1,
+      job: { id: 'previous', state: 'succeeded' },
+      activeReleaseId: ids[0],
+      releases: ids.map((id) => ({ id, createdAt: id, verified: true, active: id === ids[0] })),
+    }),
+  );
+  return { root, cfg, statePath };
+}
+
+it('keeps an activated publish successful and records only failed cleanup entries for retry', async () => {
+  const { root, cfg, statePath } = await retentionFixture();
+  const rm = fs.rm.bind(fs);
+  const locked = path.join(cfg.releasesRoot, 'old-locked');
+  const spy = vi.spyOn(fs, 'rm').mockImplementation(async (target, options) => {
+    if (target === locked)
+      throw Object.assign(new Error('fixture permission failure'), { code: 'EACCES' });
+    return rm(target, options);
+  });
+  try {
+    const service = new PublishService(cfg, async () => {});
+    const job = await service.start();
+    await vi.waitFor(async () => {
+      const state = JSON.parse(await fs.readFile(statePath, 'utf8'));
+      expect(state.job.state).toBe('succeeded');
+      expect(state.job.log).toContain('WARNING:');
+      expect(state.job.log).toContain('old-locked');
+      expect(state.job.log).toContain('EACCES');
+      expect(state.releases.map((r: { id: string }) => r.id)).toEqual([
+        job.id,
+        'old-current',
+        'old-locked',
+      ]);
+    });
+    expect(await fs.readlink(cfg.currentReleasePath)).toBe(path.join(cfg.releasesRoot, job.id));
+    await expect(verifyRelease(path.join(cfg.releasesRoot, job.id))).resolves.toBeUndefined();
+    await expect(fs.stat(path.join(cfg.releasesRoot, 'old-removable'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
+    expect((await new PublishService(cfg).overview()).job.state).toBe('succeeded');
+  } finally {
+    spy.mockRestore();
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+it('persists successful activation before slow cleanup and prevents another build during housekeeping', async () => {
+  const { root, cfg, statePath } = await retentionFixture();
+  const rm = fs.rm.bind(fs);
+  let cleanupEntered!: () => void;
+  const entered = new Promise<void>((resolve) => {
+    cleanupEntered = resolve;
+  });
+  let releaseCleanup!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    releaseCleanup = resolve;
+  });
+  let builds = 0;
+  const spy = vi.spyOn(fs, 'rm').mockImplementation(async (target, options) => {
+    if (target === path.join(cfg.releasesRoot, 'old-locked')) {
+      cleanupEntered();
+      await gate;
+    }
+    return rm(target, options);
+  });
+  const service = new PublishService(cfg, async () => {
+    builds++;
+  });
+  try {
+    const job = await service.start();
+    await entered;
+    expect(JSON.parse(await fs.readFile(statePath, 'utf8')).job.state).toBe('succeeded');
+    const duplicate = await service.start();
+    expect(duplicate.id).toBe(job.id);
+    expect(builds).toBe(1);
+    await expect(service.rollback('old-current')).rejects.toThrow('in progress');
+    releaseCleanup();
+    await vi.waitFor(async () => {
+      expect(JSON.parse(await fs.readFile(statePath, 'utf8')).releases).toHaveLength(2);
+    });
+  } finally {
+    releaseCleanup();
+    await vi.waitFor(async () => {
+      expect(JSON.parse(await fs.readFile(statePath, 'utf8')).releases).toHaveLength(2);
+    });
+    spy.mockRestore();
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 async function validRelease(root: string, id = '20260728-120000', verifiedMarker = true) {
   const dir = path.join(root, id);
   await fs.mkdir(path.join(dir, 'data'), { recursive: true });

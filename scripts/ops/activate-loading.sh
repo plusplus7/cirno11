@@ -106,13 +106,36 @@ test -z "$(ss -ltnp | grep ':4010' || true)"
 test "$(readlink -f "$loading_root/current")" = "$loading_release"
 cd "$loading_root/app"
 NODE_ENV=production "$loading_runtime" --import tsx --input-type=module - <<'JS'
-import {loadConfig} from './src/server/config/env.ts';import {createSessionToken} from './src/server/auth/session.ts';
-const cookie='cirno11_session='+createSessionToken(loadConfig());
-for(const [route,authenticated] of [['carriage-map',false],['carriage-map',true],['releases',true]]){
- const r=await fetch('http://127.0.0.1:4000/api/'+route,{headers:authenticated?{Cookie:cookie}:{}});const body=await r.json();
- if(r.status!==(authenticated?200:401))throw Error('Active API check failed: '+route);
- if(route==='releases'&&body.data.activeReleaseId!=='20261107-loading-144402-dirty')throw Error('Active release state mismatch');
- console.log(JSON.stringify({route,authenticated,status:r.status,placements:body.data?.placements?.length,activeReleaseId:body.data?.activeReleaseId}));
+import { loadConfig } from './src/server/config/env.ts';
+const base = 'http://127.0.0.1:4000/api/';
+const login = await fetch(base + 'login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ password: loadConfig().adminPassword }),
+  signal: AbortSignal.timeout(5000),
+});
+if (login.status !== 200) throw Error('Active API login failed');
+const cookie = login.headers.get('set-cookie')?.split(';', 1)[0];
+const csrf = (await login.json()).data?.csrfToken;
+if (!cookie?.startsWith('cirno11_session=') || !csrf) throw Error('Active API login response invalid');
+try {
+  for (const [route, authenticated] of [['carriage-map', false], ['carriage-map', true], ['releases', true]]) {
+    const r = await fetch(base + route, {
+      headers: authenticated ? { Cookie: cookie } : {},
+      signal: AbortSignal.timeout(5000),
+    });
+    const body = await r.json();
+    if (r.status !== (authenticated ? 200 : 401)) throw Error('Active API check failed: ' + route);
+    if (route === 'releases' && body.data.activeReleaseId !== '20261107-loading-144402-dirty') throw Error('Active release state mismatch');
+    console.log(JSON.stringify({ route, authenticated, status: r.status, placements: body.data?.placements?.length, activeReleaseId: body.data?.activeReleaseId }));
+  }
+} finally {
+  const logout = await fetch(base + 'logout', {
+    method: 'POST',
+    headers: { Cookie: cookie, 'X-CSRF-Token': csrf },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (logout.status !== 200) throw Error('Active API logout failed');
 }
 JS
 loading_live_pid=$(systemctl show cirno11-api.service --property MainPID --value)

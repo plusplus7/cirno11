@@ -48,11 +48,11 @@ async function setup(verifier = { verify: async () => true }, extra = {}) {
   });
   cleanups.push(() => new Promise((r) => server.close(r)));
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  const call = (route: string, body?: unknown, headers = {}) =>
+  const call = (route: string, body?: unknown, headers = {}, bytes?: Uint8Array<ArrayBuffer>) =>
     fetch(base + route, {
       method: body === undefined ? 'GET' : 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : { body: bytes ?? JSON.stringify(body) }),
     });
   return { store, config, root, call };
 }
@@ -252,4 +252,17 @@ it('limits external verification concurrency before queueing unlimited work', as
   expect((await call('/api/guestbook/threads', message({ body: 'overflow' }))).status).toBe(503);
   finish();
   await Promise.all(requests);
+});
+
+it('rejects compressed JSON before reading publicly submitted messages', async () => {
+  const { call } = await setup();
+  const { gzipSync } = await import('node:zlib');
+  const response = await call(
+    '/api/guestbook/threads',
+    message(),
+    { 'Content-Encoding': 'gzip' },
+    new Uint8Array(gzipSync(JSON.stringify(message()))),
+  );
+  expect(response.status).toBe(415);
+  expect((await response.json()).error.code).toBe('UNSUPPORTED_ENCODING');
 });

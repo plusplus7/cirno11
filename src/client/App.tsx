@@ -5,7 +5,6 @@ import { PublicShell } from './public/layout/PublicShell';
 import { Home } from './public/pages/Home';
 import { BlogList } from './public/pages/BlogList';
 import { BlogDetail } from './public/pages/BlogDetail';
-import { Photos } from './public/pages/Photos';
 import { LabDetail, Lab } from './public/pages/Lab';
 import { About } from './public/pages/About';
 import { NotFound } from './public/pages/NotFound';
@@ -13,6 +12,18 @@ import { Guestbook } from './guestbook/GuestbookEntry';
 import { updateDocumentMetadata } from './public/documentMetadata';
 import { data } from './public/siteData';
 import { decodePublicPathSegment, normalizePublicPath } from './publicRouting';
+
+const Photos = lazy(() =>
+  import('./public/pages/Photos')
+    .then((module) => ({ default: module.Photos }))
+    .catch(() => ({
+      default: () => (
+        <section role="alert">
+          摄影暂时未能打开。<button onClick={() => window.location.reload()}>重试</button>
+        </section>
+      ),
+    })),
+);
 
 export function App() {
   const [locationKey, setLocationKey] = useState(route);
@@ -74,7 +85,9 @@ export function App() {
             <Guestbook key={locationKey} />
           </Suspense>
         ) : path === '/photos' ? (
-          <Photos />
+          <Suspense fallback={<p role="status">正在加载摄影…</p>}>
+            <Photos />
+          </Suspense>
         ) : path.startsWith('/lab/') ? (
           labId === undefined ? (
             <NotFound navigate={navigate} />

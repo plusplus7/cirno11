@@ -1,3 +1,6 @@
+import { buildAtomFeed } from '../src/shared/atomFeed';
+import { preparePhotoExif } from './lib/photoExif';
+import { loadConfig } from '../src/server/config/env';
 import { prepareArticleCovers } from './lib/coverImages';
 import { CarriageMapStore } from '../src/server/content/carriageMapStore';
 import fs from 'node:fs/promises';
@@ -61,6 +64,13 @@ const generated = path.join(root, 'src/client/generated/site-data.json');
 const previous = await fs.readFile(generated);
 try {
   const data = await stagePublicSnapshot(cache, path.join(root, 'public/data'));
+  const config = loadConfig();
+  data.photos = await preparePhotoExif(
+    data.photos,
+    config.localMediaRoot,
+    config.publicMediaBaseUrl,
+    true,
+  );
   const payloadFiles = await Promise.all(
     data.posts.map(async (post) => {
       const filename = path.join(
@@ -95,7 +105,7 @@ try {
       await fs.writeFile(cached, await readRemote(`/data/${filename}`));
     await fs.copyFile(cached, path.join(root, 'public/data', filename));
   }
-  for (const filename of ['sitemap.xml', 'robots.txt', 'atom.xml']) {
+  for (const filename of ['sitemap.xml', 'robots.txt']) {
     const cached = path.join(cache, filename);
     if (
       !(await fs
@@ -106,6 +116,11 @@ try {
       await fs.writeFile(cached, await readRemote(`/${filename}`));
     await fs.copyFile(cached, path.join(root, 'public', filename));
   }
+  await fs.writeFile(
+    path.join(root, 'public/atom.xml'),
+    buildAtomFeed(data.posts, loadConfig().publicBaseUrl, data.generatedAt),
+    'utf8',
+  );
   const hero = data.home.heroImage;
   const heroPaths = new Set([
     hero?.src,

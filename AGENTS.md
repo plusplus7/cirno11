@@ -20,6 +20,7 @@ SRE、生产部署、回滚、nginx 或线上进程管理任务，优先启动�
 
 - 产品意图和用户可见行为：[resources/PRODUCT.md](resources/PRODUCT.md)
 - 工程约定和架构说明：[resources/ENGINEERING.md](resources/ENGINEERING.md)
+- 摄影 EXIF 服务端持久化、刷新与迁移：[resources/PHOTO_EXIF.md](resources/PHOTO_EXIF.md)
 - 角色身份、参考图与最新设定：[resources/CHARACTER.md](resources/CHARACTER.md)
 - 车厢实验入口、素材、地图引用和验证：[resources/CARRIAGE_EXPERIMENT.md](resources/CARRIAGE_EXPERIMENT.md)
 - 内容驱动车厢布置 skill、摆放规则与交付约定：[resources/CARRIAGE_CURATION.md](resources/CARRIAGE_CURATION.md)

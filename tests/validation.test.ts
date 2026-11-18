@@ -23,6 +23,21 @@ import {
   validateAzureBlobSas,
 } from '../src/shared/azurePhoto';
 
+it('accepts optional published EXIF text and rejects malformed metadata', () => {
+  const entry = {
+    id: 'photo',
+    title: 'Photo',
+    date: '2026-11-17',
+    imageUrl: '/media/photo.jpg',
+    location: '',
+    tags: [],
+    published: true,
+  };
+  expect(validatePhotos([{ ...entry, exif: 'Camera · ISO 100' }])[0].exif).toBe('Camera · ISO 100');
+  for (const exif of [123, {}, 'x'.repeat(513)])
+    expect(() => validatePhotos([{ ...entry, exif }])).toThrow(ContentValidationError);
+});
+
 function post(slug = 'hello', date = '2026-07-28') {
   return {
     path: '',

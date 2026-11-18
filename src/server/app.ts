@@ -1,4 +1,5 @@
 import express from 'express';
+import { extname } from 'node:path';
 import type { AppConfig } from './config/env';
 import type { ContentStore } from './content/store';
 import type { MediaStorage } from './media/mediaStorage';
@@ -21,8 +22,15 @@ export function createApp(
   app.set('trust proxy', 'loopback');
   app.disable('x-powered-by');
   app.use(applySecurityHeaders);
-  app.use(express.json({ limit: '25mb' }));
-  app.use('/media', express.static(config.localMediaRoot));
+  app.use('/media', express.static(config.localMediaRoot, {
+    setHeaders(response, filename) {
+      switch (extname(filename).toLowerCase()) {
+        case '.avif': response.setHeader('Content-Type', 'image/avif'); break;
+        case '.heif': response.setHeader('Content-Type', 'image/heif'); break;
+        case '.heic': response.setHeader('Content-Type', 'image/heic'); break;
+      }
+    },
+  }));
   app.use('/api', createAdminRouter(config, contentStore, mediaStorage, publishService, azurePhotoService));
 
   app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
@@ -43,6 +51,22 @@ export function createApp(
         : error.message;
       fail(response, status, code, message);
       return;
+    }
+
+    if (error instanceof Error && 'type' in error) {
+      switch (error.type) {
+        case 'media.unsupported':
+        case 'encoding.unsupported':
+        case 'charset.unsupported':
+          fail(response, 415, 'UNSUPPORTED_ENCODING', 'Use uncompressed UTF-8 JSON');
+          return;
+        case 'entity.too.large':
+          fail(response, 413, 'REQUEST_TOO_LARGE', 'JSON request is too large');
+          return;
+        case 'entity.parse.failed':
+          fail(response, 400, 'INVALID_JSON', 'Invalid JSON request');
+          return;
+      }
     }
 
     const message = error instanceof Error ? error.message : 'Unexpected server error';

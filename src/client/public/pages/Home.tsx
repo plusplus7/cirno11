@@ -19,6 +19,7 @@ import { ArticleCover } from '../../ArticleCover';
 import { PhotoImage } from '../components/PhotoImage';
 
 import { labToolHref } from '../lab';
+import { HomeExperimentLinks } from '../components/HomeExperimentLinks';
 
 export function Home({ navigate }: { navigate: (path: string) => void }) {
   const recent = data.home.recentPostSlugs
@@ -180,11 +181,6 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
           )}
         </section>
       </div>
-      <p className="carriage-entry-link">
-        <SiteLink href="/lab/carriage" navigate={navigate}>
-          旅行车厢 · 实验：换个地方，翻翻我的收藏
-        </SiteLink>
-      </p>
       <section className="home-module" aria-labelledby="home-lab-title">
         <SectionHeading eyebrow="Lab Notes" id="home-lab-title" title="杂物间精选">
           <SiteLink className="text-link" href="/lab" navigate={navigate}>
@@ -208,11 +204,6 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
           <HomeEmpty title="Lab 正在整理" body="工具和小实验准备好后会陈列在这里。" />
         )}
       </section>
-      <p className="carriage-entry-link">
-        <SiteLink href="/lab/reading-radio" navigate={navigate}>
-          沿途阅读电台 · 实验：为自己调一段旅程
-        </SiteLink>
-      </p>
       <nav className="home-archive-nav" aria-label="归档入口">
         <SiteLink href="/blog" navigate={navigate}>
           文章归档
@@ -223,6 +214,7 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
         <SiteLink href="/about" navigate={navigate}>
           关于我
         </SiteLink>
+        <HomeExperimentLinks navigate={navigate} />
       </nav>
     </section>
   );

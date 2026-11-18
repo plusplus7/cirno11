@@ -77,9 +77,14 @@ export function createGuestbookApp(
     }
     next();
   });
-  app.use(
-    express.json({ limit: "16kb", strict: true, type: "application/json" }),
-  );
+  const parseJson = express.json({ limit: "16kb", inflate: false });
+  const json: express.RequestHandler = (req, res, next) => {
+    if (req.is("application/json") === false) {
+      next(new GuestError(415, "UNSUPPORTED_ENCODING"));
+      return;
+    }
+    parseJson(req, res, next);
+  };
   const wrap =
     (fn: (req: express.Request, res: express.Response) => unknown) =>
     (req: express.Request, res: express.Response, next: express.NextFunction) =>
@@ -198,10 +203,11 @@ export function createGuestbookApp(
         pending.delete(data.idempotencyKey);
     }
   });
-  app.post("/api/guestbook/threads", submit);
-  app.post("/api/guestbook/threads/:id/replies", submit);
+  app.post("/api/guestbook/threads", json, submit);
+  app.post("/api/guestbook/threads/:id/replies", json, submit);
   app.post(
     "/api/guestbook/reports",
+    json,
     wrap((req, res) => {
       const v = object(req.body, ["messageId"]);
       store.report(id(v.messageId), key(req));
@@ -245,6 +251,7 @@ export function createGuestbookApp(
   );
   app.post(
     "/internal/guestbook/manage",
+    json,
     wrap((req, res) => {
       const v = object(req.body, ["action", "id", "enabled", "hidden"]);
       if (v.id !== undefined) id(v.id);
@@ -254,6 +261,7 @@ export function createGuestbookApp(
   );
   app.post(
     "/internal/guestbook/reply",
+    json,
     wrap((req, res) => {
       const v = object(req.body, [
         "threadId",
@@ -295,9 +303,11 @@ export function createGuestbookApp(
           ? err.status
           : e.type === "entity.too.large"
             ? 413
-            : e instanceof SyntaxError
-              ? 400
-              : 503;
+            : ["encoding.unsupported", "charset.unsupported"].includes(e.type ?? "")
+              ? 415
+              : e instanceof SyntaxError
+                ? 400
+                : 503;
       if (status === 429) res.set("Retry-After", "60");
       res
         .status(status)
@@ -309,9 +319,11 @@ export function createGuestbookApp(
                 ? err.code
                 : status === 413
                   ? "REQUEST_TOO_LARGE"
-                  : status === 400
-                    ? "INVALID_JSON"
-                    : "UNAVAILABLE",
+                  : status === 415
+                    ? "UNSUPPORTED_ENCODING"
+                    : status === 400
+                      ? "INVALID_JSON"
+                      : "UNAVAILABLE",
           },
         });
     },

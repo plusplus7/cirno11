@@ -34,6 +34,7 @@ export type PublishBuildRunner = (onOutput: (chunk: string) => void | Promise<vo
 export class PublishService {
   private state = initialState();
   private persistence: Promise<void> = Promise.resolve();
+  private running = false;
   private readonly stateDir: string;
   private readonly statePath: string;
   private readonly ready: Promise<void>;
@@ -58,16 +59,17 @@ export class PublishService {
 
   async start(): Promise<PublishJob> {
     await this.ready;
-    if (this.state.job.state === 'pending') return this.state.job;
+    if (this.running || this.state.job.state === 'pending') return this.state.job;
     this.state.job = { id: timestamp(), state: 'pending', startedAt: new Date().toISOString(), log: '' };
     await this.persist();
+    this.running = true;
     void this.run(this.state.job.id);
     return this.state.job;
   }
 
   async rollback(releaseId: string): Promise<PublishOverview> {
     await this.ready;
-    if (this.state.job.state === 'pending') throw new Error('Cannot rollback while a publish is pending');
+    if (this.running || this.state.job.state === 'pending') throw new Error('Cannot rollback while a publish is in progress');
     const release = this.state.releases.find((candidate) => candidate.id === releaseId && candidate.verified);
     if (!release) throw new Error('Release is not eligible for rollback');
     const releasePath = path.join(this.config.releasesRoot, releaseId);
@@ -133,12 +135,15 @@ export class PublishService {
       this.state.activeReleaseId = jobId;
       this.state.releases = [release, ...this.state.releases.map((item) => ({ ...item, active: false })).filter((item) => item.id !== jobId)];
       this.state.job = { ...this.state.job, state: 'succeeded', finishedAt: new Date().toISOString(), releasePath, releaseId: jobId };
+      await this.persist();
       await this.cleanupReleases();
       await this.persist();
     } catch (error) {
       this.state.job = { ...this.state.job, state: 'failed', finishedAt: new Date().toISOString(), error: error instanceof Error ? error.message : String(error) };
       await this.appendLog(`\nERROR: ${this.state.job.error}\n`);
       await this.persist();
+    } finally {
+      this.running = false;
     }
   }
 
@@ -150,11 +155,20 @@ export class PublishService {
 
   private async cleanupReleases(): Promise<void> {
     const keep = Math.max(2, this.config.releaseRetention ?? 5);
-    const retained = this.state.releases.slice(0, keep);
     const protectedIds = new Set([this.state.activeReleaseId, this.state.job.releaseId].filter(Boolean));
     const removable = this.state.releases.slice(keep).filter((release) => !protectedIds.has(release.id));
-    await Promise.all(removable.map((release) => fs.rm(path.join(this.config.releasesRoot, release.id), { recursive: true, force: true })));
-    this.state.releases = [...retained, ...this.state.releases.slice(keep).filter((release) => protectedIds.has(release.id))];
+    const removed = await Promise.all(removable.map(async (release) => {
+      try {
+        await fs.rm(path.join(this.config.releasesRoot, release.id), { recursive: true, force: true });
+        return release.id;
+      } catch (error) {
+        const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : 'UNKNOWN';
+        await this.appendLog(`\nWARNING: Retention cleanup failed for ${release.id} (${code}); retained for retry.\n`);
+        return undefined;
+      }
+    }));
+    const removedIds = new Set(removed);
+    this.state.releases = this.state.releases.filter((release) => !removedIds.has(release.id));
   }
 
   private persist(): Promise<void> {

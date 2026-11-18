@@ -100,6 +100,7 @@ export function validatePhotos(value: unknown, source = 'photos'): PhotoEntry[] 
     if (!Array.isArray(photo?.tags)) issues.push({ path: `${source}[${index}].tags`, message: 'must be an array' });
     if (typeof photo?.published !== 'boolean') issues.push({ path: `${source}[${index}].published`, message: 'must be a boolean' });
     if (photo?.thumbnailUrl !== undefined && typeof photo.thumbnailUrl !== 'string') issues.push({ path: `${source}[${index}].thumbnailUrl`, message: 'must be a string' });
+    if (photo?.exif !== undefined && (typeof photo.exif !== 'string' || photo.exif.length > 512)) issues.push({ path: `${source}[${index}].exif`, message: 'must be text up to 512 characters' });
     if (typeof photo?.imageUrl === 'string' && isAzureBlobUrl(photo.imageUrl)) {
       if (typeof photo.thumbnailUrl !== 'string' || !photo.thumbnailUrl.trim()) {
         issues.push({ path: `${source}[${index}].thumbnailUrl`, message: 'is required for an Azure photo' });

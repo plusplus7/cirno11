@@ -76,3 +76,74 @@ describe('LocalMediaStorage', () => {
     expect(files).toEqual(['azure-photo.webp']);
   });
 });
+
+it('names original photos by their decoded format and rejects unsuitable input before writing', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'cirno11-format-'));
+  try {
+    const storage = new LocalMediaStorage(root, '/media');
+    const data = await sharp({
+      create: { width: 4, height: 4, channels: 3, background: '#abcdef' },
+    })
+      .png()
+      .toBuffer();
+    const photo = await storage.storePhoto({
+      id: 'sample',
+      filename: 'sample.jpg',
+      contentType: 'image/png',
+      data,
+    });
+    expect(photo.path).toBe('photos/sample.png');
+    await expect(
+      storage.storePhoto({
+        id: 'mismatch',
+        filename: 'sample.jpg',
+        contentType: 'image/jpeg',
+        data,
+      }),
+    ).rejects.toBeDefined();
+    await expect(
+      storage.storePhoto({
+        id: 'vector',
+        filename: 'sample.svg',
+        contentType: 'image/svg+xml',
+        data: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"></svg>'),
+      }),
+    ).rejects.toBeDefined();
+    expect((await fs.readdir(path.join(root, 'photos'))).sort()).toEqual([
+      'sample.png',
+      'thumbnails',
+    ]);
+    expect(await fs.readdir(path.join(root, 'photos/thumbnails'))).toEqual(['sample.webp']);
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+it('serves a retained AVIF original with its image media type', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'cirno11-avif-'));
+  const { createApp } = await import('../src/server/app');
+  const app = createApp({ localMediaRoot: root } as never, {} as never, {} as never, {} as never);
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve) => server.once('listening', resolve));
+  try {
+    const data = await sharp({
+      create: { width: 16, height: 16, channels: 3, background: '#abcdef' },
+    })
+      .avif()
+      .toBuffer();
+    const photo = await new LocalMediaStorage(root, '/media').storePhoto({
+      filename: 'source.avif',
+      contentType: 'image/avif',
+      data,
+    });
+    const response = await fetch(
+      `http://127.0.0.1:${(server.address() as { port: number }).port}${photo.url}`,
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/avif');
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(data);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});

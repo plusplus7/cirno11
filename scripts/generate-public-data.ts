@@ -1,3 +1,4 @@
+import { buildAtomFeed } from '../src/shared/atomFeed';
 import { prepareArticleCovers } from './lib/coverImages';
 import crypto from 'node:crypto';
 import { CarriageMapStore } from '../src/server/content/carriageMapStore';
@@ -15,6 +16,7 @@ import type { LabTool, PublicLabTool, SiteData } from '../src/shared/types';
 import { validateArticlePayload, validateSiteData } from '../src/shared/validation';
 import { LocalMediaStorage } from '../src/server/media/localMediaStorage';
 import { AzurePhotoService } from '../src/server/media/azurePhotoService';
+import { preparePhotoExif } from './lib/photoExif';
 
 const config = loadConfig();
 const store = createContentStore(config);
@@ -23,11 +25,16 @@ const azurePhotoService = new AzurePhotoService(mediaStorage);
 
 const sourcePosts = publishedPosts(await store.listPosts());
 const discovery = buildDiscovery(sourcePosts);
-const photos = await azurePhotoService.ensurePublished(
+const preparedPhotos = await azurePhotoService.ensurePublished(
   (await store.listPhotos())
     .filter((photo) => photo.published)
     .sort((a, b) => b.date.localeCompare(a.date)),
   2,
+);
+const photos = await preparePhotoExif(
+  preparedPhotos,
+  config.localMediaRoot,
+  config.publicMediaBaseUrl,
 );
 const labTools = (await store.listLabTools()).filter((tool) => tool.enabled).map(toPublicLabTool);
 const friendLinks = (await store.listFriendLinks()).filter((link) => link.enabled);
@@ -137,7 +144,7 @@ await fs.writeFile(
 );
 await fs.writeFile(
   path.join(publicRoot, 'atom.xml'),
-  `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>+7 | 加七</title><id>${escapeXml(baseUrl)}</id><updated>${siteData.generatedAt}</updated>${siteData.posts.map((post) => `<entry><title>${escapeXml(post.title)}</title><id>${escapeXml(`${baseUrl}/blog/${encodeURIComponent(post.slug)}`)}</id><link href="${escapeXml(`${baseUrl}/blog/${encodeURIComponent(post.slug)}`)}"/><updated>${new Date(post.date).toISOString()}</updated><summary>${escapeXml(post.summary || post.excerpt)}</summary></entry>`).join('')}</feed>\n`,
+  buildAtomFeed(siteData.posts, baseUrl, siteData.generatedAt),
   'utf8',
 );
 

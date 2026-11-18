@@ -33,6 +33,7 @@ config/carriage-map.json.*.tmp
 # Public cover derivatives and private build cache
 /public/generated/covers/
 /.cache/article-covers/
+/photo-exif-cache/
 
 # Private development guestbook datastore
 /.guestbook-private/

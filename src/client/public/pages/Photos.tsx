@@ -96,6 +96,7 @@ export function Photos() {
             />
             <div className="photo-modal-caption">
               <strong>{selectedPhoto.title}</strong>
+              {selectedPhoto.exif && <span className="photo-modal-exif">{selectedPhoto.exif}</span>}
               <span>
                 {selectedPhoto.location || 'Unknown location'} / {formatDate(selectedPhoto.date)}
               </span>

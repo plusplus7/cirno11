@@ -2,12 +2,15 @@
 
 - Personal site for `plusplus7 / 加七`.
 - Public areas: home, blog archive, photo archive, lab links, and about page.
+- 摄影页原图弹层在标题下方以较小文字按顺序显示相机型号、焦距、光圈、快门、ISO。EXIF 在发布时由服务端提取并持久化，前端直接使用已发布照片数据；刷新、切换和重新打开无需额外请求或解析原图。缺失字段跳过；无数据或提取失败隐藏整行，保留地点和日期；列表、缩略图、首页和其他查看器不增加 EXIF。
 - The header brand includes the owner's supplied red-wolf avatar (`src/client/assets/fox-header-avatar.webp`, derived from `~/Downloads/icon.jpeg`) at 28px to the left of `plusplus7`, preserving the existing 61px header height. Narrow screens tighten brand/navigation spacing to avoid overflow.
 - Blog posts and photos shown to visitors must be published content only.
 - Blog detail pages render Markdown as HTML and keep posts ordered newest first in archive views.
 - Visitors can search published article text, browse year/month archives, share tag/search filters, and follow adjacent or related article links.
 - Public builds provide article-specific metadata, canonical URLs, sitemap, robots policy, Atom feed, explicit 404 output, and independently loaded article payloads.
+- Ordinary public headers offer a native “RSS 订阅” link immediately after “关于”; footers show the same `/atom.xml` link immediately after “ECS & Azure”, following the author credit, without additional explanatory text. The Atom feed contains published article titles, dates, summaries and canonical links; it does not include full article bodies. Public HTML advertises the feed for automatic discovery. No subscription account is needed.
 - The home page is an editorial overview with recent writing, photography and Lab highlights, public counts, and section-specific empty states.
+- Homepage archive navigation places small animated carriage/radio SVG links after the article/photo/about links, replacing the two long experimental entry sentences. Hover/focus reveals each experiment's name; 44px targets retain keyboard/native modified-link access. Icons pause offscreen or in hidden documents and remain static for reduced motion, without loading experiment artwork before entry. The hero carriage entrance remains available.
 - The home introduction uses a single panoramic AI illustration (`src/client/assets/home-window-fox-lap-preview.jpg`, approved final image): the owner's persimmon-colored red-wolf character sits relaxed at a train window, watching mountains and a lake, with a notebook, pen, and camera. Both hands rest in the lap, naturally hidden behind the table. Preserve the reference character's red eyes, red neckerchief, brown cape, and cream fur markings. Display the complete composition through the responsive hero-image pipeline; keep published photographs in the photography section. See the [image brief and generation prompt](HOME_HERO_IMAGE.md).
 - Article pages include stable heading links, desktop/mobile outlines, reading progress, word count and reading time, code and heading-link copy actions, focused image viewing, and contained technical content.
 - Search keeps query/tag/year/month URLs shareable while showing index loading and safely highlighted matches.
