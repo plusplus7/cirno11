@@ -473,5 +473,6 @@ scrub.addEventListener("input", () => {
 });
 document.getElementById("fit").addEventListener("click", () => fit());
 new ResizeObserver(() => {
-  if (!map && !fallback.hidden) drawFallback();
+  if (map && mapNode.clientWidth) map.resize();
+  else if (!map && !fallback.hidden) drawFallback();
 }).observe(mapNode.parentElement);

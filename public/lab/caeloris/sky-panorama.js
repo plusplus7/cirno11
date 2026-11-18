@@ -321,13 +321,14 @@ export function mountSkyPanorama(container) {
         <button type="button" data-sky-reset>重置视角</button>
         <button type="button" data-sky-zoom="in" aria-label="放大星图" title="放大星图">＋</button>
         <button type="button" data-sky-zoom="out" aria-label="缩小星图" title="缩小星图">−</button>
+        <details class="layers"><summary>图层</summary><div>
         <label><input type="checkbox" name="imagery" checked>银河影像</label>
         <label><input type="checkbox" name="stars" checked>恒星</label>
         <label><input type="checkbox" name="constellations" checked>星座</label>
         <label><input type="checkbox" name="labels" checked>标签</label>
         <label><input type="checkbox" name="grid">网格</label>
         <label><input type="checkbox" name="horizon" checked>地平线</label>
-        <label><input type="checkbox" name="trails">星轨</label>
+        <label><input type="checkbox" name="trails">星轨</label></div></details>
       </div>
       <div class="sky-panorama-stage" tabindex="0" role="region" aria-label="透视全天星图，拖动或用方向键查看，滚轮或加减键缩放" style="position:relative;overflow:hidden;touch-action:none;background:#080e1b;min-height:22rem">
         <canvas class="sky-panorama-image" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"></canvas>

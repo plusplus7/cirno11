@@ -23,7 +23,6 @@ const duration = (seconds) => {
 
 let routes = [],
   selected = null,
-  statusFilter = "all",
   chartPoint,
   toastTimer;
 const sky = mountSkyPanorama($("sky-workspace"));
@@ -95,16 +94,13 @@ function notice(message) {
   }, 3200);
 }
 
-function filtered(includeStatus = true) {
+function filtered() {
   const search = $("search").value.trim().toLocaleLowerCase();
   const tag = $("tag-filter").value;
   const category = $("category-filter").value;
   const month = $("month-filter").value;
   return routes.filter(
     (route) =>
-      (!includeStatus ||
-        statusFilter === "all" ||
-        route.recorded === (statusFilter === "recorded")) &&
       route.name.toLocaleLowerCase().includes(search) &&
       (!tag || route.tags.includes(tag)) &&
       (!category || route.category === category) &&
@@ -121,6 +117,8 @@ function renderList() {
     ...tags.map((tag) => new Option(tag, tag)),
   );
   if (tags.includes(activeTag)) tagFilter.value = activeTag;
+  const filterCount = [tagFilter.value, $("category-filter").value, $("month-filter").value].filter(Boolean).length;
+  document.querySelector(".filter-panel summary").textContent = filterCount ? `筛选路线（${filterCount}）` : "筛选路线";
   const matches = filtered();
   $("route-count").textContent = `${matches.length} 条`;
   const list = $("routes");
@@ -149,7 +147,7 @@ function renderList() {
       create("strong", route.name),
       create(
         "small",
-        `${route.recorded ? "已完成" : "规划"}  ·  ${km(route.stats.distance).join(" ")}`,
+        `${route.date}  ·  ${km(route.stats.distance).join(" ")}`,
       ),
     );
     button.append(thumbnail, title);
@@ -189,11 +187,10 @@ async function loadRoute(summary) {
 function openRoute(route) {
   selected = route;
   samples = route?.coordinates?.status === "confirmed" ? trackSamples(route) : [];
-  $("route-title").textContent = route?.name ?? "打开一条路线";
+  $("route-title").textContent = route?.name ?? "浏览地图";
   $("route-meta").textContent = route
     ? [
         route.format,
-        route.recorded ? "已完成" : "规划",
         route.date,
         ...route.tags,
       ].join("  ·  ")
@@ -332,6 +329,8 @@ async function refresh(routeId = selected?.id) {
   const categories = [...new Set(routes.map(item => item.category).filter(Boolean))].sort();
   category.replaceChildren(new Option("全部分类", ""), ...categories.map(name => new Option(name)));
   category.value = categories.includes(previous) ? previous : "";
+  $("empty-library").hidden = routes.length > 0;
+  $("workspace").hidden = !routes.length;
   await loadRoute(routes.find((route) => route.id === routeId) ?? routes[0] ?? null);
 }
 
@@ -350,25 +349,18 @@ $("profile").addEventListener("keydown", event => {
 new ResizeObserver(drawProfile).observe($("profile"));
 for (const id of ["search", "tag-filter", "month-filter", "category-filter"])
   $(id).addEventListener("input", renderList);
-for (const button of document.querySelectorAll("[data-filter]"))
-  button.addEventListener("click", () => {
-    statusFilter = button.dataset.filter;
-    for (const item of document.querySelectorAll("[data-filter]"))
-      item.setAttribute("aria-pressed", String(item === button));
-    renderList();
-  });
 for (const button of document.querySelectorAll("[data-close]"))
   button.addEventListener("click", () => $(button.dataset.close).close());
 
 $("open-summary").addEventListener("click", () => {
-  const total = summarize(filtered(false));
+  const total = summarize(filtered());
   const totals = [
     ["总徒步长度", "distance", km],
     ["累计爬升", "climb", elevation],
     ["移动用时", "moving", duration],
   ];
   $("summary-metrics").replaceChildren(
-    metric("已完成徒步", total.count, (count) => [count, "次"]),
+    metric("公开路线", total.count, (count) => [count, "条"]),
     ...totals.map(([title, key, formatter]) =>
       metric(
         title,
@@ -381,21 +373,18 @@ $("open-summary").addEventListener("click", () => {
   $("summary").showModal();
 });
 
-function routeMenu(open) {
-  $("route-menu").setAttribute("aria-expanded", String(open));
-  $("route-actions").hidden = !open;
-}
-$("route-menu").addEventListener("click", () =>
-  routeMenu($("route-actions").hidden),
-);
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".view-actions")) routeMenu(false);
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !$("route-actions").hidden) {
-    routeMenu(false);
-    $("route-menu").focus();
+const viewButtons = document.querySelectorAll(".views button");
+for (const button of viewButtons) button.addEventListener("click", () => {
+  for (const view of viewButtons) {
+    const active = view === button;
+    view.setAttribute("aria-pressed", String(active));
+    $(view.getAttribute("aria-controls")).hidden = !active;
   }
+});
+$("explore-map").addEventListener("click", () => {
+  $("empty-library").hidden = true;
+  $("workspace").hidden = false;
+  viewButtons[0].focus();
 });
 
 try {

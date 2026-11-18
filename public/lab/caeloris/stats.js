@@ -123,7 +123,6 @@ export function summarize(routes) {
     moving: { value: 0, count: 0 },
   };
   for (const route of routes) {
-    if (!route.recorded || route.demo) continue;
     total.count++;
     for (const metric of ["distance", "climb", "moving"]) {
       if (route.stats[metric] == null) continue;
