@@ -216,7 +216,7 @@ try {
   await expect(publicPage.locator('.photo-card')).toHaveCount(data.photos.length);
   await publicPage.locator('.photo-card-button').first().click();
   await expect(publicPage.getByRole('dialog')).toBeVisible();
-  await publicPage.getByRole('button', { name: 'Close photo', exact: true }).click();
+  await publicPage.getByRole('button', { name: '关闭照片', exact: true }).click();
   await expect(publicPage.getByRole('dialog')).toHaveCount(0);
   await publicPage.goto(server.origin + '/lab/nonexistent-refactor-probe');
   await expect(

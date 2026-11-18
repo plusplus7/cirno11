@@ -2,16 +2,26 @@ import './styles/app.css';
 import { useState, useEffect, Suspense, lazy } from 'react';
 import type { ComponentType } from 'react';
 import { PublicShell } from './public/layout/PublicShell';
+import type { Navigate } from './public/navigation';
 import { Home } from './public/pages/Home';
 import { BlogList } from './public/pages/BlogList';
 import { BlogDetail } from './public/pages/BlogDetail';
-import { LabDetail, Lab } from './public/pages/Lab';
 import { About } from './public/pages/About';
 import { NotFound } from './public/pages/NotFound';
 import { Guestbook } from './guestbook/GuestbookEntry';
 import { updateDocumentMetadata } from './public/documentMetadata';
 import { data } from './public/siteData';
 import { decodePublicPathSegment, normalizePublicPath } from './publicRouting';
+
+const Lab = lazy(() =>
+  import('./public/pages/Lab').catch(() => ({
+    default: () => (
+      <section role="alert">
+        杂物间暂时未能打开。<button onClick={() => window.location.reload()}>重试</button>
+      </section>
+    ),
+  })),
+);
 
 const Photos = lazy(() =>
   import('./public/pages/Photos')
@@ -27,7 +37,8 @@ const Photos = lazy(() =>
 
 export function App() {
   const [locationKey, setLocationKey] = useState(route);
-  const path = normalizePublicPath(new URL(locationKey, window.location.origin).pathname);
+  const url = new URL(locationKey, window.location.origin);
+  const path = normalizePublicPath(url.pathname);
 
   useEffect(() => {
     const onPop = () => setLocationKey(route());
@@ -35,8 +46,9 @@ export function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = (nextPath: string) => {
-    window.history.pushState({}, '', nextPath);
+  const navigate: Navigate = (nextPath, { state = {}, replace = false } = {}) => {
+    if (replace) window.history.replaceState(state, '', nextPath);
+    else window.history.pushState(state, '', nextPath);
     setLocationKey(route());
   };
 
@@ -86,16 +98,16 @@ export function App() {
           </Suspense>
         ) : path === '/photos' ? (
           <Suspense fallback={<p role="status">正在加载摄影…</p>}>
-            <Photos />
+            <Photos selectedId={url.searchParams.get('photo')} navigate={navigate} />
           </Suspense>
-        ) : path.startsWith('/lab/') ? (
-          labId === undefined ? (
+        ) : path === '/lab' || path.startsWith('/lab/') ? (
+          path !== '/lab' && labId === undefined ? (
             <NotFound navigate={navigate} />
           ) : (
-            <LabDetail id={labId} navigate={navigate} />
+            <Suspense fallback={<p role="status">正在打开杂物间…</p>}>
+              <Lab id={labId} navigate={navigate} />
+            </Suspense>
           )
-        ) : path === '/lab' ? (
-          <Lab />
         ) : path === '/about' ? (
           <About />
         ) : path === '/' ? (

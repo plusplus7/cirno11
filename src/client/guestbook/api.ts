@@ -11,9 +11,12 @@ export async function guestRequest<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal: signal || AbortSignal.timeout(10000),
   });
-  const result = await response.json();
-  if (!response.ok || !result.ok) {
-    const code = result.error?.code;
+  const result = await response.json().catch((error: unknown) => {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  });
+  if (!response.ok || !result?.ok) {
+    const code = result?.error?.code;
     throw new Error(
       code === 'RATE_LIMITED'
         ? '提交太频繁，请稍后重试。'

@@ -60,7 +60,7 @@ export function PublicShell({
         </nav>
       </header>
       <div
-        className={`archive-layout ${isHome ? 'home-shell' : ''} ${isReading ? 'reading-shell' : ''}`}
+        className={`archive-layout ${isHome ? 'home-shell' : ''} ${isReading ? 'reading-shell' : ''} ${path === '/photos' ? 'photos-shell' : ''}`}
       >
         <div className="content-stage" id="page-content" tabIndex={-1}>
           {children}

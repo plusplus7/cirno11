@@ -1,3 +1,4 @@
+import { findLabPage } from './public/lab';
 import type { PublicArticlePayload, PublicPostSummary, SiteData } from '../shared/types';
 
 export interface BlogFilters {
@@ -83,7 +84,11 @@ export function shouldShowArchiveRail(path: string): boolean {
   );
 }
 
-export function titleForPath(path: string, posts: PublicPostSummary[]): string {
+export function titleForPath(
+  path: string,
+  posts: PublicPostSummary[],
+  labTools: SiteData['labTools'] = [],
+): string {
   if (path === '/plusplus7_admin_portal') return '内容后台 | +7';
   const summary = path.startsWith('/blog/')
     ? posts.find((post) => `/blog/${post.slug}` === path)
@@ -95,9 +100,17 @@ export function titleForPath(path: string, posts: PublicPostSummary[]): string {
   if (path === '/lab/reading-radio') return '沿途阅读电台 · 实验 | +7';
   if (path === '/lab/carriage') return '旅行车厢 · 实验 | +7';
   if (path === '/lab') return '杂物间 | +7';
+  if (path.startsWith('/lab/')) {
+    const tool = findLabPage(labTools, decodePublicPathSegment(path.slice(5)));
+    if (tool) return `${tool.name} | +7`;
+  }
   if (path === '/about') return '关于我 | +7';
   if (path === '/') return '+7 | 加七';
   return '页面未找到 | +7';
+}
+
+export function photoHref(id: string): string {
+  return `/photos?photo=${encodeURIComponent(id)}`;
 }
 
 export function parseBlogFilters(search: string): BlogFilters {
@@ -165,9 +178,7 @@ export function classifyPublicRoute(
   if (path === '/lab') return 'lab';
   if (path.startsWith('/lab/')) {
     const id = decodePublicPathSegment(path.slice(5));
-    return id !== undefined && data.labTools.some((tool) => tool.kind === 'page' && tool.id === id)
-      ? 'lab-page'
-      : 'not-found';
+    return findLabPage(data.labTools, id) ? 'lab-page' : 'not-found';
   }
   if (path === '/about') return 'about';
   return 'not-found';

@@ -135,3 +135,16 @@ Use the supported Node22 runtime. `npm run qa:base` checks formatting, types and
 `node scripts/qa-client-refactor.mjs --build=<candidate> --baseline=<baseline> --out=<new-private-directory>` compares computed styles at1440/768/390px and CSS layout zoom1/2, then exercises public navigation/static-body fallback and owner form/state interactions. Layout zoom is recorded separately from native browser-toolbar zoom.
 
 For deterministic local browser replay, `QA_BROWSER_CHANNEL=chromium` explicitly selects the bundled Chromium even for legacy scripts whose default is Chrome. Defaults remain unchanged when the variable is absent. Overlapping map points are tested with an actual pointer hit on a visible target-owned pixel; focus tooltip dismissal and map close are separate Escape actions. Loading-recovery validates all identities from the actual frozen map instead of a historical fixed count.
+
+## 公开作品浏览验收
+
+使用仓库支持的 Node 版本，在仓库根目录运行以下浏览器检查。它们通过独立测试入口编译访客应用，使用本地固定数据和临时回环服务。
+
+| 命令 | 观察项 |
+| --- | --- |
+| `node scripts/qa-photo-browsing.mjs` | 同名作品的深链与刷新、历史记录、键盘焦点、原图和缩略图失败、不同尺寸与作品数量 |
+| `node scripts/qa-lab-browsing.mjs` | 电台与车厢入口顺序、键盘和修饰键、实验资源加载时机、普通项目导航与空状态 |
+| `node scripts/qa-home-first-screen.mjs` | 390×844 首屏完整插画与指定标题、归档统计、长标题、大字号、空归档和桌面布局 |
+| `node --import tsx scripts/qa-article-browsing.mjs` | 首页和文章列表预览、客户端导语去重、完整正文与页面描述 |
+
+摄影和首页的尺寸与截图在 `output/archive-browsing/`。在完整静态预览上另行运行首页车窗、实验图标、EXIF 和文章目录的既有检查，并以 `verifyRelease` 核对当前公开内容下的首屏 JS 预算。

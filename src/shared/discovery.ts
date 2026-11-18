@@ -1,5 +1,60 @@
-import type { ArchiveBucket, BlogPost, EditorialHome, PhotoEntry, PublicArticlePayload, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex } from './types';
+import { decodeMarkdownText, inlineFormatting, normalizeWhitespace, unavailableExcerpt } from './articlePresentation';
+import type { ArchiveBucket, BlogPost, EditorialHome, PhotoEntry, PublicArticlePayload, PublicBlogPost, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex } from './types';
 import { calculateReadingStats, renderMarkdown, renderMarkdownWithOutline, toPublicPost } from '../server/content/markdown';
+
+// Old separators can lose their angle brackets or acquire en dashes from Markdown typography.
+const moreMarker = /^(?:<!(?:--|–)\s*more\s*(?:--|–)>|!(?:--|–)\s*more\s*(?:--|–))$/i;
+
+const paragraphs = /<p>([\s\S]*?)<\/p>/g;
+const lineBreak = /<br\s*\/?>|\n/gi;
+
+function withoutPreviewDividers(html: string): string {
+  // Inline code retains its <code> wrapper here. Fenced and indented code live outside paragraphs.
+  return html.replace(paragraphs, (paragraph, content: string) => {
+    const lines = content.split(lineBreak);
+    const prose = lines.filter(line => !moreMarker.test(decodeMarkdownText(line.trim())));
+    return prose.length === lines.length ? paragraph : `<p>${prose.join('\n')}</p>`;
+  });
+}
+
+function previewText(html: string): string {
+  const text = html.replace(inlineFormatting, '').replace(/<\/?code(?:\s[^<>]*)?>/gi, '').replace(/<[^>]+>/g, ' ');
+  return normalizeWhitespace(decodeMarkdownText(text));
+}
+
+function authorExcerpt(source: string): string {
+  if (!/more/i.test(source)) return source;
+  // Tag candidate lines in a disposable copy. Markdown determines which are standalone
+  // prose, including across multiline code spans. Edits target the original lines only.
+  const lines = source.match(/[^\r\n]*(?:\r\n|[\r\n]|$)/g)!;
+  let prefix = 'EXCERPTDIVIDER';
+  while (source.includes(prefix)) prefix += 'X';
+  const candidates = new Map<string, number>();
+  const tagged = lines.map((line, index) => {
+    const candidate = line.trim();
+    if (!moreMarker.test(decodeMarkdownText(candidate).replace(/\\([<>])/g, '$1'))) return line;
+    const key = prefix + index;
+    candidates.set(key, index);
+    return line.replace(candidate, key);
+  });
+  if (!candidates.size) return source;
+  for (const [, paragraph] of renderMarkdown(tagged.join('')).matchAll(paragraphs)) {
+    for (const line of paragraph.split(lineBreak)) {
+      const index = candidates.get(line.trim());
+      if (index !== undefined) lines[index] = '';
+    }
+  }
+  return lines.join('');
+}
+
+export function articleExcerpt({ summary, html }: Pick<PublicBlogPost, 'summary' | 'html'>): string {
+  if (summary) {
+    const text = authorExcerpt(summary);
+    if (text.trim()) return text;
+  }
+  const text = previewText(withoutPreviewDividers(html));
+  return text.length > 160 ? `${text.slice(0, 160)}…` : text || unavailableExcerpt;
+}
 
 function plainText(markdown: string): string {
   return renderMarkdown(markdown).replace(/<[^>]+>/g, ' ').replace(/&\w+;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -8,7 +63,6 @@ function plainText(markdown: string): string {
 export function buildDiscovery(posts: BlogPost[]) {
   const publicPosts = posts.map(toPublicPost);
   const summaries: PublicPostSummary[] = publicPosts.map((post, index) => {
-    const text = plainText(posts[index].body);
     const reading = calculateReadingStats(posts[index].body);
     const relatedSlugs = publicPosts
       .filter((candidate) => candidate.slug !== post.slug)
@@ -28,7 +82,7 @@ export function buildDiscovery(posts: BlogPost[]) {
       tags: post.tags,
       summary: post.summary,
       cover: post.cover,
-      excerpt: post.summary || (text.length > 160 ? `${text.slice(0, 160)}…` : text),
+      excerpt: articleExcerpt(post),
       ...reading,
       previousSlug: publicPosts[index + 1]?.slug,
       nextSlug: publicPosts[index - 1]?.slug,

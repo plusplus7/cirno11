@@ -25,7 +25,6 @@ try {
   await page.locator('.photo-card-button').nth(index).click();
   await expect(page.locator('.photo-modal-exif')).toHaveText(photo.exif);
   await page.reload();
-  await page.locator('.photo-card-button').nth(index).click();
   await expect(page.locator('.photo-modal-exif')).toHaveText(photo.exif);
   expect(metadataRequests).toEqual([]);
   await fs.mkdir('output/photo-exif-persisted', { recursive: true });

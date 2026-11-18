@@ -1,0 +1,335 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { chromium, expect } from '@playwright/test';
+import { startArchivePreview } from './lib/archiveBrowserPreview.mjs';
+
+const out = process.env.QA_SCREENSHOT_DIR || 'output/archive-browsing/lab';
+const snapshot = JSON.parse(await fs.readFile('src/client/generated/site-data.json', 'utf8'));
+const imageRoot = 'https://cirnogeneralstorage.blob.core.windows.net/general/';
+const tools = [
+  {
+    id: '小小冒险',
+    name: '小小冒险',
+    description: '和朋友们做的 RPG 小游戏',
+    imageUrl: imageRoot + 'tinyadv1.jpg',
+    kind: 'page',
+    html: '<p>小小冒险的制作笔记</p>',
+  },
+  {
+    id: 'ctf',
+    name: 'CTF 题集合',
+    description: '自制的 CTF 题目仓库',
+    imageUrl: imageRoot + 'lab_images/ctf.png',
+    kind: 'external',
+    url: 'https://puzzles.example.test/challenges/',
+  },
+  {
+    id: 'game',
+    name: '神秘空间小游戏',
+    description: 'C 语言小游戏的网页版',
+    imageUrl: imageRoot + 'lab_images/mysterious_space.png',
+    kind: 'internal',
+    route: '/lab/mysterious_space/',
+  },
+].map((tool) => ({ ...tool, enabled: true }));
+const radioPath = '/lab/reading-radio';
+const carriagePath = '/lab/carriage';
+const screenshot = (width) => path.join(out, `lab-${width}.png`);
+const preview = await startArchivePreview();
+let browser;
+try {
+  await fs.mkdir(out, { recursive: true });
+  browser = await chromium.launch();
+  const results = [];
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: width === 390 ? 844 : 900 },
+      hasTouch: width === 390,
+    });
+    const page = await context.newPage();
+    const standalone = [
+      { ...tools[2], id: 'calendar', name: '日历工具', route: '/tools/calendar/index.html' },
+      {
+        ...tools[1],
+        id: 'guide',
+        name: '项目手册',
+        url: preview.origin + '/handbook/?view=full#toc',
+      },
+    ];
+    await context.addInitScript(
+      ({ tools, standalone }) => {
+        window.archiveBrowserFixture = {
+          labTools:
+            location.search === '?empty'
+              ? []
+              : location.search === '?documents'
+                ? standalone
+                : tools,
+          friendLinks: [],
+        };
+      },
+      { tools, standalone },
+    );
+    await context.route('**/*', async (route) => {
+      const url = route.request().url();
+      if (
+        new URL(url).pathname === '/tools/calendar/index.html' ||
+        new URL(url).pathname === '/handbook/'
+      ) {
+        return route.fulfill({
+          contentType: 'text/html; charset=utf-8',
+          body: '<h1>独立项目文档</h1>',
+        });
+      }
+      if (url === tools[1].url)
+        return route.fulfill({
+          contentType: 'text/html; charset=utf-8',
+          body: '<h1>题库目录</h1>',
+        });
+      if (url === preview.origin + '/data/manifest.json') return route.fulfill({ json: snapshot });
+      if (url.startsWith(preview.origin + '/data/carriage'))
+        return route.fulfill({ status: 404, body: 'fixture' });
+      if (url.startsWith(preview.origin + '/')) return route.continue();
+      if (process.env.QA_FIXTURE_CACHE && tools.some((tool) => tool.imageUrl === url)) {
+        const key = createHash('sha256').update(url).digest('hex');
+        const file = path.join(process.env.QA_FIXTURE_CACHE, key + '.body');
+        if (
+          await fs.stat(file).then(
+            (stat) => stat.isFile(),
+            (error) => {
+              if (error.code === 'ENOENT') return false;
+              throw error;
+            },
+          )
+        ) {
+          return route.fulfill({
+            path: file,
+            contentType: url.endsWith('.png') ? 'image/png' : 'image/jpeg',
+          });
+        }
+      }
+      if (tools.some((tool) => tool.imageUrl === url)) {
+        return route.fulfill({
+          path: 'public/lab/mysterious_space/images/top.jpg',
+          contentType: 'image/jpeg',
+        });
+      }
+      return route.abort();
+    });
+    const requests = [];
+    const scripts = [];
+    let labChunk;
+    page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+    page.on('response', (response) => {
+      if (response.request().resourceType() === 'script') {
+        scripts.push(
+          response.text().then((script) => {
+            if (script.includes('lab-experiments')) labChunk = response.url();
+            return script;
+          }),
+        );
+      }
+    });
+    await page.goto(preview.origin + '/about');
+    await expect(page.locator('#page-content h1')).toBeVisible();
+    assert.ok(
+      (await Promise.all(scripts.splice(0))).every((script) => !script.includes('lab-experiments')),
+      'Lab module downloaded outside the Lab route',
+    );
+    if (width === 1440) {
+      for (const [tool, expected] of [
+        [standalone[0], preview.origin + standalone[0].route],
+        [standalone[1], standalone[1].url],
+      ]) {
+        await page.goto(preview.origin + '/lab?documents');
+        await page
+          .locator('#page-content')
+          .getByRole('link', { name: new RegExp(tool.name) })
+          .click();
+        await expect(page).toHaveURL(expected);
+        await expect(page.getByRole('heading', { name: '独立项目文档' })).toBeVisible();
+      }
+    }
+    requests.length = 0;
+    await page.goto(preview.origin + '/lab');
+    const content = page.locator('#page-content');
+    const links = content.getByRole('link');
+    const radio = links.filter({ hasText: '沿途阅读电台' });
+    const carriage = links.filter({ hasText: '旅行车厢' });
+    await expect(radio).toHaveAttribute('href', radioPath);
+    await expect(carriage).toHaveAttribute('href', carriagePath);
+    assert.deepEqual(
+      await links.evaluateAll((items) => items.map((item) => item.getAttribute('href'))),
+      [
+        radioPath,
+        carriagePath,
+        '/lab/' + encodeURIComponent(tools[0].id),
+        tools[1].url,
+        tools[2].route,
+      ],
+    );
+    for (const link of [radio, carriage]) await expect(link).toContainText('实验');
+    const previews = [];
+    for (const link of [radio, carriage]) {
+      const img = link.locator('img');
+      await img.evaluate((element) => element.decode());
+      const { width: imageWidth, x, y, height } = await img.boundingBox();
+      const bytes = await img.evaluate(
+        (element) => performance.getEntriesByName(element.currentSrc)[0]?.decodedBodySize,
+      );
+      assert.ok(bytes > 0 && bytes < 64 * 1024, `Preview bytes: ${bytes}`);
+      previews.push({ x, y, width: imageWidth, height, bytes });
+    }
+    if (width === 390) {
+      assert.ok(previews[0].y + previews[0].height < previews[1].y);
+      const hint = carriage.getByText(/电脑/);
+      await expect(hint).toBeInViewport();
+      assert.ok((await hint.boundingBox()).y < previews[1].y + previews[1].height);
+    } else {
+      assert.equal(previews[0].y, previews[1].y);
+      assert.ok(previews[0].x < previews[1].x);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await content.focus();
+    for (const link of [radio, carriage, links.nth(2)]) {
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+    }
+    for (const [index, action] of ['了解项目', '查看题库', '玩游戏'].entries()) {
+      const link = links.nth(index + 2);
+      await expect(link).toContainText(tools[index].description);
+      await expect(link).toContainText(action);
+      await expect(link).not.toContainText(/https?:\/\/|\/lab\/|External|Internal/);
+    }
+    await links.nth(2).blur();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: screenshot(width) });
+    assert.ok(
+      !requests.some((url) =>
+        /\/data\/(manifest|carriage)|\/generated\/carriage\/|carriage-interior|carriage-scenery/.test(
+          url,
+        ),
+      ),
+      'Room artwork or experiment data loaded on the Lab index',
+    );
+    const shippedScripts = await Promise.all(scripts.splice(0));
+    assert.ok(
+      shippedScripts.every((script) => !/reading-radio-mode|carriage-mode/.test(script)),
+      'An experiment runtime loaded on the Lab index',
+    );
+    const indexRequests = [...requests];
+    const mobileNavigation = [];
+    if (width === 390) {
+      for (const [link, title] of [
+        [links.nth(2), '小小冒险'],
+        [carriage, '旅行车厢 · 实验'],
+        [radio, '沿途阅读电台'],
+      ]) {
+        await link.evaluate((element) =>
+          element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+        );
+        const indexScroll = await page.evaluate(() => scrollY);
+        assert.ok(indexScroll > 0, 'The activated entry is below the page origin');
+        await link.click();
+        await expect(page.getByRole('heading', { name: title, exact: true })).toBeInViewport();
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+        await expect(page).toHaveTitle(
+          title + (title === '沿途阅读电台' ? ' · 实验' : '') + ' | +7',
+        );
+        const arrivalScroll = await page.evaluate(() => scrollY);
+        await page.goBack();
+        await expect(carriage).toBeVisible();
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(indexScroll);
+        mobileNavigation.push({
+          title,
+          indexScroll,
+          arrivalScroll,
+          backScroll: await page.evaluate(() => scrollY),
+        });
+      }
+    }
+    if (width === 1440) {
+      const indexUrl = page.url();
+      const originalDocument = await page.evaluate(() => performance.timeOrigin);
+      const [newTab] = await Promise.all([
+        context.waitForEvent('page'),
+        links.nth(2).click({ modifiers: ['ControlOrMeta'] }),
+      ]);
+      await expect(newTab.getByText('小小冒险的制作笔记')).toBeVisible();
+      await expect(page).toHaveURL(indexUrl);
+      await newTab.close();
+      for (const [link, runtime, dataPath] of [
+        [radio, 'reading-radio-mode', '/data/manifest.json'],
+        [carriage, 'carriage-mode', '/data/carriage.json'],
+      ]) {
+        await Promise.all([
+          page.waitForRequest((r) => new URL(r.url()).pathname === dataPath),
+          link.press('Enter'),
+        ]);
+        assert.equal(await page.evaluate(() => performance.timeOrigin), originalDocument);
+        await expect(page.locator('html')).toHaveClass(new RegExp(runtime));
+        assert.ok(
+          (await Promise.all(scripts.splice(0))).some((script) => script.includes(runtime)),
+        );
+        await page.goBack();
+      }
+      await links.nth(2).click();
+      await expect(page.getByText('小小冒险的制作笔记')).toBeVisible();
+      assert.equal(await page.evaluate(() => performance.timeOrigin), originalDocument);
+      await page.goBack();
+      await links.nth(3).click();
+      await expect(page).toHaveURL(tools[1].url);
+      await expect(page.getByRole('heading', { name: '题库目录' })).toBeVisible();
+      await page.goBack();
+      await links.nth(4).click();
+      await expect(page).toHaveTitle('Mysterious Space');
+      await expect(page.locator('#root')).toHaveCount(0);
+    }
+    await page.goto(preview.origin + '/lab?empty');
+    await expect(links).toHaveCount(2);
+    await expect(radio).toBeVisible();
+    await expect(carriage).toBeVisible();
+    await expect(content.getByRole('region', { name: '其他项目' })).toContainText(/还没有/);
+    if (width === 1440) {
+      assert.ok(labChunk, 'The Lab listing has a dedicated module');
+      await page.goto(preview.origin + '/about');
+      let release;
+      const pending = new Promise((resolve) => {
+        release = resolve;
+      });
+      await page.route(
+        labChunk,
+        async (route) => {
+          await pending;
+          await route.abort();
+        },
+        { times: 1 },
+      );
+      await page
+        .getByRole('navigation', { name: 'Public navigation' })
+        .getByRole('link', { name: '杂物间' })
+        .click();
+      try {
+        await expect(content.getByRole('status')).toContainText('杂物间');
+      } finally {
+        release();
+      }
+      const alert = content.getByRole('alert');
+      await expect(alert).toContainText('杂物间');
+      await alert.getByRole('button', { name: '重试' }).click();
+      await expect(radio).toBeVisible();
+      await expect(carriage).toBeVisible();
+    }
+    results.push({ width, previews, indexRequests, mobileNavigation });
+    await context.close();
+  }
+  await fs.writeFile(path.join(out, 'result.json'), JSON.stringify(results, null, 2) + '\n');
+  console.log(
+    'Lab previews, order, Tab, destinations, empty state and deferred experiment resources passed.',
+  );
+} finally {
+  await browser?.close();
+  await preview.close();
+}

@@ -29,4 +29,7 @@ export function SiteLink({
   return <a {...props} href={href} onClick={handleClick} />;
 }
 
-export type Navigate = (path: string) => void;
+export type Navigate = (
+  path: string,
+  options?: { replace?: boolean; state?: Record<string, unknown> },
+) => void;

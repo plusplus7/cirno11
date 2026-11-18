@@ -1,7 +1,4 @@
-import { data } from './siteData';
 import type { PublicLabTool } from '../../shared/types';
-
-export const enabledLabTools = data.labTools.filter((tool) => tool.enabled);
 
 export function labToolHref(tool: PublicLabTool): string {
   if (tool.kind === 'external') return tool.url;
@@ -9,8 +6,9 @@ export function labToolHref(tool: PublicLabTool): string {
   return `/lab/${encodeURIComponent(tool.id)}`;
 }
 
-export function labToolKindLabel(tool: PublicLabTool): string {
-  if (tool.kind === 'external') return 'External';
-  if (tool.kind === 'internal') return 'Internal';
-  return 'Page';
+export function findLabPage(tools: PublicLabTool[], id: string | undefined) {
+  return tools.find(
+    (tool): tool is Extract<PublicLabTool, { kind: 'page' }> =>
+      tool.enabled && tool.kind === 'page' && tool.id === id,
+  );
 }

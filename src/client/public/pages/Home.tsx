@@ -3,6 +3,7 @@ import { data, postForSlug } from '../siteData';
 import type { PublicPostSummary, PhotoEntry, PublicLabTool } from '../../../shared/types';
 
 import { SiteLink } from '../navigation';
+import { photoHref } from '../../publicRouting';
 
 import { scheduleRoomIntent, cancelRoomIntent, prefetchRoom } from '../../carriageIntent';
 
@@ -37,9 +38,7 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
     <section className="page page-home">
       <header className="home-editorial-header">
         <div className="home-introduction">
-          <p className="eyebrow">plusplus7 / Personal Archive</p>
           <h1>我是加七</h1>
-          <p>I'm plusplus7</p>
           <p className="home-intro-note">技术笔记、旅行见闻，和镜头里的日常。</p>
           <SiteLink className="text-link" href="/about" navigate={navigate}>
             认识加七 →
@@ -83,32 +82,8 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
           </SiteLink>
         )}
       </header>
-      <dl className="home-stats" aria-label="公开归档统计">
-        <div>
-          <dt>文章</dt>
-          <dd>{data.home.stats.posts}</dd>
-        </div>
-        <div>
-          <dt>标签</dt>
-          <dd>{data.home.stats.tags}</dd>
-        </div>
-        <div>
-          <dt>照片</dt>
-          <dd>{data.home.stats.photos}</dd>
-        </div>
-        <div>
-          <dt>Lab</dt>
-          <dd>{data.home.stats.labTools}</dd>
-        </div>
-        {data.home.latestUpdate && (
-          <div>
-            <dt>最近更新</dt>
-            <dd>{formatDate(data.home.latestUpdate)}</dd>
-          </div>
-        )}
-      </dl>
       <section className="home-module" aria-labelledby="home-recent-title">
-        <SectionHeading eyebrow="Recent Writing" id="home-recent-title" title="最近文章">
+        <SectionHeading id="home-recent-title" title="最近文章">
           <SiteLink className="text-link" href="/blog" navigate={navigate}>
             查看全部 →
           </SiteLink>
@@ -157,7 +132,7 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
       </section>
       <div className="home-feature-grid">
         <section className="home-module" aria-labelledby="home-photos-title">
-          <SectionHeading eyebrow="Through the Lens" id="home-photos-title" title="摄影片段">
+          <SectionHeading id="home-photos-title" title="摄影片段">
             <SiteLink className="text-link" href="/photos" navigate={navigate}>
               查看摄影 →
             </SiteLink>
@@ -168,7 +143,7 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
                 <SiteLink
                   key={photo.id}
                   aria-label={`查看摄影：${photo.title}`}
-                  href="/photos"
+                  href={photoHref(photo.id)}
                   navigate={navigate}
                 >
                   <PhotoImage photo={photo} alt="" />
@@ -182,7 +157,7 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
         </section>
       </div>
       <section className="home-module" aria-labelledby="home-lab-title">
-        <SectionHeading eyebrow="Lab Notes" id="home-lab-title" title="杂物间精选">
+        <SectionHeading id="home-lab-title" title="杂物间精选">
           <SiteLink className="text-link" href="/lab" navigate={navigate}>
             进入 Lab →
           </SiteLink>
@@ -204,6 +179,30 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
           <HomeEmpty title="Lab 正在整理" body="工具和小实验准备好后会陈列在这里。" />
         )}
       </section>
+      <dl className="home-stats" aria-label="公开归档统计">
+        <div>
+          <dt>文章</dt>
+          <dd>{data.home.stats.posts}</dd>
+        </div>
+        <div>
+          <dt>标签</dt>
+          <dd>{data.home.stats.tags}</dd>
+        </div>
+        <div>
+          <dt>照片</dt>
+          <dd>{data.home.stats.photos}</dd>
+        </div>
+        <div>
+          <dt>Lab</dt>
+          <dd>{data.home.stats.labTools}</dd>
+        </div>
+        {data.home.latestUpdate && (
+          <div>
+            <dt>最近更新</dt>
+            <dd>{formatDate(data.home.latestUpdate)}</dd>
+          </div>
+        )}
+      </dl>
       <nav className="home-archive-nav" aria-label="归档入口">
         <SiteLink href="/blog" navigate={navigate}>
           文章归档
@@ -222,21 +221,16 @@ export function Home({ navigate }: { navigate: (path: string) => void }) {
 
 export function SectionHeading({
   children,
-  eyebrow,
   id,
   title,
 }: {
   children?: React.ReactNode;
-  eyebrow?: string;
   id: string;
   title: string;
 }) {
   return (
     <div className="home-module-heading">
-      <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2 id={id}>{title}</h2>
-      </div>
+      <h2 id={id}>{title}</h2>
       {children}
     </div>
   );

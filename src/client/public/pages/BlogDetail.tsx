@@ -4,6 +4,8 @@ import { useState, useEffect, useLayoutEffect, Suspense, lazy } from 'react';
 
 import type { PublicArticlePayload, PublicPostSummary } from '../../../shared/types';
 
+import { articleHeaderSummary } from '../../../shared/articlePresentation';
+
 import { loadArticlePayload } from '../../publicRouting';
 
 import { updateDocumentMetadata } from '../documentMetadata';
@@ -76,6 +78,7 @@ export function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: 
         <EmptyState title="正在加载文章" body="正在读取这篇文章的独立内容包。" role="status" />
       </section>
     );
+  const headerSummary = articleHeaderSummary(post);
   const related = post.relatedSlugs
     .map(postForSlug)
     .filter((item): item is PublicPostSummary => Boolean(item));
@@ -88,7 +91,7 @@ export function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: 
       <header className="article-header">
         <p className="eyebrow">{formatDate(post.date)}</p>
         <h1>{post.title}</h1>
-        {post.summary && <p className="article-summary">{post.summary}</p>}
+        {headerSummary && <p className="article-summary">{headerSummary}</p>}
         <TagList tags={post.tags} />
         <ArticleCover cover={post.cover} coverImage={post.coverImage} title={post.title} priority />
       </header>

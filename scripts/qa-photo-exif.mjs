@@ -44,7 +44,7 @@ try {
     if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
   });
   const open = () => page.locator('.photo-card-button').nth(index).click();
-  const close = () => page.getByRole('button', { name: 'Close photo', exact: true }).click();
+  const close = () => page.getByRole('button', { name: '关闭照片', exact: true }).click();
   const caption = page.locator('.photo-modal-exif');
   await page.goto(base + '/photos');
   await expect(page.locator('.photo-card-button').first()).toBeVisible();
@@ -81,7 +81,6 @@ try {
   await open();
   await expect(caption).toHaveText(selected.exif);
   await page.reload();
-  await open();
   await expect(caption).toHaveText(selected.exif);
   expect(sourceFetches).toEqual([]);
   expect(scripts.filter((url) => !listingScripts.includes(url))).toEqual([]);

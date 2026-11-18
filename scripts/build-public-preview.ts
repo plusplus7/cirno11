@@ -1,3 +1,4 @@
+import { articleExcerpt } from '../src/shared/discovery';
 import { buildAtomFeed } from '../src/shared/atomFeed';
 import { preparePhotoExif } from './lib/photoExif';
 import { loadConfig } from '../src/server/config/env';
@@ -78,10 +79,9 @@ try {
         'public/data/posts',
         `${encodeURIComponent(post.slug)}.json`,
       );
-      return {
-        filename,
-        payload: validateArticlePayload(JSON.parse(await fs.readFile(filename, 'utf8'))),
-      };
+      const payload = validateArticlePayload(JSON.parse(await fs.readFile(filename, 'utf8')));
+      post.excerpt = articleExcerpt({ summary: post.summary, html: payload.html });
+      return { filename, payload };
     }),
   );
   await prepareArticleCovers([...data.posts, ...payloadFiles.map((item) => item.payload)], {

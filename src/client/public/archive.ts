@@ -1,3 +1,4 @@
+import { unavailableExcerpt } from '../../shared/articlePresentation';
 import type { PublicPostSummary, SearchEntry } from '../../shared/types';
 
 export function getTagCounts(posts: PublicPostSummary[]): Record<string, number> {
@@ -9,7 +10,7 @@ export function getTagCounts(posts: PublicPostSummary[]): Record<string, number>
 }
 
 export function postExcerpt(post: PublicPostSummary): string {
-  return post.summary || post.excerpt || 'No excerpt available.';
+  return post.excerpt || post.summary || unavailableExcerpt;
 }
 
 export function rankEntries(entries: SearchEntry[], rawQuery: string): SearchEntry[] {

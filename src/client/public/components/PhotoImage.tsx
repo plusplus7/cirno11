@@ -14,7 +14,11 @@ export function PhotoImage({ photo, alt }: { photo: PhotoEntry; alt: string }) {
 
   if (!source) {
     return (
-      <div className="photo-unavailable" role="img" aria-label={alt || `${photo.title} 暂不可用`}>
+      <div
+        className="photo-unavailable"
+        role="img"
+        aria-label={alt ? `${alt} 暂不可用` : '图片暂不可用'}
+      >
         图片暂不可用
       </div>
     );
@@ -26,6 +30,9 @@ export function PhotoImage({ photo, alt }: { photo: PhotoEntry; alt: string }) {
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"
+      onLoad={({ currentTarget: image }) => {
+        image.toggleAttribute('data-portrait', image.naturalHeight > image.naturalWidth);
+      }}
       onError={() => setStage((current) => nextPhotoImageStage(photo, current))}
     />
   );

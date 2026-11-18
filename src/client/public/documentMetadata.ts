@@ -1,22 +1,19 @@
 import type { PublicArticlePayload } from '../../shared/types';
 
-import { data } from './siteData';
+import { data, postForSlug } from './siteData';
 
-import { titleForPath } from '../publicRouting';
+import { decodePublicPathSegment, titleForPath } from '../publicRouting';
 
 import { ownerProfile } from './profile';
 
 export function updateDocumentMetadata(path: string, article?: PublicArticlePayload) {
-  const summary =
-    article ??
-    (path.startsWith('/blog/')
-      ? data.posts.find((post) => `/blog/${post.slug}` === path)
-      : undefined);
-  const title = article ? `${article.title} | +7` : titleForPath(path, data.posts);
+  const slug =
+    article?.slug ??
+    (path.startsWith('/blog/') ? decodePublicPathSegment(path.slice(6)) : undefined);
+  const listing = slug ? postForSlug(slug) : undefined;
+  const title = article ? `${article.title} | +7` : titleForPath(path, data.posts, data.labTools);
   const description =
-    summary?.summary ||
-    (summary && 'excerpt' in summary ? summary.excerpt : '') ||
-    ownerProfile.intro;
+    article?.summary || listing?.summary || listing?.excerpt || ownerProfile.intro;
   document.title = title;
   setMeta('meta[name="description"]', 'name', 'description', description);
   setMeta('meta[property="og:title"]', 'property', 'og:title', title);
