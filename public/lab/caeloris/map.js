@@ -262,7 +262,7 @@ export function updateMap(next, nextMode) {
       }),
       "top-right",
     );
-    active.once("load", () => {
+    active.once("style.load", () => {
       if (map === active) loadStyle(active, Boolean(viewport));
     });
     active.on("click", event => {
