@@ -5,13 +5,16 @@ import { PublicShell } from './public/layout/PublicShell';
 import type { Navigate } from './public/navigation';
 import { Home } from './public/pages/Home';
 import { BlogList } from './public/pages/BlogList';
-import { BlogDetail } from './public/pages/BlogDetail';
 import { About } from './public/pages/About';
 import { NotFound } from './public/pages/NotFound';
 import { Guestbook } from './guestbook/GuestbookEntry';
 import { updateDocumentMetadata } from './public/documentMetadata';
 import { data } from './public/siteData';
 import { decodePublicPathSegment, normalizePublicPath } from './publicRouting';
+
+const BlogDetail = lazy(() =>
+  import('./public/pages/BlogDetail').then((module) => ({ default: module.BlogDetail })),
+);
 
 const Lab = lazy(() =>
   import('./public/pages/Lab').catch(() => ({
@@ -88,7 +91,9 @@ export function App() {
           blogSlug === undefined ? (
             <NotFound navigate={navigate} />
           ) : (
-            <BlogDetail slug={blogSlug} navigate={navigate} />
+            <Suspense fallback={<p role="status">正在打开文章…</p>}>
+              <BlogDetail slug={blogSlug} navigate={navigate} />
+            </Suspense>
           )
         ) : path === '/blog' ? (
           <BlogList navigate={navigate} />
