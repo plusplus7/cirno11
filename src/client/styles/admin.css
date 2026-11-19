@@ -815,3 +815,10 @@
     flex-wrap: wrap;
   }
 }
+
+.lab-edit-workspace {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}

@@ -34,10 +34,22 @@ export function LabManager({
   );
   const [enabled, setEnabled] = useState(true);
   const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   async function save(nextTools: LabTool[], message: string) {
-    setTools(await api.saveLab(nextTools));
-    onSuccess(message);
+    setFormError('');
+    setSaving(true);
+    try {
+      setTools(await api.saveLab(nextTools));
+      onSuccess(message);
+      return true;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      setFormError('未能保存杂物间改动。' + detail);
+      return false;
+    } finally {
+      setSaving(false);
+    }
   }
 
   function resetForm() {
@@ -118,8 +130,9 @@ export function LabManager({
     const nextTools = editingId
       ? tools.map((item) => (item.id === editingId ? tool : item))
       : [tool, ...tools.filter((item) => item.id !== tool.id)];
-    await save(nextTools, editingId ? '杂物间入口已更新' : '杂物间入口已新增');
-    resetForm();
+    if (await save(nextTools, editingId ? '杂物间入口已更新' : '杂物间入口已新增')) {
+      resetForm();
+    }
   }
 
   return (
@@ -131,7 +144,16 @@ export function LabManager({
         </div>
         <span>{tools.length}</span>
       </div>
-      <div className="metadata-workspace">
+      {formError && (
+        <p className="form-error" role="alert">
+          {formError}
+        </p>
+      )}
+      <fieldset
+        className="metadata-workspace lab-edit-workspace"
+        disabled={saving}
+        aria-label="管理杂物间入口"
+      >
         <div className="upload-fields lab-form">
           <TextField label="名称" value={name} placeholder="工具名称" onValueChange={setName} />
           <TextField
@@ -184,10 +206,9 @@ export function LabManager({
             />
             <span>公开显示</span>
           </label>
-          {formError && <p className="form-error">{formError}</p>}
           <div className="action-bar">
             <button type="button" onClick={() => void saveTool()}>
-              {editingId ? '保存修改' : '新增入口'}
+              {saving ? '正在保存…' : editingId ? '保存修改' : '新增入口'}
             </button>
             {editingId && (
               <button type="button" onClick={resetForm}>
@@ -246,7 +267,7 @@ export function LabManager({
             />
           ))}
         </StructuredListPanel>
-      </div>
+      </fieldset>
     </section>
   );
 }

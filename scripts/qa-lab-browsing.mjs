@@ -36,6 +36,20 @@ const tools = [
 ].map((tool) => ({ ...tool, enabled: true }));
 const radioPath = '/lab/reading-radio';
 const carriagePath = '/lab/carriage';
+const labProject = (id, name, route, image) => ({
+  id,
+  name,
+  route,
+  imageUrl: '/images/lab/lab-' + image + '-preview.webp',
+  kind: 'internal',
+  enabled: true,
+});
+const projects = [
+  labProject('travel-carriage', '旅行车厢', carriagePath, 'carriage'),
+  labProject('caeloris', 'Caeloris', '/lab/caeloris/', 'caeloris'),
+  ...tools,
+  labProject('reading-radio-project', '沿途阅读电台', radioPath, 'radio'),
+];
 const screenshot = (width) => path.join(out, `lab-${width}.png`);
 const preview = await startArchivePreview();
 let browser;
@@ -59,18 +73,22 @@ try {
       },
     ];
     await context.addInitScript(
-      ({ tools, standalone }) => {
+      ({ projects, standalone }) => {
         window.archiveBrowserFixture = {
           labTools:
             location.search === '?empty'
               ? []
               : location.search === '?documents'
                 ? standalone
-                : tools,
+                : location.search === '?hidden'
+                  ? projects.map((tool) =>
+                      tool.id === 'caeloris' ? { ...tool, enabled: false } : tool,
+                    )
+                  : projects,
           friendLinks: [],
         };
       },
-      { tools, standalone },
+      { projects, standalone },
     );
     await context.route('**/*', async (route) => {
       const url = route.request().url();
@@ -301,11 +319,13 @@ try {
       await expect(page).toHaveTitle('Mysterious Space');
       await expect(page.locator('#root')).toHaveCount(0);
     }
-    await page.goto(preview.origin + '/lab?empty');
-    await expect(links).toHaveCount(3);
-    await expect(radio).toBeVisible();
-    await expect(carriage).toBeVisible();
+    await page.goto(preview.origin + '/lab?hidden');
+    await expect(links).toHaveCount(5);
+    await expect(links.filter({ hasText: 'Caeloris' })).toHaveCount(0);
     await expect(links.last()).toHaveAttribute('href', radioPath);
+    await page.goto(preview.origin + '/lab?empty');
+    await expect(content.getByRole('heading', { name: '杂物间暂无公开入口' })).toBeVisible();
+    await expect(links).toHaveCount(0);
     if (width === 1440) {
       assert.ok(labChunk, 'The Lab listing has a dedicated module');
       await page.goto(preview.origin + '/about');
