@@ -6,11 +6,19 @@ import type { Navigate } from './public/navigation';
 import { Home } from './public/pages/Home';
 import { BlogList } from './public/pages/BlogList';
 import { BlogDetail } from './public/pages/BlogDetail';
-import { NotFound } from './public/pages/NotFound';
 import { Guestbook } from './guestbook/GuestbookEntry';
 import { updateDocumentMetadata } from './public/documentMetadata';
 import { data } from './public/siteData';
 import { decodePublicPathSegment, normalizePublicPath } from './publicRouting';
+
+const MissingPage = lazy(() => import('./public/pages/NotFound'));
+function NotFound({ navigate }: { navigate: Navigate }) {
+  return (
+    <Suspense fallback={null}>
+      <MissingPage navigate={navigate} />
+    </Suspense>
+  );
+}
 
 const About = lazy(() => import('./public/pages/About'));
 const Lab = lazy(() =>

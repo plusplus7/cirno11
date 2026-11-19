@@ -1,6 +1,6 @@
 import { EmptyState } from '../components/EmptyState';
 
-export function NotFound({ navigate }: { navigate: (path: string) => void }) {
+export default function NotFound({ navigate }: { navigate: (path: string) => void }) {
   return (
     <section className="page">
       <EmptyState
