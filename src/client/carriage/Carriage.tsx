@@ -3,6 +3,7 @@ import { interior, lake as scenery, roomData, forgetRoomData } from './loading';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { PhotoEntry, PublicArticlePayload, SiteData } from '../../shared/types';
+import { isDedicatedLabProject } from '../../shared/labProjects';
 import { cartridgeHref, groupPlacements } from '../../shared/carriage';
 import type { CarriagePlacement, CarriageTarget } from '../../shared/carriage';
 import { loadArticlePayload } from '../publicRouting';
@@ -78,7 +79,7 @@ export default function Carriage({ data }: { data: SiteData }) {
   const visiblePhotos = collection
     ? photos.filter((p) => collection.targets.some((t) => t.kind === 'photo' && t.id === p.id))
     : photos;
-  const games = data.labTools.filter((g) => g.enabled);
+  const games = data.labTools.filter((tool) => tool.enabled && !isDedicatedLabProject(tool));
   useEffect(() => {
     const update = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', update);

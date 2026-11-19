@@ -1,3 +1,4 @@
+import { isDedicatedLabProject } from './labProjects';
 import { decodeMarkdownText, inlineFormatting, normalizeWhitespace, unavailableExcerpt } from './articlePresentation';
 import type { ArchiveBucket, BlogPost, EditorialHome, PhotoEntry, PublicArticlePayload, PublicBlogPost, PublicLabTool, PublicPostSummary, SearchEntry, SearchIndex } from './types';
 import { calculateReadingStats, renderMarkdown, renderMarkdownWithOutline, toPublicPost } from '../server/content/markdown';
@@ -138,7 +139,7 @@ export function buildEditorialHome(
     recentPostSlugs: posts.slice(0, 3).map((post) => post.slug),
     rediscoverySlug: rediscovery?.slug,
     photoIds: [...photos].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)).slice(0, 3).map((photo) => photo.id),
-    labToolIds: [...labTools].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)).slice(0, 3).map((tool) => tool.id),
+    labToolIds: labTools.filter((tool) => !isDedicatedLabProject(tool)).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)).slice(0, 3).map((tool) => tool.id),
     stats: { posts: posts.length, photos: photos.length, labTools: labTools.length, tags: tags.size },
     latestUpdate,
   };
