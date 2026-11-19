@@ -20,40 +20,21 @@ interface LabCardEntry {
   clientRoute: boolean;
 }
 
-const projects: LabCardEntry[] = [
-  {
-    href: '/lab/carriage',
-    name: '旅行车厢',
-    description: '点开车厢里的书和相片，翻看沿途的记忆。',
-    image: new URL('../../assets/lab-carriage-preview.webp', import.meta.url).href,
-    hint: '更适合在电脑上体验',
-    experiment: true,
-    clientRoute: true,
-  },
-  {
-    href: '/lab/caeloris/',
-    name: 'Caeloris',
-    description: '沿着公开轨迹浏览地形、海拔与沿途星空。',
-    image: new URL('../../assets/lab-caeloris-preview.webp', import.meta.url).href,
-    clientRoute: false,
-  },
-  ...enabledLabTools.map((tool) => ({
-    href: labToolHref(tool),
+const projects: LabCardEntry[] = enabledLabTools.map((tool) => {
+  const href = labToolHref(tool);
+  const carriage = href === '/lab/carriage';
+  const experiment = carriage || href === '/lab/reading-radio';
+  return {
+    href,
     name: tool.name,
     image: tool.imageUrl,
     description: tool.description,
-    action: labToolAction(tool),
-    clientRoute: tool.kind === 'page',
-  })),
-  {
-    href: '/lab/reading-radio',
-    name: '沿途阅读电台',
-    description: '选个主题，调出一段有文章和照片的阅读旅程。',
-    image: new URL('../../assets/lab-radio-preview.webp', import.meta.url).href,
-    experiment: true,
-    clientRoute: true,
-  },
-];
+    action: experiment || href.startsWith('/lab/caeloris/') ? undefined : labToolAction(tool),
+    hint: carriage ? '更适合在电脑上体验' : undefined,
+    experiment,
+    clientRoute: experiment || tool.kind === 'page',
+  };
+});
 
 export default function LabRoute({ id, navigate }: { id?: string; navigate: Navigate }) {
   useLayoutEffect(() => {
@@ -71,6 +52,9 @@ export default function LabRoute({ id, navigate }: { id?: string; navigate: Navi
   return (
     <section className="page lab-page">
       <PageHeader eyebrow="Lab" title="杂物间" description="小工具、外部项目和临时实验的入口。" />
+      {projects.length === 0 && (
+        <EmptyState title="杂物间暂无公开入口" body="公开后的项目会显示在这里。" />
+      )}
       <section className="lab-experiments" aria-label="杂物间项目">
         {projects.map((project, index) => (
           <LabCard
