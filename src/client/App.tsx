@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
 import { PublicShell } from './public/layout/PublicShell';
 import type { Navigate } from './public/navigation';
 import { Home } from './public/pages/Home';
+import { BlogList } from './public/pages/BlogList';
 import { BlogDetail } from './public/pages/BlogDetail';
 import { About } from './public/pages/About';
 import { NotFound } from './public/pages/NotFound';
@@ -11,12 +12,6 @@ import { Guestbook } from './guestbook/GuestbookEntry';
 import { updateDocumentMetadata } from './public/documentMetadata';
 import { data } from './public/siteData';
 import { decodePublicPathSegment, normalizePublicPath } from './publicRouting';
-
-const BlogList = lazy(() =>
-  import('./public/pages/BlogList').then((module) => ({
-    default: module.BlogList,
-  })),
-);
 
 const Lab = lazy(() =>
   import('./public/pages/Lab').catch(() => ({
@@ -96,9 +91,7 @@ export function App() {
             <BlogDetail slug={blogSlug} navigate={navigate} />
           )
         ) : path === '/blog' ? (
-          <Suspense fallback={<p role="status">正在打开文章列表…</p>}>
-            <BlogList navigate={navigate} />
-          </Suspense>
+          <BlogList navigate={navigate} />
         ) : path === '/guestbook' ? (
           <Suspense fallback={<p role="status">正在读取留言区…</p>}>
             <Guestbook key={locationKey} />
