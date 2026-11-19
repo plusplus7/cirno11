@@ -1,1 +1,1 @@
-export function prepare(file: File, crs: string, category: string, tags: string[]): Promise<unknown[]>;
+export function prepare(file: File, crs: string, tags: string[]): Promise<unknown[]>;

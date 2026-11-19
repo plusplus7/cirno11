@@ -87,7 +87,6 @@ function normalize(input: unknown, hash: string, format: string) {
       date,
       recorded: row.recorded,
       format,
-      category: string(row.category, 128),
       tags: row.tags.map((t) => string(t, 128)),
       notes: string(row.notes, 30000),
       segments,
@@ -113,9 +112,32 @@ export function caelorisRoutes(mediaRoot: string) {
     }
   }
   const owner = express.Router();
-  owner.get('/uploads', (_req, res) =>
-    ok(res, read('SELECT hash, filename, count FROM uploads ORDER BY rowid DESC')),
-  );
+  owner.get('/uploads', (_req, res) => {
+    const uploads = read(`SELECT u.hash, u.filename, u.count,
+      json_group_array(json_object('id', t.id, 'name', json_extract(t.summary, '$.name'),
+        'tags', json_extract(t.summary, '$.tags'))
+        ORDER BY t.rowid) FILTER (WHERE t.id IS NOT NULL) AS routes
+      FROM uploads u LEFT JOIN tracks t ON t.upload = u.hash
+      GROUP BY u.rowid ORDER BY u.rowid DESC`) as {
+      hash: string; filename: string; count: number; routes: string;
+    }[];
+    ok(res, uploads.map(row => ({ ...row, routes: JSON.parse(row.routes) })));
+  });
+  owner.patch('/routes/:id', express.json(), (req, res) => {
+    const name = string(object(req.body).name, 512).trim();
+    if (!name) return fail(res, 400, 'INVALID_NAME', '路线名称不能为空');
+    if (existsSync(databasePath())) {
+      const db = new Database(databasePath(), { fileMustExist: true });
+      try {
+        const result = db.prepare(`UPDATE tracks SET summary = json_set(summary, '$.name', ?),
+          detail = json_set(detail, '$.name', ?) WHERE id = ?`).run(name, name, req.params.id);
+        if (result.changes) return ok(res, { name });
+      } finally {
+        db.close();
+      }
+    }
+    fail(res, 404, 'TRACK_NOT_FOUND', '轨迹已撤下或不存在');
+  });
   owner.post(
     '/uploads',
     (req, res, next) =>

@@ -48,7 +48,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const api = {
   caelorisUploads: () =>
-    request<{ hash: string; filename: string; count: number }[]>('/caeloris/uploads', {
+    request<
+      {
+        hash: string;
+        filename: string;
+        count: number;
+        routes: { id: string; name: string; tags: string[] }[];
+      }[]
+    >('/caeloris/uploads', {
       cache: 'no-store',
     }),
   uploadCaeloris: (file: File, routes: unknown[]) => {
@@ -57,6 +64,11 @@ export const api = {
     body.append('routes', JSON.stringify(routes));
     return request<{ added: number }>('/caeloris/uploads', { method: 'POST', body });
   },
+  renameCaeloris: (id: string, name: string) =>
+    request<{ name: string }>('/caeloris/routes/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    }),
   removeCaeloris: (hash: string) =>
     request('/caeloris/uploads/' + encodeURIComponent(hash), { method: 'DELETE' }),
   guestbookAdmin: <T>(route: string, body?: unknown) =>

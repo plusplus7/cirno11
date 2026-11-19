@@ -1,7 +1,7 @@
 import { parseFile } from '../../../../public/lab/caeloris/parser/routes.js';
 import { makeTrail, confirmCoordinates } from '../../../../public/lab/caeloris/parser/trail.js';
 
-export async function prepare(file, crs, category, tags) {
+export async function prepare(file, crs, tags) {
   const { routes } = await parseFile(file);
   return routes.map((input) => {
     const { name, date, notes, recorded, segments, waypoints } = confirmCoordinates(
@@ -15,7 +15,6 @@ export async function prepare(file, crs, category, tags) {
       recorded,
       segments,
       waypoints,
-      category,
       tags,
       sourceCrs: crs,
       source: input.source,

@@ -32,8 +32,7 @@ it('publishes and withdraws whole uploads only with owner session and CSRF', asy
             segments,
             waypoints: [],
             notes: '',
-            category: '',
-            tags: [],
+            tags: ['徒步'],
           },
         ]),
       );
@@ -56,6 +55,23 @@ it('publishes and withdraws whole uploads only with owner session and CSRF', asy
     const detail = await (await fetch(base + 'routes/' + summary.id)).json();
     expect(detail.data.segments).toEqual(line);
     expect(detail.data).not.toHaveProperty('original');
+    const rename = (name: string, auth: HeadersInit) =>
+      fetch(base + 'routes/' + summary.id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...auth },
+        body: JSON.stringify({ name }),
+      });
+    expect((await rename('新路线', {})).status).toBe(401);
+    expect((await rename('新路线', cookie)).status).toBe(403);
+    expect((await rename('  ', headers)).status).toBe(400);
+    expect((await rename('  新路线  ', headers)).status).toBe(200);
+    expect(await published()).toEqual([{ ...summary, name: '新路线' }]);
+    expect((await (await fetch(base + 'routes/' + summary.id)).json()).data).toEqual({
+      ...detail.data,
+      name: '新路线',
+    });
+    const uploads = (await (await fetch(base + 'uploads', { headers })).json()).data;
+    expect(uploads[0].routes).toEqual([{ id: summary.id, name: '新路线', tags: ['徒步'] }]);
     const target = base + 'uploads/' + summary.id.split('-')[0];
     expect((await fetch(target, { method: 'DELETE' })).status).toBe(401);
     expect((await fetch(target, { method: 'DELETE', headers })).status).toBe(200);

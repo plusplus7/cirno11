@@ -97,13 +97,11 @@ function notice(message) {
 function filtered() {
   const search = $("search").value.trim().toLocaleLowerCase();
   const tag = $("tag-filter").value;
-  const category = $("category-filter").value;
   const month = $("month-filter").value;
   return routes.filter(
     (route) =>
       route.name.toLocaleLowerCase().includes(search) &&
       (!tag || route.tags.includes(tag)) &&
-      (!category || route.category === category) &&
       (!month || route.date.startsWith(month)),
   );
 }
@@ -117,7 +115,7 @@ function renderList() {
     ...tags.map((tag) => new Option(tag, tag)),
   );
   if (tags.includes(activeTag)) tagFilter.value = activeTag;
-  const filterCount = [tagFilter.value, $("category-filter").value, $("month-filter").value].filter(Boolean).length;
+  const filterCount = [tagFilter.value, $("month-filter").value].filter(Boolean).length;
   document.querySelector(".filter-panel summary").textContent = filterCount ? `筛选路线（${filterCount}）` : "筛选路线";
   const matches = filtered();
   $("route-count").textContent = `${matches.length} 条`;
@@ -334,11 +332,6 @@ function rebuildLibrary() {
   routes = [...localRoutes.values(), ...publicRoutes].sort(
     (a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name),
   );
-  const category = $("category-filter");
-  const previous = category.value;
-  const categories = [...new Set(routes.map(item => item.category).filter(Boolean))].sort();
-  category.replaceChildren(new Option("全部分类", ""), ...categories.map(name => new Option(name)));
-  category.value = categories.includes(previous) ? previous : "";
   $("empty-library").hidden = routes.length > 0;
   $("workspace").hidden = !routes.length;
   renderList();
@@ -357,7 +350,7 @@ $("profile").addEventListener("keydown", event => {
   selectObservation(samples[index]);
 });
 new ResizeObserver(drawProfile).observe($("profile"));
-for (const id of ["search", "tag-filter", "month-filter", "category-filter"])
+for (const id of ["search", "tag-filter", "month-filter"])
   $(id).addEventListener("input", renderList);
 for (const button of document.querySelectorAll("[data-close]"))
   button.addEventListener("click", () => $(button.dataset.close).close());
@@ -430,7 +423,7 @@ localForm.addEventListener("submit", async event => {
       } catch(error) { errors.push(file.name + "：" + error.message); }
     }
     if (first) {
-      for (const id of ["search","tag-filter","category-filter","month-filter"]) $(id).value = "";
+      for (const id of ["search","tag-filter","month-filter"]) $(id).value = "";
       rebuildLibrary();
       await loadRoute(first);
       localForm.reset();

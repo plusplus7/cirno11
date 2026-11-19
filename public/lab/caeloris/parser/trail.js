@@ -14,7 +14,6 @@ export function makeTrail(input) {
     ...metadata,
     type,
     recorded: type === "Activity",
-    category: input.category ?? "",
     revision: 0,
     origin: { ...origin, format, sourceFile: input.filename },
     rawSegments: segments,
