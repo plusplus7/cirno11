@@ -2,7 +2,7 @@ import { data } from '../siteData';
 
 import { PageHeader } from '../components/PageHeader';
 
-export function About() {
+export default function About() {
   const about = data.about;
 
   return (
