@@ -6,13 +6,13 @@ import type { Navigate } from './public/navigation';
 import { Home } from './public/pages/Home';
 import { BlogList } from './public/pages/BlogList';
 import { BlogDetail } from './public/pages/BlogDetail';
-import { About } from './public/pages/About';
 import { NotFound } from './public/pages/NotFound';
 import { Guestbook } from './guestbook/GuestbookEntry';
 import { updateDocumentMetadata } from './public/documentMetadata';
 import { data } from './public/siteData';
 import { decodePublicPathSegment, normalizePublicPath } from './publicRouting';
 
+const About = lazy(() => import('./public/pages/About'));
 const Lab = lazy(() =>
   import('./public/pages/Lab').catch(() => ({
     default: () => (
@@ -109,7 +109,9 @@ export function App() {
             </Suspense>
           )
         ) : path === '/about' ? (
-          <About />
+          <Suspense fallback={<p role="status">正在打开关于页…</p>}>
+            <About />
+          </Suspense>
         ) : path === '/' ? (
           <Home navigate={navigate} />
         ) : (
