@@ -72,7 +72,12 @@ describe('lossless public snapshot preview', () => {
           article: saved,
         },
       );
-      expect(canonical).toContain(html);
+      expect(canonical).toContain(
+        html.replace(
+          '<img src="/media/second.webp"',
+          '<img fetchpriority="low" src="/media/second.webp"',
+        ),
+      );
       expect(canonical.match(/<img\b/g)).toHaveLength(2);
       await expect(snapshot.stagePublicSnapshot(source, source)).rejects.toThrow(/overlap/);
       await expect(

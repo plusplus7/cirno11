@@ -11,6 +11,7 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
   const bodyMarkup = useMemo(() => ({ __html: post.html }), [post.html]);
   const bodyRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogCloseRef = useRef<HTMLButtonElement>(null);
   const imageTriggerRef = useRef<HTMLImageElement | undefined>(undefined);
   const [activeId, setActiveId] = useState(post.headings[0]?.id ?? '');
   const [progress, setProgress] = useState(0);
@@ -115,7 +116,7 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
     if (!focusedImage) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    dialogRef.current?.focus();
+    dialogCloseRef.current?.focus();
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setFocusedImage(undefined);
       if (event.key === 'Tab') {
@@ -252,6 +253,7 @@ export function ArticleReadingExperience({ post }: { post: PublicArticlePayload 
         >
           <button
             className="image-dialog-close"
+            ref={dialogCloseRef}
             type="button"
             onClick={() => setFocusedImage(undefined)}
           >

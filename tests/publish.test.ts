@@ -209,7 +209,9 @@ describe('publish release verification', () => {
       slug: 'article',
       date: '2026-07-29',
       tags: [],
-      html: '<h2 id="section">Section</h2><p>Body</p>',
+      html:
+        '<h2 id="section">Section</h2><p>Body</p>' +
+        '<img src="/first.jpg" alt="First"><img src="/second.jpg" alt="Second">',
       headings: [{ id: 'section', text: 'Section', level: 2 }],
       wordCount: 2,
       readingMinutes: 1,
@@ -224,6 +226,17 @@ describe('publish release verification', () => {
       `<article data-prerendered-article data-article-slug="article">${payload.html}</article>`,
     );
     await expect(verifyRelease(dir)).resolves.toBeUndefined();
+    const optimizedBody = payload.html.replace(
+      '<img src="/second.jpg"',
+      '<img fetchpriority="low" src="/second.jpg"',
+    );
+    const prerendered = (body: string) =>
+      `<article data-prerendered-article data-article-slug="article">${body}</article>`;
+    const route = path.join(dir, 'blog', 'article', 'index.html');
+    await fs.writeFile(route, prerendered(optimizedBody));
+    await expect(verifyRelease(dir)).resolves.toBeUndefined();
+    await fs.writeFile(route, prerendered(optimizedBody.replace('/second.jpg', '/wrong.jpg')));
+    await expect(verifyRelease(dir)).rejects.toThrow('pre-rendered');
     await fs.writeFile(
       path.join(dir, 'blog', 'article', 'index.html'),
       '<article>Body only</article>',

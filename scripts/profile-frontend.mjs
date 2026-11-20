@@ -74,7 +74,7 @@ const scenarios = [
     selector: 'article.article',
   })),
   { name: 'photos', route: '/photos', selector: '.photo-grid' },
-  { name: 'lab', route: '/lab', selector: '.tool-grid' },
+  { name: 'lab', route: '/lab', selector: '.lab-experiments, .tool-grid' },
   ...(lab
     ? [
         {
@@ -223,7 +223,19 @@ async function ready(page, scenario, mobile) {
     if (mobile)
       await page.getByRole('button', { name: '关闭提示，继续体验', exact: true }).waitFor();
     else await page.waitForFunction(() => window.__loading.allRoom !== null);
-  } else await page.locator(scenario.selector).first().waitFor({ state: 'visible' });
+  } else {
+    // Locator retries back off to 500 ms, which quantizes fast warm-route measurements.
+    await page.waitForFunction(
+      (selector) => {
+        const element = document.querySelector(selector);
+        if (!element || getComputedStyle(element).visibility !== 'visible') return false;
+        const { width, height } = element.getBoundingClientRect();
+        return width > 0 && height > 0;
+      },
+      scenario.selector,
+      { polling: 'raf' },
+    );
+  }
   if (scenario.auth) {
     await page.waitForFunction(
       ({ photos, count }) =>
@@ -245,7 +257,12 @@ async function ready(page, scenario, mobile) {
     scenario.name === 'photos'
       ? [{ selector: '.photo-card img', count: manifest.photos.length }]
       : scenario.name === 'lab'
-        ? [{ selector: '.tool-card img', count: manifest.labTools.filter((t) => t.enabled).length }]
+        ? [
+            {
+              selector: '.lab-experiment img, .tool-card img',
+              count: manifest.labTools.filter((t) => t.enabled).length,
+            },
+          ]
         : scenario.name === 'lab-page'
           ? [{ selector: '.lab-detail-image', count: 1 }]
           : scenario.name === 'radio'
@@ -538,18 +555,32 @@ async function capture(ctx, page, scenario, profileName, attempt, warm = false) 
             require([...document.querySelectorAll('.photo-card img')].every((image) =>
               verifyImage(image, false),
             ), 'expected gallery image hidden');
-            const actual = [...document.querySelectorAll('.photo-card img')].map((image) => [
-              image.alt,
-              image.getAttribute('src'),
-            ]);
-            const expected = [...model.photos]
+            const currentGallery = Boolean(document.querySelector('.photo-card-caption'));
+            const actual = [...document.querySelectorAll('.photo-card img')].map((image) => {
+              const card = image.closest('.photo-card');
+              return currentGallery
+                ? [
+                    card.querySelector('a').id,
+                    card.querySelector('strong').textContent,
+                    image.getAttribute('src'),
+                  ]
+                : [image.alt, image.getAttribute('src')];
+            });
+            const expected = model.photos
+              .filter((photo) => photo.published)
               .sort((a, b) => b.date.localeCompare(a.date))
-              .map((photo) => [photo.title, photo.thumbnailUrl || photo.imageUrl]);
-            require(JSON.stringify(actual) ===
-              JSON.stringify(expected), 'photo identities/sources differ');
+              .map((photo) =>
+                currentGallery
+                  ? [`photo-${photo.id}`, photo.title, photo.thumbnailUrl || photo.imageUrl]
+                  : [photo.title, photo.thumbnailUrl || photo.imageUrl],
+              );
+            require(currentGallery
+              ? JSON.stringify(actual.sort()) === JSON.stringify(expected.sort())
+              : JSON.stringify(actual) ===
+                  JSON.stringify(expected), 'photo identities/sources differ');
           }
           if (name === 'lab') {
-            const actual = links('.tool-card');
+            const actual = links('.lab-experiment, .tool-card');
             const expected = model.labTools
               .filter((tool) => tool.enabled)
               .map((tool) =>

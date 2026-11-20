@@ -83,9 +83,35 @@ server {
     add_header Cache-Control "no-cache" always;
     add_header Strict-Transport-Security "max-age=86400" always;
   }
+  location ^~ /blog/ {
+    # Article routes have generated documents. Keep the 404 status on a miss.
+    try_files $uri $uri/ $uri/index.html =404;
+    error_page 404 /404.html;
+    expires off;
+    add_header Cache-Control "no-cache" always;
+    add_header Strict-Transport-Security "max-age=86400" always;
+  }
+  location ~ ^/plusplus7_admin_portal/?$ {
+    try_files /index.html =404;
+    expires off;
+    add_header Cache-Control "no-cache" always;
+    add_header Strict-Transport-Security "max-age=86400" always;
+  }
+  location = /.public-route-documents {
+    return 404;
+  }
   location / {
-    # Generated route documents, then SPA fallback. Stable documents revalidate.
-    try_files $uri $uri/ $uri/index.html /index.html;
+    try_files $uri $uri/ $uri/index.html @missing_public_route;
+    expires off;
+    add_header Cache-Control "no-cache" always;
+    add_header Strict-Transport-Security "max-age=86400" always;
+  }
+  location @missing_public_route {
+    # Releases from before Lab route generation still need the SPA shell.
+    open_file_cache off;
+    if (-f $document_root/.public-route-documents) { return 404; }
+    error_page 404 /404.html;
+    try_files /index.html =404;
     expires off;
     add_header Cache-Control "no-cache" always;
     add_header Strict-Transport-Security "max-age=86400" always;

@@ -64,7 +64,7 @@ SRE agent 不负责：
 
 3. Verify
    - 访问 `/`、`/blog`、`/photos`、`/lab`。
-   - 确认 `/plusplus7_admin_portal` 由 SPA fallback 返回。
+   - 确认后台入口（含尾斜杠）返回 SPA shell，已发布的 Markdown 杂物间详情可以直接访问，未匹配的公开页面返回带恢复导航的 HTTP 404。
    - 确认 `/api/session` 由 nginx 代理到 Express，并返回 JSON。
    - 确认 `/media/` 能访问生产媒体文件。
    - 确认 unpublished drafts 未出现在公开页面。
@@ -96,19 +96,10 @@ SRE agent 不负责：
 - 如果 `root /home/admin/cirno11/current`，线上可能返回 500，即使 `current/index.html` 存在。
 - 默认使用 `/var/www/cirno11/current`，目录权限保持可读可进入：目录 `755`，文件 `644`。
 
-### nginx 配置必须有 SPA fallback
+### nginx 的页面直达与回滚
 
-- 只配置 `root` 会导致 `/blog`、`/photos`、`/lab`、`/plusplus7_admin_portal` 直达请求 404。
-- 主站 server block 必须包含：
-
-```nginx
-root /var/www/cirno11/current;
-index index.html;
-
-location / {
-  try_files $uri $uri/ /index.html;
-}
-```
+- 公开页面优先从当前发布版本读取静态文档。后台入口的两个斜杠形式由显式路由提供 SPA shell。
+- 对已生成完整路由文档的版本，未匹配的页面使用 `404.html` 并保留 HTTP 404。旧版缺少 Markdown 杂物间详情文档，通过兼容回退保持这些页面可打开。应用配置时对照 [nginx 示例](../docs/nginx.conf.example)，在目标 nginx 版本测试新旧发布目录。
 
 ### `/api/` 要验证到具体接口
 

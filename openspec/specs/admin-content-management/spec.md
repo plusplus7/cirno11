@@ -72,11 +72,23 @@ The admin UI SHALL provide a plain text Markdown editor with preview.
 - **THEN** the system provides a text editing area for Markdown and a way to view rendered preview
 
 ### Requirement: Photography CRUD
-The system SHALL allow the owner to create, read, update, and delete photography entries and associated image files. Photo upload SHALL accept multipart file uploads, preserve the original image file, and generate a separate compressed thumbnail with both media references recorded in saved photo metadata.
+The system SHALL allow the owner to create, read, update, and delete photography entries using either a multipart image upload or a validated Azure Blob SAS original. Multipart photo upload SHALL preserve the local original file, generate a separate compressed thumbnail, and record both media references. An Azure-backed entry SHALL preserve the remote original URL, store only a derived local thumbnail, and retain a stable photo identity when its SAS is rotated.
 
 #### Scenario: Owner uploads photo
 - **WHEN** the owner creates a photography entry with an image file, shooting date, and location
 - **THEN** the system accepts the image as a multipart file upload, stores the original image file, generates a separate compressed thumbnail file, and records the metadata
+
+#### Scenario: Owner adds Azure-hosted photo
+- **WHEN** the owner creates a photography entry with a valid Azure Blob SAS URL, shooting date, and location
+- **THEN** the system reads the Azure original, stores an 800px WebP thumbnail without storing the original on the VPS, and records the Azure original and local thumbnail references
+
+#### Scenario: Owner rotates SAS for the same blob
+- **WHEN** the owner replaces only the SAS query for an existing Azure-backed photo and its local thumbnail exists
+- **THEN** the system preserves the photo ID and unrelated metadata, saves the new signed URL, and reuses the existing thumbnail
+
+#### Scenario: Owner replaces the Azure source blob
+- **WHEN** the owner changes the Azure account, container, or blob pathname for an existing photo
+- **THEN** the system preserves the photo ID and regenerates its local thumbnail from the replacement original before saving the source change
 
 #### Scenario: Owner updates photo metadata
 - **WHEN** the owner edits a photography entry
@@ -185,11 +197,19 @@ The admin UI SHALL make existing posts and destructive actions visually distingu
 - **THEN** the system restores the post library at the far right of the post workspace
 
 ### Requirement: Photo and lab management presentation
-The admin UI SHALL make photo upload, photo metadata management, and lab metadata management easier to distinguish from the blog editor. Photo and lab metadata SHALL be manageable through structured list controls for routine add, edit, and delete operations instead of requiring raw JSON editing. The profile-content JSON editor SHALL provide parsing validation, formatting controls, and a save action; these controls SHALL NOT replace structured photo or lab management.
+The admin UI SHALL distinguish photo and Lab management from the blog editor. Routine photo and Lab changes, including SAS rotation, SHALL use structured controls. The separate profile JSON editor SHALL support parsing validation, formatting and saving.
 
 #### Scenario: Owner manages photos
 - **WHEN** the owner views the photo manager
-- **THEN** the system displays upload fields, upload action, and a structured photo list with thumbnails, titles, and delete controls
+- **THEN** the system displays a choice between local upload and Azure SAS source fields together with a structured photo list containing thumbnails, titles, source status, and delete controls
+
+#### Scenario: Owner views Azure photo status
+- **WHEN** an Azure-backed photo appears in the structured photo list
+- **THEN** the system identifies it as Azure-hosted, displays its SAS expiry without displaying the signature, and warns when expiry is within 30 days
+
+#### Scenario: Owner edits Azure photo source
+- **WHEN** the owner chooses to update an existing Azure-backed photo
+- **THEN** the system provides a structured control to replace or rotate the SAS URL without requiring the photo to be deleted and recreated
 
 #### Scenario: Owner deletes photo metadata
 - **WHEN** the owner deletes a photo from the structured photo list
@@ -248,3 +268,121 @@ The system SHALL allow the owner to create, read, update, and delete friend-link
 #### Scenario: Invalid friend-link metadata is rejected
 - **WHEN** an authenticated admin request submits friend-link metadata that is not an array of valid friend-link items
 - **THEN** the system MUST reject the request without replacing stored friend-link metadata
+
+### Requirement: Owner session revocation
+
+服务端 SHALL 在站主退出时撤销当前会话，并继续执行既有的会话有效期及写入 CSRF 校验。旧格式会话 SHALL 在切换后失效。
+
+#### Scenario: Logout invalidates the session
+- **WHEN** 站主成功退出
+- **THEN** 浏览器 Cookie 被清除，服务端也拒绝已撤销的会话
+
+#### Scenario: Owner signs in after the session format changes
+- **WHEN** 客户端带着旧格式会话访问后台
+- **THEN** 客户端进入原有登录流程，站主能正常重新登录
+
+### Requirement: Photo decoding accepts only supported raster formats
+
+服务端 SHALL 按实际文件内容限制上传和外部图片解码，拒绝 SVG 和其他不受支持的格式。接受的本地照片 SHALL 保留原图和生成的缩略图，公开原图 SHALL 使用与文件内容一致的扩展名和媒体类型。
+
+#### Scenario: Photo uses a supported raster format
+- **WHEN** 站主上传符合大小和像素限制的受支持照片
+- **THEN** 服务保留原图并生成可用缩略图
+
+#### Scenario: Photo format is unsuitable or metadata disagrees
+- **WHEN** 输入为不受支持的格式，或声明的媒体类型与文件内容不一致
+- **THEN** 服务拒绝该输入，且不留下新的公开媒体文件
+
+### Requirement: Independent content editor loading
+The admin SHALL load the photography, Lab and friend-link collections independently and open each editor after its own successful read.
+
+#### Scenario: Another admin request fails
+- **WHEN** another admin endpoint fails but the collection request succeeds
+- **THEN** the editor displays the loaded records and can edit the collection
+
+#### Scenario: Collection read is pending or fails
+- **WHEN** a collection is still loading or its own request fails
+- **THEN** its edit controls are unavailable
+- **AND** a failed read shows a retry action for that collection
+
+### Requirement: Lab catalog version protection
+The admin API SHALL require saves to match the version of the Lab catalog read by the editor.
+
+#### Scenario: Save uses the current catalog version
+- **WHEN** the owner submits a valid catalog with the token from `Lab-Revision` in `If-Match`
+- **THEN** a successful save returns the saved catalog and its current token in `Lab-Revision`
+- **AND** response compression preserves the catalog token
+
+#### Scenario: Save uses a missing or stale catalog version
+- **WHEN** the save omits the version or its valid version is stale
+- **THEN** the API rejects the save with 428 for a missing version or 412 for a stale version, and preserves the saved catalog
+- **AND** the editor receiving a 412 offers to reload the catalog and keeps the fields of an unsaved new entry
+
+#### Scenario: New Lab entry uses an existing identity
+- **WHEN** the owner tries to add an entry whose generated ID already exists
+- **THEN** the editor retains the draft, reports the collision and leaves the existing entry intact
+
+### Requirement: Azure photo SAS safety
+The system MUST accept an Azure-hosted photography original only when its source is an HTTPS Azure Blob URL with a blob-scoped, read-only, HTTPS-only SAS, a non-empty signature, and a future expiry. The system MUST NOT include the complete SAS URL or signature in application errors or publish logs.
+
+#### Scenario: Owner submits a safe Azure Blob SAS
+- **WHEN** the owner submits a standard Azure Blob URL with `sr=b`, `sp=r`, `spr=https`, a signature, and a future expiry
+- **THEN** the system accepts the URL as an Azure photography source and preserves the signed URL for public original-image rendering
+
+#### Scenario: Owner submits an unsafe Azure Blob SAS
+- **WHEN** the owner submits an expired token, an account- or container-scoped token, a non-HTTPS URL, or a token with permissions beyond blob read
+- **THEN** the system rejects the photography source with field-level validation feedback and does not save the photo metadata
+
+#### Scenario: Azure source processing fails
+- **WHEN** validation, remote reading, or thumbnail generation for an Azure photo fails
+- **THEN** the system reports a stable error code and redacted blob context without logging the signature or complete query string
+
+### Requirement: Complete post metadata editing
+The admin post editor SHALL allow the owner to edit summary and cover metadata in addition to title, slug, date, tags, publication state, and Markdown body.
+
+#### Scenario: Owner edits discovery metadata
+- **WHEN** the owner saves a valid summary or cover reference
+- **THEN** the stored post and next public build contain the updated values
+
+### Requirement: Structured content validation feedback
+The admin API and UI SHALL validate managed content with shared runtime rules and SHALL identify invalid fields without falsely reporting a save.
+
+#### Scenario: Owner enters an invalid post date or slug
+- **WHEN** the owner attempts to save the post
+- **THEN** the system rejects the save, preserves the editor values, and identifies the invalid field
+
+#### Scenario: Owner creates a duplicate post identity
+- **WHEN** the requested slug conflicts with another stored post
+- **THEN** the system rejects the save without overwriting either post
+
+### Requirement: Safe post identity update
+The admin editor SHALL preserve the original identity of a loaded post and SHALL use an update operation when its slug or date changes.
+
+#### Scenario: Owner renames a post
+- **WHEN** the owner successfully changes the slug or date of an existing post
+- **THEN** the store contains the new post identity and no stale old-path copy remains
+
+### Requirement: Unsaved edit protection
+The admin workspace SHALL warn the owner before discarding a draft that differs from the last loaded or saved value.
+
+#### Scenario: Owner navigates away with unsaved changes
+- **WHEN** the owner changes tabs, loads another post, logs out, or leaves the page
+- **THEN** the system requires confirmation before discarding those changes
+
+### Requirement: Actionable operation failures
+The admin workspace SHALL display visible, operation-specific errors for content loading, saving, deletion, authentication, publication, and rollback failures.
+
+#### Scenario: Content save fails
+- **WHEN** the store rejects or cannot complete a save
+- **THEN** the UI retains the unsaved values and displays the server-provided actionable error
+
+### Requirement: Publish progress and release management
+The admin workspace SHALL poll pending publication, display bounded build logs and recent verified releases, and allow rollback to an eligible release.
+
+#### Scenario: Pending publish finishes
+- **WHEN** a publish started by the owner succeeds or fails
+- **THEN** the UI updates to the terminal status without requiring a page reload
+
+#### Scenario: Owner selects rollback
+- **WHEN** the owner confirms rollback to an eligible verified release
+- **THEN** the UI reports the rollback result and identifies the newly active release

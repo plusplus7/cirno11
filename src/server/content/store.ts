@@ -9,7 +9,7 @@ export interface ContentStore {
   listPhotos(): Promise<PhotoEntry[]>;
   savePhotos(photos: PhotoEntry[]): Promise<PhotoEntry[]>;
   listLabTools(): Promise<LabTool[]>;
-  saveLabTools(tools: LabTool[]): Promise<LabTool[]>;
+  saveLabTools(tools: LabTool[], expectedRevision?: string): Promise<LabTool[]>;
   listFriendLinks(): Promise<FriendLink[]>;
   saveFriendLinks(links: FriendLink[]): Promise<FriendLink[]>;
   getAbout(): Promise<AboutContent>;

@@ -24,7 +24,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function requestWithHeaders<T>(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -43,7 +43,25 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(result.error.code, result.error.message, result.error.fields);
   }
 
-  return result.data;
+  return { data: result.data, headers: response.headers };
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await requestWithHeaders<T>(path, init)).data;
+}
+
+export interface LabCatalog {
+  tools: LabTool[];
+  revision: string;
+}
+
+async function requestLab(init: RequestInit): Promise<LabCatalog> {
+  const { data, headers } = await requestWithHeaders<LabTool[]>('/lab', init);
+  const revision = headers.get('Lab-Revision');
+  if (!revision || !/^"[a-f0-9]{64}"$/.test(revision)) {
+    throw new ApiError('LAB_REVISION_REQUIRED', '未收到杂物间目录版本，请重试。');
+  }
+  return { tools: data, revision };
 }
 
 export const api = {
@@ -131,9 +149,9 @@ export const api = {
     }),
   savePhotos: (photos: PhotoEntry[]) =>
     request<PhotoEntry[]>('/photos', { method: 'PUT', body: JSON.stringify(photos) }),
-  lab: () => request<LabTool[]>('/lab'),
-  saveLab: (tools: LabTool[]) =>
-    request<LabTool[]>('/lab', { method: 'PUT', body: JSON.stringify(tools) }),
+  lab: () => requestLab({ cache: 'no-store' }),
+  saveLab: (tools: LabTool[], revision: string) =>
+    requestLab({ method: 'PUT', headers: { 'If-Match': revision }, body: JSON.stringify(tools) }),
   friendLinks: () => request<FriendLink[]>('/friend-links'),
   saveFriendLinks: (links: FriendLink[]) =>
     request<FriendLink[]>('/friend-links', { method: 'PUT', body: JSON.stringify(links) }),

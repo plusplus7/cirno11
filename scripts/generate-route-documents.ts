@@ -24,6 +24,23 @@ const publicRoutes: Array<[string, string, string]> = [
 ];
 
 for (const [route, title, description] of publicRoutes) await writeRoute(route, title, description);
+for (const tool of manifest.labTools) {
+  if (!tool.enabled || tool.kind !== 'page') continue;
+  const { id } = tool;
+  if (!id || id === '.' || id === '..' || /[/\\\p{Cc}]/u.test(id))
+    throw new Error(`Invalid Lab page id: ${JSON.stringify(id)}`);
+  const diskRoute = `lab/${id}`;
+  // Create the directory exclusively so a page cannot replace a built-in Lab route.
+  await fs.mkdir(path.join(dist, diskRoute));
+  await writeRoute(
+    `lab/${encodeURIComponent(id)}`,
+    `${tool.name} | +7`,
+    tool.description,
+    undefined,
+    undefined,
+    diskRoute,
+  );
+}
 for (const post of manifest.posts) {
   const payload = JSON.parse(
     await fs.readFile(
@@ -47,6 +64,7 @@ const notFound = injectRouteDocument(shell, {
   route: '/404',
 });
 await fs.writeFile(path.join(dist, '404.html'), notFound, 'utf8');
+await fs.writeFile(path.join(dist, '.public-route-documents'), '', 'utf8');
 
 async function writeRoute(
   route: string,
@@ -54,8 +72,9 @@ async function writeRoute(
   description: string,
   post?: PublicPostSummary,
   article?: PublicArticlePayload,
+  diskRoute = route,
 ) {
-  const output = route ? path.join(dist, route, 'index.html') : path.join(dist, 'index.html');
+  const output = path.join(dist, diskRoute, 'index.html');
   await fs.mkdir(path.dirname(output), { recursive: true });
   await fs.writeFile(
     output,

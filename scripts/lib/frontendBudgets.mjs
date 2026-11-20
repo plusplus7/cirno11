@@ -60,14 +60,21 @@ export async function buildInventory(stats, read, html = {}) {
   return { schema: 1, entries, async: await sum(asyncFiles) };
 }
 
-export function compareInventories(baseline, candidate) {
+const asyncCaps = { js: { raw: 550000, gzip: 150000 }, css: { raw: 60000, gzip: 16000 } };
+
+export function compareInventories(baseline, candidate, { current = false } = {}) {
   const violations = [];
   const compare = (name, b, c) => {
     for (const type of ['js', 'css'])
       for (const encoding of ['raw', 'gzip']) {
         const before = b?.[type]?.[encoding],
           after = c?.[type]?.[encoding];
-        if (!Number.isFinite(before) || !Number.isFinite(after) || after < 0 || after > before)
+        const allowance = current ? (encoding === 'raw' ? 2048 : 1024) : 0;
+        const limit = Math.min(
+          before + allowance,
+          current && name === 'async' ? asyncCaps[type][encoding] : Infinity,
+        );
+        if (!Number.isFinite(before) || !Number.isFinite(after) || after < 0 || after > limit)
           violations.push({ name, type, encoding, before, after });
       }
   };
@@ -101,7 +108,7 @@ export const requiredTimings = (name, profile) => [
   ...(/article$/.test(name) ? ['readable', 'enhanced'] : []),
   ...(name.startsWith('carriage-') && profile === 'desktop' ? ['firstFrame', 'fullRoom'] : []),
 ];
-export function compareSamples(baseline, candidate, scenarios) {
+export function compareSamples(baseline, candidate, scenarios, { current = false } = {}) {
   const violations = [],
     comparisons = [];
   let needsRepeat = false;
@@ -157,21 +164,38 @@ export function compareSamples(baseline, candidate, scenarios) {
       }
       const before = median(b.map((row) => row.timings[key])),
         after = median(c.map((row) => row.timings[key]));
-      const tailWorse = (round) =>
-        Math.max(...c.filter((row) => row.round === round).map((row) => row.timings[key])) >
-        Math.max(...b.filter((row) => row.round === round).map((row) => row.timings[key]));
+      const tailWorse = (round) => {
+        const beforeMax = Math.max(
+          ...b.filter((row) => row.round === round).map((row) => row.timings[key]),
+        );
+        const afterMax = Math.max(
+          ...c.filter((row) => row.round === round).map((row) => row.timings[key]),
+        );
+        return afterMax > beforeMax + (current ? Math.max(100, beforeMax * 0.1) : 0);
+      };
+      const medianWorse = after > before + (current ? Math.max(50, before * 0.05) : 0);
       comparisons.push({ scenario, key, before, after });
-      if (after > before) violations.push({ scenario, key, reason: 'median regression' });
+      if (medianWorse) violations.push({ scenario, key, reason: 'median regression' });
       if (tailWorse(0) && rounds.length === 1) needsRepeat = true;
       if (rounds.length === 3 && tailWorse(1) && tailWorse(2))
         violations.push({ scenario, key, reason: 'repeatable tail regression' });
-      if (after > before && rounds.length === 1) needsRepeat = true;
+      if (medianWorse && rounds.length === 1) needsRepeat = true;
+      const readinessCap =
+        cache === 'warm'
+          ? 1500
+          : name === 'covered-article'
+            ? 4000
+            : name === 'home' && profile === 'mobile'
+              ? 3500
+              : 3000;
+      if (current && after > readinessCap)
+        violations.push({ scenario, key, reason: 'absolute readiness budget' });
     }
     // Readiness timestamps sample partial progress; only completed bodies establish transfer growth.
     for (const key of ['settledBytes']) {
       for (const row of c) {
         const before = b.find((r) => r.round === row.round && r.attempt === row.attempt);
-        if (!before || row[key] > before[key])
+        if (!before || row[key] > before[key] + (current ? 1024 : 0))
           violations.push({
             scenario,
             key,
@@ -198,7 +222,8 @@ export function compareSamples(baseline, candidate, scenarios) {
     }
     const clsWorse = (round) =>
       Math.max(...c.filter((row) => row.round === round).map((row) => row.cls)) >
-      Math.max(...b.filter((row) => row.round === round).map((row) => row.cls));
+      Math.max(...b.filter((row) => row.round === round).map((row) => row.cls)) +
+        (current ? 0.01 : 0);
     if (
       (name === 'home' || name.startsWith('carriage-')) &&
       Math.max(...c.map((row) => row.cls)) > 0.1

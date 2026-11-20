@@ -38,8 +38,11 @@ export function BlogList({ navigate }: { navigate: (path: string) => void }) {
   const [searchIndex, setSearchIndex] = useState<SearchIndex>();
   const [searchError, setSearchError] = useState(false);
   const tags = useMemo(
-    () => Object.entries(getTagCounts(data.posts)).sort(([a], [b]) => a.localeCompare(b)),
-    [],
+    () =>
+      filtersOpen
+        ? Object.entries(getTagCounts(data.posts)).sort(([a], [b]) => a.localeCompare(b))
+        : [],
+    [filtersOpen],
   );
   useEffect(() => {
     if (!query || searchIndex || searchError) return;

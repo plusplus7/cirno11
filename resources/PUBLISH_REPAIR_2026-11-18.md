@@ -1,6 +1,6 @@
 # 2026-11-18 发布保留清理修复：操作员脚本
 
-状态：站主已手动 sudo 执行 apply，并返回 `apply-complete`。2026-11-18 14:19:46（+08:00）只读复核通过：已审阅源码生效、705个静态树条目符合预期所有者且字节/模式不变，API与公开文章健康。没有触发发布或更改 current/账本；下一次真实后台发布验收仍待站主完成。诊断见 [PUBLISH_DIAGNOSIS_2026-11-18.md](PUBLISH_DIAGNOSIS_2026-11-18.md)。
+状态：站主已手动 sudo 执行 apply，并返回 `apply-complete`。2026-11-18 14:19:46（+08:00）只读复核通过：已审阅源码生效、705个静态树条目符合预期所有者且字节/模式不变，API与公开文章健康。11 月 20 日真实后台发布 `20261120-063126` 验收通过，先记录发布成功，随后按保留策略清理 13 个旧版本。 [诊断记录](PUBLISH_DIAGNOSIS_2026-11-18.md) · [真实发布验收](DEPLOY_2026-11-20_OWNER_PUBLISH.md)
 
 ## 范围
 
@@ -46,7 +46,7 @@ sudo python3 /var/lib/cirno11-publish-repair/20261118-publish-retention-repair/r
 
 回滚恢复旧后台源码及原所有者，仍不改页面/账本。若回滚中途出现瞬时错误，脚本尝试恢复完整“已应用”状态并保留可重试 receipt。后续已发布/清理或文件发生漂移时，回滚拒绝，不能强行复用旧包。
 
-站主执行后的只读验证已经通过：API健康、源码哈希、705项所有者/字节/模式，以及 current/账本不变。随后仍需站主正常发布一次，确认后台 succeeded、旧目录保留清理正常或产生独立 WARNING；**这项真实发布验收待完成**。
+站主执行后的只读验证已经通过：API健康、源码哈希、705项所有者/字节/模式，以及 current/账本不变。11 月 20 日真实发布确认后台记录 `succeeded`，旧目录清理成功。 [验收记录](DEPLOY_2026-11-20_OWNER_PUBLISH.md)
 
 ## 已完成的准备验证
 
@@ -66,7 +66,7 @@ sudo python3 /var/lib/cirno11-publish-repair/20261118-publish-retention-repair/r
 | `snapshot.json` | `1c180c6e3fb24135ec1c91024f4cd9d90a6cd4203512199f05717f748b3653bb` |
 | `publishService.ts` | `4499cd6f75286dc812d3534113c24d7e3bad7e7a058d420cfe7a78f72ce04fda` |
 
-最终只读证据：`output/deploy/20261118-publish-retention-repair/final-remote-check.json`。该文件保留执行前检查。生产 apply 随后由站主执行，执行后检查见下；真实发布验收仍待完成。
+最终只读证据：`output/deploy/20261118-publish-retention-repair/final-remote-check.json`。该文件保留执行前检查。生产 apply 随后由站主执行，执行后检查见下。
 
 
 ## 站主执行后的只读复核

@@ -28,15 +28,22 @@ export function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: 
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    setPost(undefined);
     setFailed(false);
     if (!summary) return;
+    let active = true;
     void loadArticlePayload(slug)
       .then((payload) => {
+        if (!active) return;
+        if (payload.slug !== slug) throw new Error('Article payload does not match the route');
         setPost(payload);
         updateDocumentMetadata(`/blog/${slug}`, payload);
       })
-      .catch(() => setFailed(true));
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [slug, summary, attempt]);
   const prerendered =
     typeof document === 'undefined'
@@ -44,9 +51,8 @@ export function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: 
       : document.querySelector<HTMLElement>('[data-prerendered-article]');
   const hasMatchingPrerender = prerendered?.dataset.articleSlug === slug;
   useLayoutEffect(() => {
-    const fallback = document.querySelector<HTMLElement>('[data-prerendered-article]');
-    if (post || (fallback && fallback.dataset.articleSlug !== slug)) fallback?.remove();
-  }, [post, slug]);
+    if (post) document.querySelector('[data-prerendered-article]')?.remove();
+  }, [post]);
   if (!summary) {
     return (
       <section className="page">
@@ -95,9 +101,7 @@ export function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: 
         <TagList tags={post.tags} />
         <ArticleCover cover={post.cover} coverImage={post.coverImage} title={post.title} priority />
       </header>
-      <Suspense
-        fallback={<div className="article-body" dangerouslySetInnerHTML={{ __html: post.html }} />}
-      >
+      <Suspense fallback={<ArticleBody post={post} />}>
         <ArticleReadingExperience post={post} />
       </Suspense>
       <Suspense fallback={<p role="status">正在读取留言区…</p>}>
@@ -134,8 +138,12 @@ export function BlogDetail({ slug, navigate }: { slug: string; navigate: (path: 
   );
 }
 
-export const ArticleReadingExperience = lazy(() =>
-  import('../../ArticleReadingExperience').then((module) => ({
-    default: module.ArticleReadingExperience,
-  })),
+function ArticleBody({ post }: { post: PublicArticlePayload }) {
+  return <div className="article-body" dangerouslySetInnerHTML={{ __html: post.html }} />;
+}
+
+const ArticleReadingExperience = lazy(() =>
+  import('../../ArticleReadingExperience')
+    .then((module) => ({ default: module.ArticleReadingExperience }))
+    .catch(() => ({ default: ArticleBody })),
 );

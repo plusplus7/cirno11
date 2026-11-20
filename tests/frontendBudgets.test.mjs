@@ -166,3 +166,45 @@ it('retains the original absolute CLS scope while checking article CLS regressio
   const home = samples().map((row) => ({ ...row, cls: 1 }));
   expect(compareSamples(home, home, ['home/desktop/cold']).pass).toBe(false);
 });
+
+it('applies bounded current-version ranges while retaining strict historical comparisons', async () => {
+  const b = await inventory();
+  const c = structuredClone(b);
+  c.async.js.gzip += 512;
+  expect(compareInventories(b, c).pass).toBe(false);
+  expect(compareInventories(b, c, { current: true }).pass).toBe(true);
+  b.async.js.gzip = 150000;
+  c.async.js.gzip = 150001;
+  expect(compareInventories(b, c, { current: true }).pass).toBe(false);
+  const before = samples();
+  const after = samples();
+  after.forEach((row) => {
+    row.timings.lcp += 45;
+    row.settledBytes += 1024;
+  });
+  expect(compareSamples(before, after, ['home/desktop/cold'], { current: true }).pass).toBe(true);
+  after[0].settledBytes++;
+  expect(compareSamples(before, after, ['home/desktop/cold'], { current: true }).pass).toBe(false);
+});
+
+it('requires repeats for an out-of-range current-build tail and still checks absolute readiness', () => {
+  const before = samples();
+  const after = samples();
+  after[4].timings.lcp = 215;
+  expect(compareSamples(before, after, ['home/desktop/cold'], { current: true })).toMatchObject({
+    pass: false,
+    needsRepeat: true,
+  });
+  const slow = samples().map((row) => ({
+    ...row,
+    scenario: 'archive/mobile/warm',
+    timings: { ready: 1501 },
+  }));
+  expect(
+    compareSamples(slow, slow, ['archive/mobile/warm'], { current: true }).violations,
+  ).toContainEqual({
+    scenario: 'archive/mobile/warm',
+    key: 'ready',
+    reason: 'absolute readiness budget',
+  });
+});

@@ -1,10 +1,12 @@
 import fs from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { defaultAboutContent } from '../../shared/defaultContent';
 import type { AboutContent, BlogPost, FriendLink, LabTool, PhotoEntry } from '../../shared/types';
 import { normalizeLabTools } from '../../shared/types';
 import { comparePostsByDateDesc, parsePostMarkdown, serializePostMarkdown } from './markdown';
 import { ContentStoreError, type ContentStore } from './store';
+import { checkLabRevision } from './labRevision';
 import { validateAbout, validateFriendLinks, validateLabTools, validatePhotos, validatePhotosForWrite, validatePost, validatePosts } from '../../shared/validation';
 
 async function readJson<T>(filePath: string, fallback: T): Promise<T> {
@@ -23,6 +25,8 @@ async function writeJson<T>(filePath: string, value: T): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
+
+const labWrites = new Map<string, Promise<LabTool[]>>();
 
 export class FileContentStore implements ContentStore {
   private readonly postsDir: string;
@@ -113,10 +117,27 @@ export class FileContentStore implements ContentStore {
     return validateLabTools(normalized, path.join(this.dataDir, 'lab.json'));
   }
 
-  async saveLabTools(tools: LabTool[]): Promise<LabTool[]> {
+  async saveLabTools(tools: LabTool[], expectedRevision?: string): Promise<LabTool[]> {
     validateLabTools(tools);
-    await writeJson(path.join(this.dataDir, 'lab.json'), tools);
-    return tools;
+    const file = path.resolve(this.dataDir, 'lab.json');
+    const previous = labWrites.get(file);
+    const write = (previous?.catch(() => {}) ?? Promise.resolve()).then(async () => {
+      if (expectedRevision !== undefined) checkLabRevision(await this.listLabTools(), expectedRevision);
+      const temporary = `${file}.${randomUUID()}.tmp`;
+      try {
+        await writeJson(temporary, tools);
+        await fs.rename(temporary, file);
+      } finally {
+        await fs.rm(temporary, { force: true });
+      }
+      return tools;
+    });
+    labWrites.set(file, write);
+    try {
+      return await write;
+    } finally {
+      if (labWrites.get(file) === write) labWrites.delete(file);
+    }
   }
 
   async listFriendLinks(): Promise<FriendLink[]> {

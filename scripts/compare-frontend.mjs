@@ -6,11 +6,14 @@ import {
   frontendScenarioNames,
 } from './lib/frontendBudgets.mjs';
 
+const args = process.argv.slice(2);
+const current = args[0] === '--current-budget';
+if (current) args.shift();
 const [baselineInventory, candidateInventory, baselineDir, candidateDir, output, ...repeatDirs] =
-  process.argv.slice(2);
+  args;
 if (!output || repeatDirs.length % 2)
   throw new Error(
-    'Usage: compare-frontend <baseline-inventory> <candidate-inventory> <baseline-run> <candidate-run> <report> [<baseline-repeat> <candidate-repeat> ...]',
+    'Usage: compare-frontend [--current-budget] <baseline-inventory> <candidate-inventory> <baseline-run> <candidate-run> <report> [<baseline-repeat> <candidate-repeat> ...]',
   );
 const read = async (file) => JSON.parse(await fs.readFile(file, 'utf8'));
 const baselineRuns = [baselineDir, ...repeatDirs.filter((_, i) => i % 2 === 0)],
@@ -63,10 +66,11 @@ const buildPass = environments.every((env, i) => {
   );
 });
 const result = {
+  budget: current ? 'current-version' : 'historical-strict',
   environmentPass,
   buildPass,
-  size: compareInventories(...inventories),
-  loading: compareSamples(baseline, candidate, scenarios),
+  size: compareInventories(...inventories, { current }),
+  loading: compareSamples(baseline, candidate, scenarios, { current }),
 };
 result.pass = result.environmentPass && result.buildPass && result.size.pass && result.loading.pass;
 await fs.mkdir(path.dirname(output), { recursive: true });

@@ -13,7 +13,7 @@ Status: deployed and verified. The owner explicitly requested deployment after l
 
 ## Preflight, build and activation
 
-The existing local acceptance remains in [the refresh implementation evidence](../openspec/changes/refresh-carriage-20261112/implementation-evidence.md): typecheck, 54 test files / 462 tests, complete browser checks and a five-sample controlled absolute-budget run passed. On production, API and guestbook were active before deployment, Node was 22.23.4, available memory was about456MiB and free disk about1.5GiB.
+The existing local acceptance remains in [the refresh implementation evidence](../openspec/changes/archive/2026-11-19-refresh-carriage-20261112/implementation-evidence.md): typecheck, 54 test files / 462 tests, complete browser checks and a five-sample controlled absolute-budget run passed. On production, API and guestbook were active before deployment, Node was 22.23.4, available memory was about456MiB and free disk about1.5GiB.
 
 Actual production command sequence:
 

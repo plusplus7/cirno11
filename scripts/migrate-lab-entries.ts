@@ -1,5 +1,6 @@
 import { loadConfig } from '../src/server/config/env';
 import { createContentStore } from '../src/server/content';
+import { labRevision } from '../src/server/content/labRevision';
 import type { LabTool } from '../src/shared/types';
 
 type InternalTool = Extract<LabTool, { kind: 'internal' }>;
@@ -51,5 +52,6 @@ for (const entry of additions) {
   }
 }
 const next = [...prefix, ...tools, ...suffix];
-if (process.argv.includes('--apply') && additions.length) await store.saveLabTools(next);
+if (process.argv.includes('--apply') && additions.length)
+  await store.saveLabTools(next, labRevision(tools));
 console.log(JSON.stringify(next, null, 2));

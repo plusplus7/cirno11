@@ -6,6 +6,7 @@ import { normalizeLabTools } from '../../shared/types';
 import { validateAbout, validateFriendLinks, validateLabTools, validatePhotos, validatePhotosForWrite, validatePost, validatePosts } from '../../shared/validation';
 import { comparePostsByDateDesc, parsePostMarkdown, serializePostMarkdown } from './markdown';
 import { ContentStoreError, type ContentStore } from './store';
+import { checkLabRevision } from './labRevision';
 
 interface GitHubContentResponse {
   name: string;
@@ -239,14 +240,24 @@ export class GitHubContentStore implements ContentStore {
 
   async listLabTools(): Promise<LabTool[]> {
     const value = await this.readJson<unknown>('data/lab.json', []);
+    return this.validateLabCatalog(value);
+  }
+
+  private validateLabCatalog(value: unknown): LabTool[] {
     const normalized = normalizeLabTools(value);
     if (!normalized) return validateLabTools(value, 'github:data/lab.json');
     return validateLabTools(normalized, 'github:data/lab.json');
   }
 
-  async saveLabTools(tools: LabTool[]): Promise<LabTool[]> {
+  async saveLabTools(tools: LabTool[], expectedRevision?: string): Promise<LabTool[]> {
     validateLabTools(tools);
-    await this.writeJson('data/lab.json', tools, 'Update lab metadata');
+    const filename = 'data/lab.json';
+    const file = await this.getOptionalContent(filename);
+    if (expectedRevision !== undefined) {
+      const current = file ? JSON.parse(Buffer.from(file.content ?? '', 'base64').toString('utf8')) : [];
+      checkLabRevision(this.validateLabCatalog(current), expectedRevision);
+    }
+    await this.putFile(filename, `${JSON.stringify(tools, null, 2)}\n`, 'Update lab metadata', file?.sha);
     return tools;
   }
 
@@ -314,21 +325,28 @@ export class GitHubContentStore implements ContentStore {
   }
 
   private async writeFile(path: string, content: string, message: string, expectedSha?: string): Promise<void> {
-    const existing = await this.getContent(path).catch((error: unknown) => {
+    const existing = await this.getOptionalContent(path);
+    await this.putFile(path, content, message, expectedSha ?? existing?.sha);
+  }
+
+  private async getOptionalContent(path: string): Promise<GitHubContentResponse | undefined> {
+    return this.getContent(path).catch((error: unknown) => {
       if (error instanceof ContentStoreError && error.code === 'GITHUB_NOT_FOUND') {
         return undefined;
       }
 
       throw error;
     });
+  }
 
+  private async putFile(path: string, content: string, message: string, sha: string | undefined): Promise<void> {
     await this.request(`/contents/${path}`, {
       method: 'PUT',
       body: JSON.stringify({
         message,
         content: Buffer.from(content, 'utf8').toString('base64'),
         branch: this.config.githubBranch,
-        sha: expectedSha ?? existing?.sha,
+        sha,
       }),
     });
   }

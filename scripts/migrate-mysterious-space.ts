@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { loadConfig } from '../src/server/config/env';
 import { createContentStore } from '../src/server/content';
+import { labRevision } from '../src/server/content/labRevision';
 import type { LabTool } from '../src/shared/types';
 
 // Dry run by default. Apply once to the configured content source before publishing.
@@ -30,7 +31,7 @@ if (!matches.length) {
       flag: 'wx',
       mode: 0o600,
     });
-    await store.saveLabTools(migrated);
+    await store.saveLabTools(migrated, labRevision(tools));
     console.log('Saved migrated Lab entry; original metadata backed up');
   } else {
     console.log('Dry run only; pass --apply with LAB_MIGRATION_BACKUP to save');

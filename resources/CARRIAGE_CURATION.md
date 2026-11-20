@@ -14,7 +14,7 @@
 
 首轮来源是 2026-11-06 获取并复核的公开快照：36 篇全文、11 张真实摄影。桌面 1 篇转山手记与 1 张佩古措摄影；书架为 Clawclamp、CT Logs、Meltdown/Spectre 三件近作；照片墙直接展示其余 10 张；32 篇旧文分入六组有明确目标列表的下层收藏。完整来源、覆盖和本地验收记录见 `openspec/changes/archive/2026-11-09-add-experimental-train-carriage/implementation-evidence.md` 和 `output/carriage/curation/20261106-first/`。
 
-最新接受版本为 2026-11-12 刷新：当前公开 36 篇文章、12 张摄影；相对首轮新增 2 张新西兰摄影、3 张旧照日期更新、1 张摄影不再公开。桌面摄影为《库克山 日照金山》，其后 10 张按最新日期和稳定 ID 排入错落照片墙，1 张更早作品通过摄影册可查。文章布置与角色/道具构图沿用，已按主人后续授权于当日 11:52 上线 `20261112-carriage-refresh-dirty`，见 [部署记录](DEPLOY_2026-11-12_CARRIAGE_REFRESH.md)。首份 15 照候选因验收期间线上内容变化而被替代，不能作为基线。最新覆盖与五轮验收见 [本轮交付记录](../openspec/changes/refresh-carriage-20261112/implementation-evidence.md)，详细快照、截图及回退副本在 `output/carriage/curation/20261112-refresh-v2/`。
+最新接受版本为 2026-11-12 刷新：当前公开 36 篇文章、12 张摄影；相对首轮新增 2 张新西兰摄影、3 张旧照日期更新、1 张摄影不再公开。桌面摄影为《库克山 日照金山》，其后 10 张按最新日期和稳定 ID 排入错落照片墙，1 张更早作品通过摄影册可查。文章布置与角色/道具构图沿用，已按主人后续授权于当日 11:52 上线 `20261112-carriage-refresh-dirty`，见 [部署记录](DEPLOY_2026-11-12_CARRIAGE_REFRESH.md)。首份 15 照候选因验收期间线上内容变化而被替代，不能作为基线。最新覆盖与五轮验收见 [本轮交付记录](../openspec/changes/archive/2026-11-19-refresh-carriage-20261112/implementation-evidence.md)，详细快照、截图及回退副本在 `output/carriage/curation/20261112-refresh-v2/`。
 
 逐项主题与原文依据保存在 `config/carriage-curation.json`，仅用于本地策展，不进入公开运行时。后续调用更新 manifest、素材和接受的 `config/carriage-inventory.json`，不需要重建四分类交互。文章阅读器、照片大图、照片墙、地图和动画暂停逻辑已经复用。地图地理引用通过后台“旅行地图”管理；有效源由 `CarriageMapStore` 读取（已保存 override 优先，未保存时才使用旧 seed JSON）。
 

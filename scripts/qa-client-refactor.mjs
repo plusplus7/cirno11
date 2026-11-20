@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { createFrontendOrigin } from './lib/frontendOrigin.mjs';
@@ -286,14 +287,52 @@ try {
     if (
       request.method() === 'PUT' &&
       ['/api/photos', '/api/lab', '/api/friend-links'].includes(url.pathname)
-    )
-      return route.fulfill({ json: { ok: true, data: request.postDataJSON() } });
+    ) {
+      const data = request.postDataJSON();
+      const headers =
+        url.pathname === '/api/lab'
+          ? {
+              'Lab-Revision': `"${createHash('sha256').update(JSON.stringify(data)).digest('hex')}"`,
+            }
+          : undefined;
+      return route.fulfill({ headers, json: { ok: true, data } });
+    }
     if (url.pathname === '/api/posts' || url.pathname.startsWith('/api/posts/'))
       return route.fulfill({ json: { ok: true, data: request.postDataJSON() } });
     return route.continue();
   });
-  await page.goto(server.origin + '/plusplus7_admin_portal');
-  await expect(page.locator('.post-editor')).toBeVisible();
+  const metadataUrl = /\/api\/(?:about|publish)$/;
+  let releaseMetadata;
+  const metadataHeld = new Promise((resolve) => {
+    releaseMetadata = resolve;
+  });
+  await page.route(metadataUrl, async (route) => {
+    await metadataHeld;
+    if (new URL(route.request().url()).pathname === '/api/about') {
+      return route.fulfill({
+        status: 503,
+        json: {
+          ok: false,
+          error: { code: 'FIXTURE_UNAVAILABLE', message: 'Fixture about failed' },
+        },
+      });
+    }
+    return route.continue();
+  });
+  try {
+    await Promise.all([
+      page.waitForRequest('**/api/about'),
+      page.waitForRequest('**/api/publish'),
+      page.goto(server.origin + '/plusplus7_admin_portal'),
+    ]);
+    await expect(page.locator('.post-editor')).toBeVisible();
+    await expect(page.locator('.load-post').first()).toContainText('Frozen owner draft');
+  } finally {
+    releaseMetadata();
+  }
+  await expect(page.locator('.admin-operation-error')).toContainText('Fixture about failed');
+  await expect(page.locator('.load-post').first()).toContainText('Frozen owner draft');
+  await page.unroute(metadataUrl);
   const title = page.locator('.post-editor').getByLabel('标题', { exact: true });
   await title.fill('Refactor retained draft');
   const body = page.locator('.post-editor .markdown-input');

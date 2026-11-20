@@ -4,9 +4,10 @@ import { CarriageMapStore, CarriageMapError } from '../content/carriageMapStore'
 import multer from 'multer';
 import type { AppConfig } from '../config/env';
 import { clearSessionCookie, createSessionToken, csrfTokenFor, hasOwnerSession, ownerSessionToken, requireOwner, requireOwnerMutation, revokeSessionToken, setSessionCookie } from '../auth/session';
-import type { ContentStore } from '../content/store';
+import { ContentStoreError, type ContentStore } from '../content/store';
+import { labRevision } from '../content/labRevision';
 import { renderMarkdown } from '../content/markdown';
-import type { AboutContent, FriendLink, PhotoEntry } from '../../shared/types';
+import type { AboutContent, FriendLink, LabTool, PhotoEntry } from '../../shared/types';
 import { isFriendLinkArray, normalizeLabTools } from '../../shared/types';
 import { InvalidPhotoFormatError } from '../media/photoThumbnail';
 import type { MediaStorage } from '../media/mediaStorage';
@@ -92,6 +93,12 @@ export async function prepareAzurePhotoReference(
 
 function param(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] : value ?? '';
+}
+
+function sendLabCatalog(response: express.Response, tools: LabTool[]): void {
+  const revision = `"${labRevision(tools)}"`;
+  response.set({ 'Cache-Control': 'private, no-store', ETag: revision, 'Lab-Revision': revision });
+  ok(response, tools);
 }
 
 export function createAdminRouter(
@@ -252,17 +259,30 @@ export function createAdminRouter(
   }));
 
   router.get('/lab', asyncHandler(async (_request, response) => {
-    ok(response, await contentStore.listLabTools());
+    sendLabCatalog(response, await contentStore.listLabTools());
   }));
 
   router.put('/lab', contentJson, asyncHandler(async (request, response) => {
+    const ifMatch = request.get('If-Match');
+    if (!ifMatch) {
+      return fail(response, 428, 'LAB_REVISION_REQUIRED', '请重新打开后台并读取杂物间目录后再保存。');
+    }
+    const match = /^"([a-f0-9]{64})"$/.exec(ifMatch);
+    if (!match) {
+      return fail(response, 400, 'INVALID_LAB_REVISION', '杂物间目录版本无效。');
+    }
     const tools = normalizeLabTools(request.body);
     if (!tools) {
       fail(response, 400, 'INVALID_LAB_TOOLS', '杂物间入口必须是数组，并且每一项都需要 id、name、imageUrl、kind、enabled，以及对应的 url、route 或 Markdown body。');
       return;
     }
 
-    ok(response, await contentStore.saveLabTools(tools));
+    try {
+      sendLabCatalog(response, await contentStore.saveLabTools(tools, match[1]));
+    } catch (error) {
+      if (!(error instanceof ContentStoreError) || error.code !== 'CONTENT_CONFLICT') throw error;
+      fail(response, 412, 'LAB_REVISION_CONFLICT', '杂物间目录已更新，请重新读取后再保存。');
+    }
   }));
 
   router.get('/friend-links', asyncHandler(async (_request, response) => {

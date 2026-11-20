@@ -2,15 +2,7 @@ import CaelorisManager from './caeloris/CaelorisManager';
 import { useMarkdownPreview } from './posts/useMarkdownPreview';
 import '../styles/admin.css';
 import { useState, useCallback, useEffect } from 'react';
-import type {
-  BlogPost,
-  PhotoEntry,
-  LabTool,
-  FriendLink,
-  AboutContent,
-  PublishOverview,
-  SiteData,
-} from '../../shared/types';
+import type { BlogPost, AboutContent, PublishOverview, SiteData } from '../../shared/types';
 import { CarriageMapManager } from '../CarriageMapManager';
 import GuestbookAdmin from '../guestbook/GuestbookAdmin';
 import { TrafficDiagnosticsPanel } from '../TrafficDiagnostics';
@@ -23,6 +15,8 @@ import { PhotoManager } from './photos/PhotoManager';
 import { emptyPost, withMeta } from './posts/model';
 import { PostsWorkspace } from './posts/PostsWorkspace';
 import { publishStateLabel } from './publish/model';
+import { useAdminContent } from './useAdminContent';
+import { ContentLoadStatus } from './components/ContentLoadStatus';
 
 const data = siteData as unknown as SiteData;
 
@@ -59,9 +53,9 @@ export function Admin() {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [photos, setPhotos] = useState<PhotoEntry[]>([]);
-  const [tools, setTools] = useState<LabTool[]>([]);
-  const [friendLinks, setFriendLinks] = useState<FriendLink[]>([]);
+  const photos = useAdminContent(authenticated, api.photos);
+  const lab = useAdminContent(authenticated, api.lab);
+  const friendLinks = useAdminContent(authenticated, api.friendLinks);
   const [about, setAbout] = useState<AboutContent>(data.about);
   const [status, setStatus] = useState('idle');
   const [publishOverview, setPublishOverview] = useState<PublishOverview>();
@@ -143,23 +137,29 @@ export function Admin() {
 
   useEffect(() => {
     if (!authenticated) return;
-    void Promise.all([
-      api.posts(),
-      api.photos(),
-      api.lab(),
-      api.friendLinks(),
-      api.about(),
-      api.publishStatus(),
-    ])
-      .then(([nextPosts, nextPhotos, nextTools, nextFriendLinks, nextAbout, job]) => {
-        setPosts(nextPosts);
-        setPhotos(nextPhotos);
-        setTools(nextTools);
-        setFriendLinks(nextFriendLinks);
+    let active = true;
+    let reportedError = false;
+    const reportError = (error: Error) => {
+      if (!active || reportedError) return;
+      reportedError = true;
+      setOperationError(`后台内容加载失败：${error.message}`);
+    };
+    void api
+      .posts()
+      .then((nextPosts) => {
+        if (active) setPosts(nextPosts);
+      })
+      .catch(reportError);
+    void Promise.all([api.about(), api.publishStatus()])
+      .then(([nextAbout, job]) => {
+        if (!active) return;
         setAbout(nextAbout);
         setStatus(job.state);
       })
-      .catch((error: Error) => setOperationError(`后台内容加载失败：${error.message}`));
+      .catch(reportError);
+    return () => {
+      active = false;
+    };
   }, [authenticated]);
 
   useEffect(() => {
@@ -318,12 +318,16 @@ export function Admin() {
 
       {activeTab === 'photos' && (
         <div className="admin-tab-panel" role="tabpanel">
-          <PhotoManager photos={photos} setPhotos={setPhotos} onSuccess={showToast} />
+          {photos.data ? (
+            <PhotoManager photos={photos.data} setPhotos={photos.setData} onSuccess={showToast} />
+          ) : (
+            <ContentLoadStatus label="摄影列表" error={photos.error} retry={photos.retry} />
+          )}
         </div>
       )}
 
       <div hidden={activeTab !== 'map'}>
-        <CarriageMapManager posts={posts} photos={photos} />
+        <CarriageMapManager posts={posts} photos={photos.data ?? []} />
       </div>
       {activeTab === 'guestbook' && <GuestbookAdmin onSessionExpired={expireAdminSession} />}
       {activeTab === 'traffic' && <TrafficDiagnosticsPanel onSessionExpired={expireAdminSession} />}
@@ -341,13 +345,29 @@ export function Admin() {
 
       {activeTab === 'lab' && (
         <div className="admin-tab-panel" role="tabpanel">
-          <LabManager tools={tools} setTools={setTools} onSuccess={showToast} />
+          {lab.data ? (
+            <LabManager catalog={lab.data} setCatalog={lab.setData} onSuccess={showToast} />
+          ) : (
+            <ContentLoadStatus label="杂物间入口" error={lab.error} retry={lab.retry} />
+          )}
         </div>
       )}
 
       {activeTab === 'friends' && (
         <div className="admin-tab-panel" role="tabpanel">
-          <FriendLinkManager links={friendLinks} setLinks={setFriendLinks} onSuccess={showToast} />
+          {friendLinks.data ? (
+            <FriendLinkManager
+              links={friendLinks.data}
+              setLinks={friendLinks.setData}
+              onSuccess={showToast}
+            />
+          ) : (
+            <ContentLoadStatus
+              label="友情链接"
+              error={friendLinks.error}
+              retry={friendLinks.retry}
+            />
+          )}
         </div>
       )}
 

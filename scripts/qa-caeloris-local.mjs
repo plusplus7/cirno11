@@ -54,11 +54,19 @@ try {
   await page.locator('#local-crs').selectOption('WGS84');
   await page.getByRole('button', { name: '在本机打开' }).click();
   await expect(page.locator('#route-title')).toHaveText('Private test hike');
-  await expect.poll(() => page.evaluate(() => {
-    const map = window.qaMap;
-    return !!map?.getLayer('hike-line') &&
-      map.queryRenderedFeatures({ layers: ['hike-line'] }).length > 0;
-  }), { timeout: 12000 }).toBe(true);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const map = window.qaMap;
+          return (
+            !!map?.getLayer('hike-line') &&
+            map.queryRenderedFeatures({ layers: ['hike-line'] }).length > 0
+          );
+        }),
+      { timeout: 12000 },
+    )
+    .toBe(true);
   await page.locator('#routes button').click();
   await page.locator('#profile').focus();
   await page.keyboard.press('ArrowRight');

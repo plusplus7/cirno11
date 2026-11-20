@@ -4,21 +4,22 @@ import type { LabTool } from '../../../shared/types';
 
 import { useState, useEffect } from 'react';
 
-import { api } from '../../api';
+import { api, ApiError, type LabCatalog } from '../../api';
 
 import { slugifyId } from '../slugifyId';
 
 import { StructuredListPanel, MetadataRow } from '../components/StructuredList';
 
 export function LabManager({
-  tools,
-  setTools,
+  catalog,
+  setCatalog,
   onSuccess,
 }: {
-  tools: LabTool[];
-  setTools: (tools: LabTool[]) => void;
+  catalog: LabCatalog;
+  setCatalog: (catalog: LabCatalog) => void;
   onSuccess: (message: string) => void;
 }) {
+  const { tools, revision } = catalog;
   const [editingId, setEditingId] = useState<string | undefined>();
   const [name, setName] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -35,18 +36,38 @@ export function LabManager({
   const [enabled, setEnabled] = useState(true);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [needsReload, setNeedsReload] = useState(false);
 
   async function save(nextTools: LabTool[], message: string) {
     setFormError('');
     setSaving(true);
     try {
-      setTools(await api.saveLab(nextTools));
+      setCatalog(await api.saveLab(nextTools, revision));
       onSuccess(message);
       return true;
     } catch (error) {
+      if (error instanceof ApiError && error.code === 'LAB_REVISION_CONFLICT') {
+        setNeedsReload(true);
+      }
       const detail = error instanceof Error ? error.message : String(error);
       setFormError('未能保存杂物间改动。' + detail);
       return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function reloadCatalog() {
+    setSaving(true);
+    try {
+      setCatalog(await api.lab());
+      setNeedsReload(false);
+      if (editingId) resetForm();
+      else setFormError('');
+    } catch (error) {
+      setFormError(
+        '未能重新读取杂物间入口。' + (error instanceof Error ? error.message : String(error)),
+      );
     } finally {
       setSaving(false);
     }
@@ -96,6 +117,10 @@ export function LabManager({
     }
 
     const id = (editingId ?? slugifyId(cleanName)) || `tool-${Date.now()}`;
+    if (!editingId && tools.some((item) => item.id === id)) {
+      setFormError('已有入口使用相同的标识。请换个名称，或编辑已存在的入口。');
+      return;
+    }
     const tool: LabTool =
       kind === 'external'
         ? {
@@ -129,7 +154,7 @@ export function LabManager({
 
     const nextTools = editingId
       ? tools.map((item) => (item.id === editingId ? tool : item))
-      : [tool, ...tools.filter((item) => item.id !== tool.id)];
+      : [tool, ...tools];
     if (await save(nextTools, editingId ? '杂物间入口已更新' : '杂物间入口已新增')) {
       resetForm();
     }
@@ -149,9 +174,14 @@ export function LabManager({
           {formError}
         </p>
       )}
+      {needsReload && (
+        <button type="button" disabled={saving} onClick={() => void reloadCatalog()}>
+          {editingId ? '重新读取目录并退出编辑' : '重新读取目录'}
+        </button>
+      )}
       <fieldset
         className="metadata-workspace lab-edit-workspace"
-        disabled={saving}
+        disabled={saving || needsReload}
         aria-label="管理杂物间入口"
       >
         <div className="upload-fields lab-form">

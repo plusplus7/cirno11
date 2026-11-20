@@ -359,6 +359,7 @@ try {
     results.push({ width, previews, indexRequests, mobileNavigation });
     await context.close();
   }
+  await verifyLabAdmin(browser, preview.origin);
   await fs.writeFile(path.join(out, 'result.json'), JSON.stringify(results, null, 2) + '\n');
   console.log(
     'Lab previews, order, Tab, destinations, empty state and deferred experiment resources passed.',
@@ -366,4 +367,142 @@ try {
 } finally {
   await browser?.close();
   await preview.close();
+}
+
+async function verifyLabAdmin(browser, origin) {
+  const page = await browser.newPage();
+  const secondPage = await browser.newPage();
+  const original = projects.find((project) => project.id === 'caeloris');
+  let catalog = [original];
+  let saves = 0;
+  const unavailableApis = new Set(['/api/posts', '/api/photos', '/api/friend-links']);
+  const revision = () =>
+    '"' + createHash('sha256').update(JSON.stringify(catalog)).digest('hex') + '"';
+  const unavailable = (route) =>
+    route.fulfill({
+      status: 503,
+      json: { ok: false, error: { code: 'UNAVAILABLE', message: '暂时不可用' } },
+    });
+  const handleApi = (route) => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+    if (unavailableApis.has(pathname)) return unavailable(route);
+    if (pathname === '/api/lab') {
+      if (request.method() === 'PUT') {
+        if (request.headers()['if-match'] !== revision()) {
+          return route.fulfill({
+            status: 412,
+            json: { ok: false, error: { code: 'LAB_REVISION_CONFLICT', message: '目录已更新' } },
+          });
+        }
+        saves++;
+        catalog = request.postDataJSON();
+      }
+      return route.fulfill({
+        headers: { etag: 'W/' + revision(), 'lab-revision': revision() },
+        json: { ok: true, data: catalog },
+      });
+    }
+    const data = {
+      '/api/session': { authenticated: true, csrfToken: 'fixture' },
+      '/api/about': snapshot.about,
+      '/api/publish': { state: 'idle' },
+      '/api/releases': { job: { state: 'idle' } },
+      '/api/carriage-map': { version: 1, placements: [], trips: [] },
+      '/api/photos': [
+        {
+          id: 'fixture-photo',
+          title: '已有照片',
+          date: '2026-11-19',
+          imageUrl: original.imageUrl,
+          thumbnailUrl: original.imageUrl,
+          location: '',
+          published: true,
+          tags: [],
+        },
+      ],
+      '/api/friend-links': [
+        {
+          id: 'fixture',
+          name: '已有友链',
+          url: 'https://example.com/',
+          avatarUrl: original.imageUrl,
+          enabled: true,
+        },
+      ],
+    }[pathname];
+    return route.fulfill({ json: { ok: true, data: data ?? [] } });
+  };
+  await Promise.all([page.route('**/api/**', handleApi), secondPage.route('**/api/**', handleApi)]);
+
+  const openLab = async (target = page) => {
+    await target.goto(origin + '/plusplus7_admin_portal');
+    await target.getByRole('tab', { name: '杂物间', exact: true }).click();
+  };
+  const panel = page.getByRole('tabpanel');
+  const rows = panel.locator('.metadata-row');
+  const submit = panel.getByRole('button', { name: '新增入口' });
+  await openLab();
+  await openLab(secondPage);
+  await expect(rows).toHaveCount(1, { timeout: 3000 });
+  await expect(secondPage.getByRole('tabpanel').locator('.metadata-row')).toHaveCount(1);
+  await panel.getByLabel('名称', { exact: true }).fill('Caeloris');
+  await panel.getByLabel('图片 URL').fill(original.imageUrl);
+  await panel.getByLabel('简介').fill('新入口');
+  await panel.getByLabel('外部 URL').fill('https://example.com/');
+  await submit.click();
+  await expect(panel.getByRole('alert')).toContainText('已存在');
+  await expect(panel.getByLabel('名称', { exact: true })).toHaveValue('Caeloris');
+  assert.equal(saves, 0);
+  assert.deepEqual(catalog, [original]);
+
+  await panel.getByLabel('名称', { exact: true }).fill('独立项目');
+  await submit.click();
+  await expect(rows).toHaveCount(2);
+  assert.equal(saves, 1);
+  assert.deepEqual(catalog[1], original);
+
+  const stalePanel = secondPage.getByRole('tabpanel');
+  await stalePanel.getByLabel('名称', { exact: true }).fill('另一个标签页');
+  await stalePanel.getByLabel('图片 URL').fill(original.imageUrl);
+  await stalePanel.getByLabel('简介').fill('保留草稿');
+  await stalePanel.getByLabel('外部 URL').fill('https://example.com/');
+  const staleSubmit = stalePanel.getByRole('button', { name: '新增入口' });
+  await staleSubmit.click();
+  await expect(stalePanel.getByRole('alert')).toContainText('目录已更新');
+  await expect(staleSubmit).toBeDisabled();
+  assert.equal(saves, 1);
+  await stalePanel.getByRole('button', { name: '重新读取目录' }).click();
+  await expect(stalePanel.locator('.metadata-row')).toHaveCount(2);
+  await expect(stalePanel.getByLabel('名称', { exact: true })).toHaveValue('另一个标签页');
+  await staleSubmit.click();
+  await expect(stalePanel.locator('.metadata-row')).toHaveCount(3);
+  assert.deepEqual(
+    catalog.map((tool) => tool.name),
+    ['另一个标签页', '独立项目', original.name],
+  );
+
+  unavailableApis.add('/api/lab');
+  await openLab();
+  await expect(panel.getByRole('alert')).toContainText('暂时不可用');
+  await expect(submit).toHaveCount(0);
+  assert.equal(saves, 2);
+  unavailableApis.delete('/api/lab');
+  await panel.getByRole('button', { name: '重试' }).click();
+  await expect(rows).toHaveCount(3);
+
+  for (const [tab, url, saveLabel] of [
+    ['摄影', '/api/photos', '上传照片'],
+    ['友情链接', '/api/friend-links', '新增友链'],
+  ]) {
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await expect(panel.getByRole('alert')).toContainText('暂时不可用');
+    await expect(panel.getByRole('button', { name: saveLabel, exact: true })).toHaveCount(0);
+    unavailableApis.delete(url);
+    await panel.getByRole('button', { name: '重试' }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(page.locator('.admin-operation-error')).toContainText('后台内容加载失败');
+  }
+  await Promise.all([page.close(), secondPage.close()]);
+  console.log('Admin lists recover independently, and Lab preserves entries across stale saves.');
 }

@@ -25,11 +25,14 @@ export function PublicShell({
   path: string;
   navigate: Navigate;
 }) {
-  const tagCounts = useMemo(() => getTagCounts(data.posts), []);
   const friendLinks = data.friendLinks ?? [];
   const isHome = path === '/';
   const showArchiveRail = shouldShowArchiveRail(path);
   const isReading = path.startsWith('/blog/');
+  const tagCount = useMemo(
+    () => (showArchiveRail ? Object.keys(getTagCounts(data.posts)).length : 0),
+    [showArchiveRail],
+  );
 
   return (
     <div className="site-frame">
@@ -86,7 +89,7 @@ export function PublicShell({
                 </div>
                 <div>
                   <dt>标签</dt>
-                  <dd>{Object.keys(tagCounts).length}</dd>
+                  <dd>{tagCount}</dd>
                 </div>
               </dl>
             </div>

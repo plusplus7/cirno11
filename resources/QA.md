@@ -143,8 +143,8 @@ For deterministic local browser replay, `QA_BROWSER_CHANNEL=chromium` explicitly
 | 命令 | 观察项 |
 | --- | --- |
 | `node scripts/qa-photo-browsing.mjs` | 同名作品的深链与刷新、历史记录、键盘焦点、原图和缩略图失败、不同尺寸与作品数量 |
-| `node scripts/qa-lab-browsing.mjs` | 电台与车厢入口顺序、键盘和修饰键、实验资源加载时机、普通项目导航与空状态 |
+| `node scripts/qa-lab-browsing.mjs` | 电台与车厢入口顺序、键盘和修饰键、实验资源加载时机、普通项目导航、空状态、后台读取失败及重复标识保护 |
 | `node scripts/qa-home-first-screen.mjs` | 390×844 首屏完整插画与指定标题、归档统计、长标题、大字号、空归档和桌面布局 |
-| `node --import tsx scripts/qa-article-browsing.mjs` | 首页和文章列表预览、客户端导语去重、完整正文与页面描述 |
+| `node --import tsx scripts/qa-article-browsing.mjs` | 首页和文章列表预览、客户端导语去重、完整正文与页面描述、后退时的请求乱序、异步脚本失败与恢复 |
 
 摄影和首页的尺寸与截图在 `output/archive-browsing/`。在完整静态预览上另行运行首页车窗、实验图标、EXIF 和文章目录的既有检查，并以 `verifyRelease` 核对当前公开内容下的首屏 JS 预算。

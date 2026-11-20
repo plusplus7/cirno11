@@ -26,9 +26,9 @@
 
 | 变更 | 进度 | 尚未验收 |
 | --- | --- | --- |
-| [Azure SAS 照片](../openspec/changes/support-azure-sas-photo-references/tasks.md) | 27/29 | 真实合规 blob 只读 SAS 的上传/图库/原图；SAS 轮换、重发布、自愈及失败保留 |
-| [发现、管理与发布](../openspec/changes/improve-blog-discovery-admin-and-publishing/tasks.md) | 48/50 | GitHub 原始 Markdown 日期修正；完整公开与登录管理浏览器 QA |
-| [阅读与首页](../openspec/changes/improve-reading-experience-and-editorial-home/tasks.md) | 46/51 | 阅读交互与 DOM 接管测试；完整浏览器、键盘/焦点和原生 200% 缩放验收；后续发布回滚证据映射 |
+| [Azure SAS 照片](../openspec/changes/archive/2026-11-20-support-azure-sas-photo-references/tasks.md) | 27/29 | 真实合规 blob 只读 SAS 的上传/图库/原图；SAS 轮换、重发布、自愈及失败保留 |
+| [发现、管理与发布](../openspec/changes/archive/2026-11-20-improve-blog-discovery-admin-and-publishing/tasks.md) | 48/50 | GitHub 原始 Markdown 日期修正；完整公开与登录管理浏览器 QA |
+| [阅读与首页](../openspec/changes/archive/2026-11-20-improve-reading-experience-and-editorial-home/tasks.md) | 46/51 | 阅读交互与 DOM 接管测试；完整浏览器、键盘/焦点和原生 200% 缩放验收；后续发布回滚证据映射 |
 
 后续功能的局部验收不能替代上述原始验收条件。未执行 OOM/超时故障注入的既有局限仍保留于流量诊断证据。
 

@@ -1,5 +1,5 @@
 import './styles/app.css';
-import { useState, useEffect, Suspense, lazy } from 'react';
+import { useState, useEffect, useLayoutEffect, Suspense, lazy } from 'react';
 import type { ComponentType } from 'react';
 import { PublicShell } from './public/layout/PublicShell';
 import type { Navigate } from './public/navigation';
@@ -13,7 +13,15 @@ import { data } from './public/siteData';
 import { decodePublicPathSegment, normalizePublicPath } from './publicRouting';
 
 const BlogDetail = lazy(() =>
-  import('./public/pages/BlogDetail').then((module) => ({ default: module.BlogDetail })),
+  import('./public/pages/BlogDetail')
+    .then((module) => ({ default: module.BlogDetail }))
+    .catch(() => ({
+      default: () => (
+        <section className="page" role="alert">
+          文章暂时未能打开。<button onClick={() => window.location.reload()}>重试</button>
+        </section>
+      ),
+    })),
 );
 
 const Lab = lazy(() =>
@@ -42,6 +50,7 @@ export function App() {
   const [locationKey, setLocationKey] = useState(route);
   const url = new URL(locationKey, window.location.origin);
   const path = normalizePublicPath(url.pathname);
+  const blogSlug = path.startsWith('/blog/') ? decodePublicPathSegment(path.slice(6)) : undefined;
 
   useEffect(() => {
     const onPop = () => setLocationKey(route());
@@ -56,6 +65,10 @@ export function App() {
   };
 
   useEffect(() => updateDocumentMetadata(path), [path]);
+  useLayoutEffect(() => {
+    const article = document.querySelector<HTMLElement>('[data-prerendered-article]');
+    if (article && article.dataset.articleSlug !== blogSlug) article.remove();
+  }, [blogSlug]);
 
   if (path === adminRoute) {
     return (
@@ -81,7 +94,6 @@ export function App() {
       </main>
     );
 
-  const blogSlug = path.startsWith('/blog/') ? decodePublicPathSegment(path.slice(6)) : undefined;
   const labId = path.startsWith('/lab/') ? decodePublicPathSegment(path.slice(5)) : undefined;
 
   return (
@@ -92,7 +104,7 @@ export function App() {
             <NotFound navigate={navigate} />
           ) : (
             <Suspense fallback={<p role="status">正在打开文章…</p>}>
-              <BlogDetail slug={blogSlug} navigate={navigate} />
+              <BlogDetail key={blogSlug} slug={blogSlug} navigate={navigate} />
             </Suspense>
           )
         ) : path === '/blog' ? (

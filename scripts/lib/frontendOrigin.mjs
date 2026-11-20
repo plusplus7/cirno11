@@ -207,6 +207,7 @@ export async function createFrontendOrigin({
             : 'no-cache',
         Vary: 'Accept-Encoding',
       };
+      if (privateAPI && url.pathname === '/api/lab') headers['Lab-Revision'] = `"${hash(body)}"`;
       if (
         /javascript|json|text\/|svg/.test(type) &&
         /gzip/.test(req.headers['accept-encoding'] || '')

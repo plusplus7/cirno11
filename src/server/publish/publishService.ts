@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import type { AppConfig } from '../config/env';
 import type { PublishJob, PublishOverview, ReleaseSummary, SiteData } from '../../shared/types';
 import { validateSiteData } from '../../shared/validation';
+import { prioritizePrerenderedArticleImages } from '../../shared/routeDocuments';
 
 function timestamp(): string {
   return new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-');
@@ -201,7 +202,13 @@ export async function verifyRelease(releasePath: string): Promise<void> {
     const routePath = path.join(releasePath, 'blog', encodeURIComponent(post.slug), 'index.html');
     const route = await fs.readFile(routePath, 'utf8').catch(() => { throw new Error(`Release is missing ${routePath}`); });
     const marker = `data-article-slug="${post.slug.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
-    if (!route.includes('data-prerendered-article') || !route.includes(marker) || !route.includes(String(payload.html))) throw new Error(`Article route is missing pre-rendered content: ${post.slug}`);
+    // Retained releases may predate the document-only image priority hints.
+    const matchingBody =
+      route.includes(payload.html) ||
+      route.includes(prioritizePrerenderedArticleImages(payload.html));
+    if (!route.includes('data-prerendered-article') || !route.includes(marker) || !matchingBody) {
+      throw new Error(`Article route is missing pre-rendered content: ${post.slug}`);
+    }
     for (const heading of payload.headings as Array<{ id?: unknown }>) {
       if (typeof heading.id !== 'string' || !route.includes(`id="${heading.id}"`)) throw new Error(`Article route is missing heading: ${post.slug}`);
     }

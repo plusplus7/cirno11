@@ -6,6 +6,20 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// The document parser can start several inline photo downloads before the
+// app's scripts are ready. Keep the first photo at its default priority.
+export function prioritizePrerenderedArticleImages(html: string): string {
+  let first = true;
+  return html.replace(/<img(\s[^<>]*?)>/gi, (tag, attributes: string) => {
+    if (first) {
+      first = false;
+      return tag;
+    }
+    if (/\sfetchpriority\s*=/i.test(attributes)) return tag;
+    return `<img fetchpriority="low"${attributes}>`;
+  });
+}
+
 export function renderPrerenderedArticle(post: PublicArticlePayload): string {
   const summary = articleHeaderSummary(post);
   const cover = articleCoverImage(post.coverImage);
@@ -14,7 +28,7 @@ export function renderPrerenderedArticle(post: PublicArticlePayload): string {
   return `<article id="prerendered-article" data-prerendered-article data-article-slug="${escapeHtml(post.slug)}" class="article page prerendered-article">
   <a class="back-link" href="/blog">返回文章列表</a>
   <header class="article-header"><p class="eyebrow">${escapeHtml(post.date)}</p><h1>${escapeHtml(post.title)}</h1>${summary ? `<p class="article-summary">${escapeHtml(summary)}</p>` : ''}<p class="article-reading-meta">约 ${post.readingMinutes} 分钟 · ${post.wordCount.toLocaleString()} 字</p><div class="tags">${tags}</div>${coverMarkup}</header>
-  <div class="article-body">${post.html}</div>
+  <div class="article-body">${prioritizePrerenderedArticleImages(post.html)}</div>
 </article>`;
 }
 

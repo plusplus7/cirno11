@@ -17,11 +17,31 @@ describe('carriage static generation', () => {
       await fs.mkdir(path.join(content, 'posts'), { recursive: true });
       await fs.writeFile(
         path.join(content, 'posts', 'trip.md'),
-        '---\ntitle: Trip\nslug: 202609.kailash\ndate: 2026-01-01\npublished: true\n---\n## A memory\nPublic text.',
+        [
+          '---\ntitle: Trip\nslug: 202609.kailash\ndate: 2026-01-01\npublished: true\n---',
+          '## A memory\nPublic text.',
+          '![First](/images/first.jpg)',
+          '`<img src="example">`',
+          '<img src="/images/later.jpg" alt="Later" width="400" height="300">',
+        ].join('\n\n'),
       );
       await fs.writeFile(
         path.join(content, 'posts', 'draft.md'),
         '---\ntitle: Secret\nslug: secret\ndate: 2026-01-01\npublished: false\n---\nDO NOT PUBLISH',
+      );
+      await fs.mkdir(path.join(content, 'data'));
+      const labPage = {
+        kind: 'page',
+        description: 'Markdown detail',
+        imageUrl: '/images/example.png',
+        body: 'Page body.',
+      };
+      await fs.writeFile(
+        path.join(content, 'data/lab.json'),
+        JSON.stringify([
+          { ...labPage, id: '小小冒险', name: '小小冒险', enabled: true },
+          { ...labPage, id: '未公开实验', name: '未公开实验', enabled: false },
+        ]),
       );
       await fs.writeFile(
         path.join(root, 'config/carriage-trips.json'),
@@ -95,7 +115,25 @@ describe('carriage static generation', () => {
         stdio: 'pipe',
       });
       expect(await read('dist/lab/carriage/index.html')).toContain('旅行车厢');
-      expect(await read('dist/blog/202609.kailash/index.html')).toContain('Public text');
+      const article = await read('dist/blog/202609.kailash/index.html');
+      const articlePayload = JSON.parse(await read('dist/data/posts/202609.kailash.json'));
+      expect(articlePayload.html).toContain('<img src="/images/first.jpg" alt="First">');
+      const laterImage = '<img src="/images/later.jpg" alt="Later" width="400" height="300">';
+      expect(articlePayload.html).toContain(laterImage);
+      expect(articlePayload.html).not.toContain('fetchpriority');
+      expect(articlePayload.html).toContain('&lt;img src=&quot;example&quot;&gt;');
+      expect(article).toContain(
+        articlePayload.html.replace(
+          laterImage,
+          laterImage.replace('<img ', '<img fetchpriority="low" '),
+        ),
+      );
+      const lab = await read('dist/lab/小小冒险/index.html');
+      expect(lab).toContain('<title>小小冒险 | +7</title>');
+      expect(lab).toContain('/lab/' + encodeURIComponent('小小冒险'));
+      await expect(read('dist/lab/未公开实验/index.html')).rejects.toMatchObject({
+        code: 'ENOENT',
+      });
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }

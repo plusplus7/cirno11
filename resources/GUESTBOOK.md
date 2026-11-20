@@ -1,6 +1,6 @@
 # 留言板开发与验收
 
-产品约定和任务状态以 `openspec/changes/add-unified-guestbook/` 为准。全站 `/guestbook` 与文章底部共用 SQLite 讨论；回复单层平铺，继承主帖来源。昵称不是账号。正文、昵称、引用和管理页面均按文本显示，网址不可点击；不要接入文章 Markdown 渲染器。
+产品约定见 [留言板主规范](../openspec/specs/guestbook/spec.md)，任务与验收见 [2026-11-20 归档](../openspec/changes/archive/2026-11-20-add-unified-guestbook/tasks.md)。全站 `/guestbook` 与文章底部共用 SQLite 讨论；回复单层平铺，继承主帖来源。昵称不是账号。正文、昵称、引用和管理页面均按文本显示，网址不可点击；不要接入文章 Markdown 渲染器。
 
 ## 本地运行
 
