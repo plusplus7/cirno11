@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "storybook-react-rsbuild": [
+        "./node_modules/storybook-react-rsbuild/dist/index.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "../storybook/**/*.tsx"
+  ]
+}

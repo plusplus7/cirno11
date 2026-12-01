@@ -30,7 +30,18 @@ export default defineConfig({
         apply(compiler: Compiler) {
           compiler.hooks.done.tapPromise('FrontendBudgetGraph', async (stats: Stats) => {
             await fs.mkdir(path.dirname(report), { recursive: true });
-            await fs.writeFile(report, JSON.stringify(stats.toJson({ all: false, ids: true, entrypoints: true, chunks: true, chunkRelations: true })));
+            const graph = stats.toJson({
+              all: false,
+              ids: true,
+              entrypoints: true,
+              chunks: true,
+              chunkRelations: true,
+              chunkModules: true,
+              nestedModules: true,
+              dependentModules: true,
+              cachedModules: true,
+            });
+            await fs.writeFile(report, JSON.stringify(graph));
           });
         },
       });
