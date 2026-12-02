@@ -1,0 +1,43 @@
+@import './control-tokens.css';
+
+.ui-field {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.ui-field > .ui-input {
+  background: var(--ui-control-fill);
+  border: 1px solid var(--ui-control-boundary);
+  border-radius: var(--ui-control-radius);
+  color: var(--ui-control-text);
+  font: inherit;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.7rem;
+}
+
+.ui-field > input.ui-input {
+  min-block-size: var(--ui-control-height);
+}
+
+.ui-field > textarea.ui-input {
+  resize: vertical;
+}
+
+.ui-field > .ui-input::placeholder {
+  color: var(--ui-control-muted);
+  opacity: 1;
+}
+
+.ui-field > .ui-input[aria-invalid]:not([aria-invalid='false']) {
+  border-color: var(--ui-control-danger);
+}
+
+.ui-field-help {
+  color: var(--ui-control-muted);
+}
+
+.ui-field-error {
+  color: var(--ui-control-danger);
+}
