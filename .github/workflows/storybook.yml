@@ -8,6 +8,7 @@ on:
       - 'storybook/**'
       - 'src/client/ui/**'
       - 'src/client/styles/**'
+      - 'src/client/guestbook/guestbook-admin.css'
       - 'scripts/qa-storybook.mjs'
       - 'scripts/lib/loopback-static.mjs'
       - 'package.json'
