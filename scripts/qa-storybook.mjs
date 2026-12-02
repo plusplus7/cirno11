@@ -51,7 +51,7 @@ try {
   const index = await fetch(`${server.origin}/index.json`, { signal: AbortSignal.timeout(5000) });
   if (!index.ok) throw new Error(`Storybook index HTTP ${index.status}`);
   await command(
-    'node_modules/@playwright/test/cli.js',
+    '.storybook/node_modules/@playwright/test/cli.js',
     ['test', '--config', 'storybook/playwright.config.mjs'],
     {
       env: {

@@ -30,7 +30,8 @@
     "preview:storybook": "node scripts/serve-storybook.mjs",
     "qa:storybook": "npm run check:storybook && node scripts/qa-storybook.mjs",
     "qa:storybook:isolation": "node --import tsx scripts/qa-storybook-isolation.mjs",
-    "check:storybook": "tsc -p .storybook/tsconfig.json"
+    "qa:storybook:isolation:artifact": "node scripts/qa-storybook-isolation.mjs --artifact-only",
+    "check:storybook": "npm --prefix .storybook run check"
   },
   "dependencies": {
     "@rsbuild/core": "^1.6.6",

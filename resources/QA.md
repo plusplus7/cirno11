@@ -26,16 +26,15 @@ The browser check uses explicit API fixtures for data states; it does not establ
 
 ## Shared component Storybook
 
-Install the app and Storybook separately from the repository root. Use Node 24 for the tooling lane.
+Run the standalone Storybook checks from the repository root with Node 24. Install from the independent Storybook lock.
 
 ```sh
-npm ci --registry=https://registry.npmjs.org --replace-registry-host=always
 npm --prefix .storybook ci --registry=https://registry.npmjs.org
-npm exec playwright install chromium
+npm --prefix .storybook exec -- playwright install chromium
 npm run qa:storybook
 ```
 
-The first registry flags resolve the app lockfile’s existing mirror URLs through the public registry when needed. Storybook’s own manifest, lock and install directory live under `.storybook/`. The preview compiles the app’s source primitives and theme styles with one React 19.2.5 runtime from that tooling directory. The app’s Node support and dependency lock are unchanged. The tooling's two OXC WASI paths carry a Node 22.13 minimum on the 22.x line. Linux Chromium hosts also need the browser’s system libraries.
+The standalone lane uses `.storybook/` for its manifest, lock, browser tools and TypeScript. It compiles the app’s source primitives and theme styles with one React 19.2.5 runtime. The fixtures and checks run with only the Storybook dependency tree and a loopback static server. Linux Chromium hosts also need the browser’s system libraries. The tooling's two OXC WASI paths carry a Node 22.13 minimum on the 22.x line.
 
 `npm run storybook` serves the catalog at `http://127.0.0.1:6006/`. Run `npm run build:storybook` and `npm run preview:storybook` to review the static build at the same URL. The direct story `owner-controls-textfield--owner` displays **TextField preview fixture** and exercises a development copy. [Shared control API](../DESIGN.md)
 
@@ -43,7 +42,13 @@ The provider-neutral `npm run qa:storybook` type-checks, builds and serves on an
 
 `STORYBOOK_QA_PROOF=axe npm run qa:storybook` removes the icon-only button’s accessible name and must fail with `button-name`. `STORYBOOK_QA_PROOF=runtime npm run qa:storybook` throws inside the iframe and must fail with a page error. Proof artifacts go into their own `output/storybook/proof-*/` directories.
 
-For the production-format isolation check, build with the tracked fallback content and the optional module graph from a disposable export. The build regenerates the tracked site-data manifest.
+Given a verified synthetic release and its Rspack graph, the standalone tooling can check the module graph, emitted assets and quiet Home and archive requests.
+
+```sh
+npm run qa:storybook:isolation:artifact -- /path/to/dist /path/to/app-graph.json
+```
+
+The app integration gate covers its own lifecycle installs, native/runtime smoke, release generation and server-side release verification. In an app-installed disposable export, build with tracked fallback content and the opt-in module graph. The build regenerates the tracked site-data manifest.
 
 ```sh
 DOTENV_CONFIG_PATH=/dev/null GITHUB_OWNER= GITHUB_REPO= GITHUB_TOKEN= \
@@ -51,7 +56,7 @@ DOTENV_CONFIG_PATH=/dev/null GITHUB_OWNER= GITHUB_REPO= GITHUB_TOKEN= \
 npm run qa:storybook:isolation
 ```
 
-`output/storybook/isolation/result.json` records the production package names, emitted module and asset checks, and quiet Home and archive startup requests with response hashes.
+`output/storybook/isolation/result.json` records the isolation mode, production package count, emitted module and asset checks, and startup response hashes.
 
 ## Automated Checks
 

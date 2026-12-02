@@ -26,7 +26,8 @@ export default defineConfig({
     },
   },
   resolve: {
-    // Stories and app source live outside this install. Share the preview renderer's React.
+    // TypeScript paths supply declarations. The preview renderer uses this install's React.
+    aliasStrategy: 'prefer-alias',
     alias: {
       react$: require.resolve('react'),
       'react/jsx-runtime$': require.resolve('react/jsx-runtime'),

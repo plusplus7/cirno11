@@ -1,10 +1,9 @@
 import { createRequire } from 'node:module';
-import { expect, test } from '@playwright/test';
 import { caseTitle, stories, widths } from './matrix.mjs';
 
-const axePath = createRequire(new URL('../../.storybook/package.json', import.meta.url)).resolve(
-  'axe-core/axe.min.js',
-);
+const require = createRequire(new URL('../../.storybook/package.json', import.meta.url));
+const { expect, test } = require('@playwright/test');
+const axePath = require.resolve('axe-core/axe.min.js');
 const description = 'Visible on the archive. Use at least two characters.';
 
 async function style(locator) {

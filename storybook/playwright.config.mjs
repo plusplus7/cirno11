@@ -1,6 +1,8 @@
-import { defineConfig } from '@playwright/test';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
+const require = createRequire(new URL('../.storybook/package.json', import.meta.url));
+const { defineConfig } = require('@playwright/test');
 const artifacts = resolve(process.env.STORYBOOK_QA_REPORT_DIR ?? 'output/storybook/checks');
 
 export default defineConfig({

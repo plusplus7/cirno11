@@ -2,13 +2,19 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { chromium, expect } from '@playwright/test';
-import { verifyRelease } from '../src/server/publish/publishService.ts';
 import { serveStatic } from './lib/loopback-static.mjs';
 
 const artifacts = 'output/storybook/isolation';
-const [release = 'dist', graphPath = `${artifacts}/app-graph.json`] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const artifactOnly = args[0] === '--artifact-only';
+if (artifactOnly) args.shift();
+const [release = 'dist', graphPath = `${artifacts}/app-graph.json`] = args;
+const require = createRequire(
+  artifactOnly ? new URL('../.storybook/package.json', import.meta.url) : import.meta.url,
+);
+const { chromium, expect } = require('@playwright/test');
 const sbTools =
   /(?:^|[/\\])(?:\.?storybook(?:-[^/\\]+)?|@storybook|axe-core|playwright(?:-core)?|@playwright)(?:[/\\]|$)|\.stories\.[jt]sx?/i;
 const unusedControls =
@@ -22,7 +28,14 @@ const deferred = {
   carriage: /(?:^|[/\\])client[/\\]carriage[/\\]/,
   radio: /(?:^|[/\\])client[/\\]reading-radio[/\\]/,
 };
-const report = { status: 'failed', node: process.version, release, graphPath, routes: {} };
+const report = {
+  status: 'failed',
+  node: process.version,
+  release,
+  graphPath,
+  artifactOnly,
+  routes: {},
+};
 await mkdir(artifacts, { recursive: true });
 
 function productionDependencies(tree) {
@@ -43,7 +56,10 @@ function modules(chunk) {
 let server;
 let browser;
 try {
-  await verifyRelease(release);
+  if (!artifactOnly) {
+    const { verifyRelease } = await import('../src/server/publish/publishService.ts');
+    await verifyRelease(release);
+  }
   const installTree = JSON.parse(
     execFileSync(
       process.execPath,

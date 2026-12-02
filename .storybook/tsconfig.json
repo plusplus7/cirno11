@@ -2,14 +2,10 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "storybook-react-rsbuild": [
-        "./node_modules/storybook-react-rsbuild/dist/index.d.ts"
-      ]
+      "react": ["./node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime.d.ts"],
+      "storybook-react-rsbuild": ["./node_modules/storybook-react-rsbuild/dist/index.d.ts"]
     }
   },
-  "include": [
-    "*.ts",
-    "*.tsx",
-    "../storybook/**/*.tsx"
-  ]
+  "include": ["*.ts", "*.tsx", "../storybook/**/*.tsx"]
 }
